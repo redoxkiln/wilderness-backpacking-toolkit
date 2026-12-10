@@ -3,48 +3,163 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wilderness backpacking toolkit</title>
+<title>Wilderness Backpacker Tools</title>
 <style>
-body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#1d2421; background:#f6f7f4; }
-header { background:#2f6b4f; color:#fff; padding:18px 20px; }
-header h1 { margin:0; font-size:22px; }
-main { max-width:760px; margin:0 auto; padding:16px 20px 40px; }
-.card { background:#fff; border:1px solid #d5dbd7; border-radius:10px; padding:14px 18px; margin:14px 0; }
-.card h2 { margin:0 0 6px; font-size:19px; }
-a.btn { display:inline-block; margin:8px 10px 0 0; padding:9px 16px; border-radius:8px; text-decoration:none; font-weight:600; }
-a.go { background:#2f8f5b; color:#fff; } a.save { background:#e9ece8; color:#1d2421; border:1px solid #b9c2bd; }
-.muted { color:#66706b; font-size:14px; }
+:root { --ink:#1d2421; --muted:#55605a; --line:#d5dbd7; --bg:#f6f7f4; --accent:#2f6b4f; --go:#2f8f5b; }
+* { box-sizing:border-box; }
+body { margin:0; font:18px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+header { background:var(--accent); color:#fff; padding:22px 20px; }
+header h1 { margin:0 auto; max-width:900px; font-size:30px; }
+header p { margin:6px auto 0; max-width:900px; font-size:18px; opacity:.92; }
+main { max-width:900px; margin:0 auto; padding:10px 20px 50px; }
+.intro { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 20px; margin:18px 0; }
+.intro ol { margin:6px 0; padding-left:26px; } .intro li { margin:4px 0; }
+.tool { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin:22px 0; }
+.tool h2 { margin:0 0 6px; font-size:26px; }
+.tool img { width:100%; border:1px solid var(--line); border-radius:8px; margin:8px 0; display:block; }
+.short { font-size:19px; margin:6px 0 4px; }
+.buttons { margin:10px 0 6px; }
+a.btn { display:inline-block; margin:6px 12px 6px 0; padding:12px 22px; border-radius:10px; text-decoration:none; font-weight:700; font-size:19px; }
+a.go { background:var(--go); color:#fff; }
+a.save { background:#e9ece8; color:var(--ink); border:1px solid #b9c2bd; }
+details { border-top:1px solid var(--line); padding:8px 0; }
+summary { cursor:pointer; font-weight:700; font-size:19px; color:var(--accent); padding:6px 0; }
+details ol, details ul { padding-left:26px; } details li { margin:6px 0; }
+.note { background:#fff8e6; border:1px solid #ecd28f; border-radius:8px; padding:8px 14px; margin:10px 0; }
+.muted { color:var(--muted); font-size:16px; }
+kbd { background:#eef1ed; border:1px solid #c9d0cb; border-radius:4px; padding:0 6px; font:inherit; font-size:16px; }
+footer { color:var(--muted); font-size:15px; text-align:center; padding:10px 20px 30px; }
 </style>
 </head>
 <body>
-<header><h1>Wilderness backpacking toolkit</h1></header>
+<header>
+  <h1>Wilderness Backpacker Tools</h1>
+  <p>Free tools for planning a backpacking trip: your food, your gear and your route.</p>
+</header>
 <main>
-<p>Free tools for planning a backpacking trip. Press the green <b>▶ Open it</b> button and the tool opens
-right here in your web browser. Nothing to install and no account. To use it with no internet, press
-<b>⬇ Save to my computer</b>, then double-click the saved file any time.</p>
-<p class="muted">Your work saves in your own browser on your own computer. Nothing is sent anywhere.</p>
 
-<div class="card">
+<div class="intro">
+  <b>How this page works</b>
+  <ol>
+    <li>Find a tool below. Each one has a picture and a short sentence about what it does.</li>
+    <li>Press the green <b>▶ Open it</b> button. The tool opens right here in your web browser. There is nothing to install and no account to make.</li>
+    <li>Press <b>How to use this</b> under a tool for simple step-by-step help.</li>
+    <li>Want it to work without internet, like on a trip? Press <b>⬇ Save to my computer</b>. Later, double-click the saved file and it opens, even with no internet.</li>
+  </ol>
+  <p class="muted">Everything you type stays on your own computer. Nothing is sent anywhere.</p>
+</div>
+
+<!-- ============ FOOD PLANNER ============ -->
+<div class="tool" id="food">
   <h2>Food planner</h2>
-  <p>Plans a group's food day by day: lunches and snacks sized to each day's miles and climb, breakfasts,
-  dinners, coffee and drinks, a shopping list, and a check that it all fits in your bear canisters.
-  Press "Load sample" inside to see a 5-day trip for 3 people.</p>
-  <a class="btn go" href="food-planner/food-planner.html">▶ Open it</a>
-  <a class="btn save" href="food-planner/food-planner.html" download>⬇ Save to my computer</a>
+  <p class="short">Works out how much food each person needs for each day of a trip, so nobody runs out near the end, and checks that it all fits in your bear canisters.</p>
+  <img src="images/food-planner.jpg" alt="The food planner showing a 5-day trip for 3 people, with calories and food weight for each person and how full the bear canisters are.">
+  <div class="buttons">
+    <a class="btn go" href="food-planner/food-planner.html">▶ Open it</a>
+    <a class="btn save" href="food-planner/food-planner.html" download="food-planner.html">⬇ Save to my computer</a>
+  </div>
+
+  <details>
+    <summary>More about it</summary>
+    <ul>
+      <li><b>Food sized to each day.</b> A long, steep day gets more food than a short, flat one. It uses each person's body weight and pack weight, the miles, the climbing and the altitude.</li>
+      <li><b>Hungrier as the trip goes on.</b> From day 3, each day gets a little more food, because most hikers get hungrier the longer they're out.</li>
+      <li><b>Breakfast and dinner.</b> Freeze-dried pouches, home-dried food or fresh food. You can plan something fresh for the first night, like burritos, and it warns you if fresh food is planned for too late in the trip.</li>
+      <li><b>Lunch and snacks</b> fill the rest of each day, in the mix each person likes. It always rounds up, never down.</li>
+      <li><b>Coffee and drinks</b>, like coffee, cocoa, tea and electrolyte mix, for each person.</li>
+      <li><b>Extra food</b> for a slow day: half a day, a full day of snacks, or a full day of meals.</li>
+      <li><b>Bear canisters.</b> Knows the size of 16 common canisters. Tells you if your food will fit, and if not, what to change.</li>
+      <li><b>Printouts.</b> A daily menu, a checklist for each day's food bag, a shopping list with how many packages to buy, and how heavy the food is each morning.</li>
+      <li><b>Works with the route planner.</b> It can read the days and miles from a route planner trip.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>How to use this</summary>
+    <ol>
+      <li>Press the green <b>▶ Open it</b> button above. The planner opens with a made-up 5-day trip so you can see how it looks.</li>
+      <li>To plan your own trip, press <b>New trip</b> in the green bar at the top.</li>
+      <li>Press the <b>Trip and days</b> tab. Type a name for your trip. For each day, type the miles, how many feet you climb, how many feet you go down, and the highest point. If you don't know a number, leave it as it is.</li>
+      <li>Press the <b>People</b> tab. For each person, type their body weight and about how heavy their pack is. Pick their bear canister from the list. Pick what they like for breakfast, dinner, snacks and coffee.</li>
+      <li>Press the <b>Plan</b> tab. This shows how much food each person needs, how heavy it is, and whether it fits in the bear canisters. A green bar means it fits. A red bar means it doesn't, and the list under it says what to change.</li>
+      <li>Press <b>Print</b> in the green bar to print the shopping list and the food bag checklists.</li>
+    </ol>
+    <div class="note"><b>Good to know:</b> Your plan saves itself in this browser on this computer. To keep a copy or move it to another computer, press <b>Save plan file</b>, and later press <b>Open saved plan</b> to bring it back.</div>
+    <p class="muted">Before a big trip, check two things: the calories on your own food packages (you can add them on the <b>Foods and meals</b> tab), and pack one day's food in your canister at home to see if it really fits.</p>
+  </details>
 </div>
 
-<div class="card">
+<!-- ============ GEAR PLANNER ============ -->
+<div class="tool" id="gear">
   <h2>Gear planner</h2>
-  <p>Gear lists, pack weight and volume for each person, sharing group gear fairly, and a packing checklist.</p>
-  <a class="btn go" href="gear-planner/gear-planner.html">▶ Open it</a>
-  <a class="btn save" href="gear-planner/gear-planner.html" download>⬇ Save to my computer</a>
+  <p class="short">Keeps a list of your gear, makes a packing checklist for each person, and shows how heavy each pack will be.</p>
+  <img src="images/gear-planner.jpg" alt="The gear planner showing pack weights for three hikers on a 5-day trip.">
+  <div class="buttons">
+    <a class="btn go" href="gear-planner/gear-planner.html">▶ Open it</a>
+    <a class="btn save" href="gear-planner/gear-planner.html" download="gear-planner.html">⬇ Save to my computer</a>
+  </div>
+
+  <details>
+    <summary>More about it</summary>
+    <ul>
+      <li><b>Gear list.</b> Type each piece of gear once, with how much it weighs. Use ounces, pounds or grams.</li>
+      <li><b>Ready-made lists</b> for different kinds of trips. One click fills in a person's list.</li>
+      <li><b>Pack weight for each person</b>, including food, water and fuel, and what share of their body weight it is.</li>
+      <li><b>Group gear</b> like the tent, stove and water filter, shared out fairly with one button.</li>
+      <li><b>How to load the pack:</b> what goes at the top, the middle and the bottom.</li>
+      <li><b>Helpful warnings:</b> a pack that's too heavy, food that won't fit the bear canister, a missing safety item, or two people bringing the same stove.</li>
+      <li><b>Packing checklist</b> to print or tick off on the screen.</li>
+      <li><b>After the trip,</b> mark what you used, and next time it suggests what you could leave at home.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>How to use this</summary>
+    <ol>
+      <li>Press the green <b>▶ Open it</b> button above. It opens with a made-up trip so you can see how it looks.</li>
+      <li>Press the <b>Gear library</b> tab. Change the sample gear to your own, with the weights from your scale or the label.</li>
+      <li>Press the <b>People</b> tab. Add the people on your trip and their body weight.</li>
+      <li>Press the <b>Trip</b> tab. Type how many days, and tick who is going. Then build each person's list.</li>
+      <li>Read the boxes under each person. They show the pack weight and any warnings.</li>
+      <li>Press the <b>Checklist</b> tab and print it, or tick things off on the screen while you pack.</li>
+    </ol>
+    <div class="note"><b>Good to know:</b> Your lists save themselves in this browser on this computer. To keep a copy, go to the <b>Data and settings</b> tab and press <b>Save backup file</b>. The <b>Help</b> tab inside the planner has more.</div>
+  </details>
 </div>
 
-<div class="card">
+<!-- ============ ROUTE PLANNER ============ -->
+<div class="tool" id="route">
   <h2>Sierra route planner</h2>
-  <p>Plans off-trail Sierra routes day by day and writes GPX for a Garmin. This one runs on a computer with
-  Python, so it needs a little setup. See its <a href="https://github.com/redoxkiln/wilderness-backpacking-toolkit/tree/main/sierra-route-planner">setup guide</a>.</p>
+  <p class="short">Plans an off-trail route in the Sierra Nevada, splits it into days, picks camps near water, and makes a map and a file for a GPS.</p>
+  <img src="images/route-planner.jpg" alt="A topographic map of a 4-day sample route in the Emigrant Wilderness, with each day in a different color and the camps marked.">
+  <div class="note">This one doesn't open in a browser like the others. It runs on a computer with a free program called Python, and the first setup takes some time. The food and gear planners above work without it.</div>
+
+  <details>
+    <summary>More about it</summary>
+    <ul>
+      <li><b>Plans the route</b> over free government (USGS) maps, on trail or cross-country.</li>
+      <li><b>Splits it into days</b> the way you like, with an easier first day when the pack is heaviest.</li>
+      <li><b>Picks camps</b> near lakes or streams, and marks lunch spots, water and passes to check.</li>
+      <li><b>Makes a map</b> with steep slopes shaded, that works without internet.</li>
+      <li><b>Adds dates,</b> sunrise and sunset, the weather forecast, and who to get the wilderness permit from.</li>
+      <li><b>Handles horse pack-ins</b> and the car shuttle when you start and end in different places.</li>
+      <li><b>Makes GPX files</b> for a Garmin GPS.</li>
+      <li><b>Shares its trips</b> with the food and gear planners, so you don't type the days twice.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>How to use this</summary>
+    <ol>
+      <li>This tool needs a one-time setup on a Windows or Mac computer. The easiest way is to ask someone who set it up before to do it for you.</li>
+      <li>After that, you plan a trip by telling the Claude desktop app what you want in plain words, like "plan 5 days from Kennedy Meadows, out at Crabtree, starting July 20." It does the rest and shows you the map.</li>
+      <li>Then open the food planner above, go to the <b>Trip and days</b> tab, and press <b>Read days from a route planner trip</b> to use the same days for your food.</li>
+    </ol>
+    <p class="muted">The full setup steps are in the <a href="https://github.com/redoxkiln/wilderness-backpacking-toolkit/tree/main/sierra-route-planner">route planner guide</a>.</p>
+  </details>
 </div>
+
 </main>
+<footer>These tools give estimates. Check your food labels, your gear weights and the official permit and weather pages before a trip.</footer>
 </body>
 </html>

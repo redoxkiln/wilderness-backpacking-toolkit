@@ -1,9 +1,9 @@
-# Wilderness backpacking toolkit
+# Wilderness Backpacker Tools
 
 Andrew's personal tools for planning wilderness backpacking trips. Each tool lives in its own folder
 and works offline. See each folder's README for how to start it.
 
-**Use them in your browser:** https://redoxkiln.github.io/wilderness-backpacking-toolkit/
+**Use them in your browser:** https://redoxkiln.github.io/wilderness-backpacking-toolkit/ (a start page with pictures and simple how-to steps for each tool)
 
 ## Tools
 
