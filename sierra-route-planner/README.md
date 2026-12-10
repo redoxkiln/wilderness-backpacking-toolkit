@@ -225,6 +225,39 @@ In `trips/<name>/` (or the `--out` folder):
 Keep the `areas/<name>/tiles` folder where it is; `map.html` loads tiles from it by relative
 path.
 
+### Base maps: topo and satellite imagery
+
+The **Base map** button at the top right of `map.html` lists every map you can put under the
+route, each with a line on when you'd want it (click More for the details and its credit).
+Only US Topo works offline; the rest need internet and load straight from their owners.
+
+| Base map | Use it for | Detail | Terms |
+|---|---|---|---|
+| US Topo (offline) | Anywhere with no signal | 1:24,000 | USGS, public domain |
+| USGS Topo (online) | Topo outside the built area | to zoom 16 | USGS, public domain |
+| USGS imagery | The Google Earth look, fast | about 2 m, cached June 2024 | USDA/USGS, public domain |
+| NAIP aerial photos | Talus, slabs, chutes, brush and campsites up close | about 60 cm | USDA/USGS, public domain |
+| Esri World Imagery | A second sharp photo, often another year | sub-meter | Free API key, credit, no offline copies |
+| Sentinel-2 cloudless 2025 | A clean, cloud-free overview of the range | 10 m | EOX, CC BY-NC-SA 4.0 (personal use) |
+| Sentinel-2 on a date | Snow on passes weeks before a trip | 30 m, every 2-5 days | NASA, open data |
+| Landsat on a date | More snow dates, and history back to 2013 | 30 m, about every 8 days | NASA/USGS, open data |
+
+For the two "on a date" maps, pick a date or press **Find clear dates**, which lists recent
+passes over the map view with little cloud (from NASA's CMR catalog). The cloud figure is for
+the whole satellite scene, so a listed date can still be cloudy over one basin. Parts of the
+map are blank on dates with no pass. Slope shading can be turned on over any base map. The
+map remembers the base map and dates you last used.
+
+**Esri World Imagery** needs a free ArcGIS Location Platform API key
+(sign up at https://developers.arcgis.com, 2 million tiles a month free), because Esri's terms require an
+account. Save the key in a file named `arcgis_key.txt` in this folder (it's git-ignored) or in
+the `ARCGIS_API_KEY` environment variable, then rebuild the map with `revise.py`. The key ends
+up inside `map.html`, so don't post that map publicly. Without a key the layer is listed but
+grayed out.
+
+Google Earth imagery isn't included: Google's terms don't allow pulling its tiles into other
+tools. To see a route in Google Earth itself, open `route.gpx` in Google Earth Pro.
+
 ## Computer needs
 
 The Emigrant area covers Kennedy Meadows to north Yosemite (about 27 by 29 km). A plan takes
@@ -298,3 +331,8 @@ data, if you download it: (c) OpenStreetMap contributors, ODbL 1.0. Drive times,
 up: OSRM demo router over OpenStreetMap roads. USGS 3D Elevation Program, US Topo, Topographic Map Vector data (from the National
 Hydrography Dataset and partners) and GNIS place names: public domain, from the USGS
 National Map staged products. Leaflet 1.9.4 (BSD-2-Clause) is included in `vendor/leaflet`.
+Online base maps (see "Base maps" above): USGS The National Map topo and orthoimagery and USDA
+NAIP (public domain); Sentinel-2 cloudless by EOX IT Services GmbH, contains modified
+Copernicus Sentinel data (CC BY-NC-SA 4.0); Harmonized Landsat Sentinel-2 imagery through NASA
+GIBS, with dates from NASA CMR (NASA open data); Esri World Imagery (Esri, Vantor, Earthstar
+Geographics, and the GIS User Community), only with your own API key under Esri's terms.

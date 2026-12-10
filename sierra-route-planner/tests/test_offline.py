@@ -11,7 +11,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from planner import changes, lands, logistics, sun, tracks, weather  # noqa: E402
+from planner import basemaps, changes, lands, logistics, sun, tracks, weather  # noqa: E402
 from planner.settings import TripSettings  # noqa: E402
 from planner.trip import shape_weights  # noqa: E402
 
@@ -139,6 +139,22 @@ def test_changes_text():
     md, S = changes.compare(old, new, {"day_shape": "auto"}, {"day_shape": "easy-first"}, {}, {})
     assert S[0].startswith("Day 1 is now 4.0 mi") and "Day 2 is now 6.0 mi" in S[1], S
     assert "| day shape | auto | easy-first |" in md
+
+
+
+def test_basemaps():
+    L = basemaps.basemap_list("../areas/x/tiles", esri_key="")
+    ids = [b["id"] for b in L]
+    assert ids[0] == "topo" and len(set(ids)) == len(ids)
+    for b in L:
+        assert b["why"] and b["detail"] and b["attribution"] and b["url"], b["id"]
+        assert b["online"] == b["url"].startswith("https://"), b["id"]
+    esri = L[ids.index("esri")]
+    assert esri["needs_key"] and "token=" not in esri["url"]
+    esri = basemaps.basemap_list("t", esri_key="abc")[ids.index("esri")]
+    assert not esri["needs_key"] and esri["url"].endswith("?token=abc")
+    assert all("{time}" in b["url"] for b in L if b["kind"] == "gibs-date")
+    assert "function initBasemaps" in basemaps.basemaps_js()
 
 
 if __name__ == "__main__":
