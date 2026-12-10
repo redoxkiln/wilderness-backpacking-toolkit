@@ -1,0 +1,5 @@
+{
+  "_note": "Area defaults for Emigrant: applied to every new plan here, before your own options. Change or delete any line. Any setting name from planner/settings.py works.",
+  "camp_water": "lake",
+  "camp_max_elev_ft": 10500
+}

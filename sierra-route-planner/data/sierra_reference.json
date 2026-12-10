@@ -1,0 +1,1634 @@
+{
+ "retrieved": "2026-12-08",
+ "fetch_note": "Pages read 2026-12-08 through a fetch tool that sometimes served a stored copy; where shown, that copy's own date is noted in sources.md.",
+ "permit_areas": [
+  {
+   "key": "emigrant_wilderness",
+   "name": "Emigrant Wilderness",
+   "designation": "Wilderness",
+   "manager": "Stanislaus National Forest (USDA Forest Service), Summit (Sugar Pine) Ranger District",
+   "permit_issuer_rule": "Free overnight wilderness permit from Stanislaus NF: in person at Summit Ranger Station (Hwy 108, 209-965-3434; self-issue kiosk outside when closed), Calaveras or Groveland Ranger Stations, or Supervisor's Office in Sonora; can be emailed up to 7 days ahead for complex trips. If the trip starts at another agency's trailhead (e.g. Leavitt Lake or Leavitt Meadows on Humboldt-Toiyabe NF), get the permit from that agency. Crossing into Yosemite: per Yosemite FAQ, a trip that starts outside the park needs only the starting agency's permit. Exception noted by Stanislaus: trips entering Yosemite from Stanislaus and staying overnight at Kibbie Lake or Lake Eleanor need a (free) Yosemite permit via Groveland RD. Self-issue is not available for trips that leave Stanislaus boundaries.",
+   "quota": "No quota or reservation system for Emigrant (Stanislaus exceptions: Carson Pass Management Area; Kibbie/Eleanor lakes in Yosemite).",
+   "reservation": "None; walk-up/self-issue. Season stated inconsistently on Stanislaus pages: 'required April 15 to November 15' (Emigrant access page) vs 'not required November 30 to April 15' (wilderness page). Unconfirmed: check with Summit Ranger Station.",
+   "official_pages": [
+    "https://www.fs.usda.gov/r05/stanislaus/wilderness",
+    "https://fs.usda.gov/r05/stanislaus/recreation/emigrant-wilderness-highway-108-access"
+   ],
+   "fire_permit": "California Campfire Permit (free; online at permit.preventwildfiresca.org or at a USFS, BLM or CAL FIRE office) is required for campfires, charcoal fires, camp stoves and any open flame on national forest/BLM land outside developed sites; check seasonal fire restrictions before each trip. Emigrant: no fires above 9,000 ft or within 1/2 mile of Emigrant Lake.",
+   "food_storage": "Bear canisters not currently required in Emigrant (recommended as most effective). Required once the route enters Yosemite or Hoover Wilderness.",
+   "group_size_limit": "15 people (day or overnight); 25 head of stock per group; affiliated groups must camp/travel at least 1 mile apart.",
+   "notes": "Camp 100 ft from lakes, streams, trails. One night per trip max at Camp, Bear, Grouse, Powell and Waterhouse Lakes. Caching gear over 24 hr prohibited. Stock grazing/holding restricted within 1/4 mile of listed lakes. Kennedy Meadows TH camping $15/site/night.",
+   "sources": [
+    {
+     "url": "https://www.fs.usda.gov/r05/stanislaus/wilderness",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://fs.usda.gov/r05/stanislaus/recreation/emigrant-wilderness-highway-108-access",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.nps.gov/yose/planyourvisit/wildfaq.htm",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.fs.usda.gov/r05/inyo/permits/campfire",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "key": "carson_iceberg_wilderness",
+   "name": "Carson-Iceberg Wilderness",
+   "designation": "Wilderness",
+   "manager": "Stanislaus National Forest and Humboldt-Toiyabe National Forest (USDA Forest Service)",
+   "permit_issuer_rule": "Overnight permit from the agency of the entry trailhead. Stanislaus side: Summit or Calaveras Ranger Stations (self-issue kiosks when closed). Ebbetts Pass long-distance permits come from Humboldt-Toiyabe NF. Humboldt-Toiyabe-side details not researched: check with Carson Ranger District.",
+   "quota": "None (Stanislaus).",
+   "reservation": "None; walk-up/self-issue.",
+   "official_pages": [
+    "https://www.fs.usda.gov/r05/stanislaus/wilderness",
+    "https://www.fs.usda.gov/r05/stanislaus/recreation/carson-iceberg-wilderness-highway-108-access"
+   ],
+   "fire_permit": "California Campfire Permit (free; online at permit.preventwildfiresca.org or at a USFS, BLM or CAL FIRE office) is required for campfires, charcoal fires, camp stoves and any open flame on national forest/BLM land outside developed sites; check seasonal fire restrictions before each trip.",
+   "food_storage": "Bear canisters not currently required (Stanislaus).",
+   "group_size_limit": "15 people; 25 head of stock.",
+   "notes": "Camp 100 ft from lakes, streams, trails.",
+   "sources": [
+    {
+     "url": "https://www.fs.usda.gov/r05/stanislaus/wilderness",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "key": "yosemite_wilderness",
+   "name": "Yosemite National Park (Yosemite Wilderness)",
+   "designation": "National Park / Wilderness",
+   "manager": "National Park Service, Yosemite National Park",
+   "permit_issuer_rule": "Trips starting at a Yosemite trailhead: Yosemite permit (Recreation.gov), picked up at the issuing station nearest the trailhead (Big Oak Flat, Tuolumne Meadows WC, Yosemite Valley WC, Wawona; Badger Pass winter). One Yosemite permit covers exiting outside the park. Trips starting outside the park (e.g. Humboldt-Toiyabe: Twin Lakes, Virginia Lakes; Stanislaus: Lake Eleanor, Cherry Lake; Sierra NF; Inyo: Saddlebag Lake): permit from the agency managing that trailhead; only one permit needed. Donohue Pass exit requires a Yosemite-issued permit (Happy Isles past LYV or Lyell Canyon Donohue-eligible). Leaving the wilderness mid-itinerary invalidates the permit (exceptions: crossing a road on foot/stock; one night at Tuolumne Meadows Backpackers Campground).",
+   "quota": "Daily trailhead quotas (see trailheads page; e.g. Lyell Canyon Donohue-eligible 18 lottery + 12 week-ahead). Donohue Pass exit quota 45/day.",
+   "reservation": "Required ~late April through mid-October via Recreation.gov (permit 445859): 60% by weekly lottery 24 weeks ahead (Sun-Sat application period); leftover lottery permits first-come ~22 weeks ahead to 8 days before; 40% released 7 days ahead at 7 am Pacific until 3 days before. Walk-ups in season are rare (no after-hours permits). Late Oct to mid-April: self-registration, day before or day of. Fees: $10/application + $5/person if awarded; walk-up $10/group + $5/person.",
+   "official_pages": [
+    "https://www.nps.gov/yose/planyourvisit/wildpermits.htm",
+    "https://www.nps.gov/yose/planyourvisit/wildfaq.htm",
+    "http://www.nps.gov/yose/planyourvisit/wildregs.htm",
+    "https://www.nps.gov/yose/planyourvisit/trailheads.htm",
+    "https://www.recreation.gov/permits/445859"
+   ],
+   "fire_permit": "NPS land: campfires only in existing rings below 9,600 ft and 100 ft from water/trails; prohibited above 9,600 ft (stick stoves too). California Campfire Permit is a USFS/BLM/CAL FIRE requirement; needed on the national forest portions of the route.",
+   "food_storage": "Bear-resistant canisters required in all of Yosemite Wilderness; hanging food is illegal. Rentals only at Valley Welcome Center.",
+   "group_size_limit": "15 on trail; 8 for any travel more than 1/4 mile off trail; stock limit 25 head. Groups of 8+ have extra requirements.",
+   "notes": "Half Dome needs a separate permit.",
+   "sources": [
+    {
+     "url": "https://www.nps.gov/yose/planyourvisit/wildpermits.htm",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.nps.gov/yose/planyourvisit/wildfaq.htm",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "http://www.nps.gov/yose/planyourvisit/wildregs.htm",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.nps.gov/yose/planyourvisit/trailheads.htm",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "key": "hoover_wilderness",
+   "name": "Hoover Wilderness",
+   "designation": "Wilderness",
+   "manager": "Humboldt-Toiyabe National Forest (Bridgeport Ranger District) and Inyo National Forest (southern part, e.g. Saddlebag/Twenty Lakes Basin)",
+   "permit_issuer_rule": "Humboldt-Toiyabe trailheads: permit from Humboldt-Toiyabe (Recreation.gov 445856); required year-round for overnight on Bridgeport RD. A separate permit usually isn't needed to continue into Yosemite, Inyo or Stanislaus, but each area's own rules apply. Inyo-side trailheads: Inyo NF permit (Recreation.gov).",
+   "quota": "H-T quota June 15-Oct 15 on: Buckeye Creek 20, Green Creek 40, Horse Creek 8, Leavitt Meadows 100, Little Slide Canyon 8, Robinson Creek 50, Virginia Lakes 20 (each 50% advance/50% late; stock 25). No-quota H-T trailheads: Burt Canyon, Emma Lake, Cattle Creek, Leavitt Lake, Molybdenite Creek, Tamarack. Inyo side: Inyo quota season May 1-Nov 1.",
+   "reservation": "Recreation.gov 'Humboldt-Toiyabe National Forest - Hoover Wilderness Permits' (445856): 50% reservable 6 months ahead; 50% released within 3 days of entry at 8 a.m. MST. $8/person (13+) + $6 service fee; up to 3 trips at once; leader prints and carries signed permit. Bridgeport RD 760-932-7070.",
+   "official_pages": [
+    "https://www.fs.usda.gov/r04/humboldt-toiyabe/permits/hoover-wilderness-permits",
+    "https://www.fs.usda.gov/r04/humboldt-toiyabe/permits/hoover-wilderness",
+    "https://www.recreation.gov/permits/445856"
+   ],
+   "fire_permit": "California Campfire Permit (free; online at permit.preventwildfiresca.org or at a USFS, BLM or CAL FIRE office) is required for campfires, charcoal fires, camp stoves and any open flame on national forest/BLM land outside developed sites; check seasonal fire restrictions before each trip. No wood/charcoal fires within 1/4 mile of Barney or Peeler Lakes, above 9,000 ft in Virginia Creek and Green Creek drainages, or in Sawtooth Ridge Zone; Inyo order 05-04-50-25-05 bans all fires incl. stoves (gas stoves exempt for permit holders) in Twenty Lakes Basin.",
+   "food_storage": "Approved bear-resistant canisters required in the Hoover Wilderness (Forest Order 04-17-23-06); hanging or guarding food not allowed.",
+   "group_size_limit": "15 people and 25 stock (H-T); Sawtooth Ridge Zone 8 people, no stock. Inyo side: 15 people, 25 stock.",
+   "notes": "Group size counts children. Commercial/organized groups contact Bridgeport RD.",
+   "sources": [
+    {
+     "url": "https://www.fs.usda.gov/r04/humboldt-toiyabe/permits/hoover-wilderness-permits",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.fs.usda.gov/r04/humboldt-toiyabe/permits/hoover-wilderness",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.fs.usda.gov/r05/inyo/alerts/golden-trout-and-hoover-wilderness-campfire-restrictions",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.fs.usda.gov/r05/inyo/alerts/wilderness-use-restrictions",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "key": "john_muir_wilderness",
+   "name": "John Muir Wilderness",
+   "designation": "Wilderness",
+   "manager": "Inyo National Forest (east side) and Sierra National Forest (west side), USDA Forest Service",
+   "permit_issuer_rule": "Permit from the forest that manages the entry trailhead (Inyo or Sierra NF). The starting agency's permit covers the whole continuous itinerary into Kings Canyon/Sequoia NP (SEKI: 'get the full itinerary permit from the originating agency'); Sierra NF permit covers park entry if the park is on the itinerary. A break in continuous wilderness travel requires a new permit from the agency where the next section starts (Inyo).",
+   "quota": "Inyo: trailhead quotas May 1-Nov 1. Sierra NF: trailhead quotas year-round.",
+   "reservation": "Inyo: Recreation.gov; 60% opens 6 months before entry date, 40% added 2 weeks before; book to day-of if space; print at home up to 7 days before; non-transferable. Sierra NF: Recreation.gov 445858; ~60% reservable up to 6 months ahead to 1 day before; ~40% walk-up; $6/permit + $5/person; pick up in person at High Sierra or Bass Lake RD by 10 a.m. entry day.",
+   "official_pages": [
+    "https://www.fs.usda.gov/r05/inyo/permits/wilderness-permits",
+    "https://www.fs.usda.gov/r05/sierra/permits/obtaining-wilderness-permit",
+    "https://www.recreation.gov/permits/445858"
+   ],
+   "fire_permit": "California Campfire Permit (free; online at permit.preventwildfiresca.org or at a USFS, BLM or CAL FIRE office) is required for campfires, charcoal fires, camp stoves and any open flame on national forest/BLM land outside developed sites; check seasonal fire restrictions before each trip. Inyo order 05-04-50-25-04 (to 2027-06-10): no fires above 10,000 ft north of the Mt. Emerson/Mt. Humphreys ridgeline, above 10,400 ft south of it, plus mapped no-fire areas.",
+   "food_storage": "Inyo order 05-04-50-23-03 (to 2027-06-18): canister required in Bishop Pass/Treasure Lakes, Cottonwood Lakes, Duck Pass/Purple Lake, Fish Creek, Kearsarge Pass, Little Lakes Valley, Mammoth Lakes/Rush Creek, Mt. Whitney; elsewhere counter-balancing allowed. Sierra NF order 05-15-00-26-03 (2026-05-22 to 2028-05-22): canister or counter-balance.",
+   "group_size_limit": "15 people; 25 stock (Inyo order 05-04-50-25-02; Sierra NF permit page).",
+   "notes": "Inyo pack-stock restrictions near Shepherd Pass and Trail Crest-Whitney Portal.",
+   "sources": [
+    {
+     "url": "https://www.fs.usda.gov/r05/inyo/permits/wilderness-permits",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.fs.usda.gov/r05/sierra/permits/obtaining-wilderness-permit",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.fs.usda.gov/r05/inyo/alerts/wilderness-use-restrictions",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.fs.usda.gov/r05/inyo/alerts/food-and-refuse-storage-restrictions",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.fs.usda.gov/r05/sierra/alerts/wilderness-food-and-refuse-storage",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.fs.usda.gov/r05/inyo/alerts/ansel-adams-and-john-muir-wilderness-campfire-restrictions",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.nps.gov/seki/planyourvisit/wilderness_permits.htm",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "key": "ansel_adams_wilderness",
+   "name": "Ansel Adams Wilderness",
+   "designation": "Wilderness",
+   "manager": "Inyo National Forest (east side) and Sierra National Forest (west side), USDA Forest Service",
+   "permit_issuer_rule": "Same as John Muir: the entry trailhead's forest (Inyo or Sierra NF) issues; a continuous trip into Yosemite is covered by the starting agency's permit (Yosemite FAQ). Leaving Yosemite southbound over Donohue Pass into Ansel Adams requires a Yosemite-issued permit (Donohue exit quota).",
+   "quota": "Inyo May 1-Nov 1; Sierra NF year-round.",
+   "reservation": "Recreation.gov (Inyo; Sierra NF 445858) as for John Muir.",
+   "official_pages": [
+    "https://www.fs.usda.gov/r05/inyo/permits/wilderness-permits",
+    "https://www.fs.usda.gov/r05/sierra/permits/obtaining-wilderness-permit"
+   ],
+   "fire_permit": "California Campfire Permit (free; online at permit.preventwildfiresca.org or at a USFS, BLM or CAL FIRE office) is required for campfires, charcoal fires, camp stoves and any open flame on national forest/BLM land outside developed sites; check seasonal fire restrictions before each trip. Inyo order 05-04-50-25-04 maps no-fire areas incl. Rush Creek/Thousand Island/Garnet Lakes and Shadow Creek/Minaret Lake.",
+   "food_storage": "Inyo canister area Mammoth Lakes/Rush Creek; Sierra NF canister or counter-balance.",
+   "group_size_limit": "15 people; 25 stock.",
+   "notes": "Reds Meadow valley access is by mandatory shuttle in season.",
+   "sources": [
+    {
+     "url": "https://www.fs.usda.gov/r05/inyo/permits/wilderness-permits",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.fs.usda.gov/r05/sierra/permits/obtaining-wilderness-permit",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.fs.usda.gov/r05/inyo/alerts/ansel-adams-and-john-muir-wilderness-campfire-restrictions",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.fs.usda.gov/r05/inyo/alerts/food-and-refuse-storage-restrictions",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.fs.usda.gov/r05/sierra/alerts/wilderness-food-and-refuse-storage",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.nps.gov/yose/planyourvisit/wildfaq.htm",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "key": "sequoia_kings_canyon",
+   "name": "Sequoia and Kings Canyon National Parks",
+   "designation": "National Park / Wilderness",
+   "manager": "National Park Service, Sequoia and Kings Canyon National Parks",
+   "permit_issuer_rule": "Trips starting in SEKI: SEKI permit, physically picked up and validated at a Wilderness Office (1 pm day before to 10 am entry day). Trips starting outside: full itinerary permit from the originating agency (Inyo, Sierra or Sequoia NF, or Yosemite).",
+   "quota": "Quota season 2026: May 22-Sept 26; outside it permits are free, self-issued, no quotas.",
+   "reservation": "Recreation.gov 445857, 6 months to 1 week before entry, opens daily 7 am Pacific; walk-ups from 1 pm day before; $15/permit + $5/person; entry point/date can't be changed.",
+   "official_pages": [
+    "https://www.nps.gov/seki/planyourvisit/wilderness_permits.htm",
+    "https://home.nps.gov/seki/planyourvisit/minimum-impact-restrictions.htm",
+    "https://www.recreation.gov/permits/445857"
+   ],
+   "fire_permit": "No fires above 10,000 ft in Kings Canyon NP; Sequoia NP above 9,000 ft west of the Great Western Divide and above 10,000 ft east of it; plus named no-fire areas. California Campfire Permit applies on national forest portions.",
+   "food_storage": "Approved container, food box, or counter-balance; container required where no boxes/trees and in Rae Lakes Loop, Dusy Basin/Bishop Pass corridor, Rock Creek, North Dome, Kearsarge Lakes etc.",
+   "group_size_limit": "15 on trail; 12 off trail (8 in Dusy Basin, Darwin Canyon/Lamarck Col, Sixty Lake Basin, Sphinx Lakes, Mt. Whitney area and others; 10 Redwood Canyon). Stock: see stock page (no number on restrictions page).",
+   "notes": "Wilderness Office 559-565-3766. Can't camp before the first camping area for the trailhead.",
+   "sources": [
+    {
+     "url": "https://www.nps.gov/seki/planyourvisit/wilderness_permits.htm",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://home.nps.gov/seki/planyourvisit/minimum-impact-restrictions.htm",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "key": "golden_trout_wilderness",
+   "name": "Golden Trout Wilderness",
+   "designation": "Wilderness",
+   "manager": "Inyo National Forest and Sequoia National Forest (USDA Forest Service)",
+   "permit_issuer_rule": "Overnight permit required (Inyo). Entry-trailhead agency issues. Sequoia NF side not researched: check with Sequoia NF.",
+   "quota": "Inyo quota season May 1-Nov 1.",
+   "reservation": "Recreation.gov (Inyo).",
+   "official_pages": [
+    "https://www.fs.usda.gov/r05/inyo/permits/wilderness-permits"
+   ],
+   "fire_permit": "California Campfire Permit (free; online at permit.preventwildfiresca.org or at a USFS, BLM or CAL FIRE office) is required for campfires, charcoal fires, camp stoves and any open flame on national forest/BLM land outside developed sites; check seasonal fire restrictions before each trip. No fires within 0.2 mile of Chicken Spring Lake or Rocky Basin Lakes (Inyo order 05-04-50-25-05).",
+   "food_storage": "Cottonwood Lakes is an Inyo canister-required area; elsewhere counter-balance allowed (Inyo order).",
+   "group_size_limit": "15 people; 25 stock (Inyo order).",
+   "notes": "",
+   "sources": [
+    {
+     "url": "https://www.fs.usda.gov/r05/inyo/permits/wilderness-permits",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.fs.usda.gov/r05/inyo/alerts/golden-trout-and-hoover-wilderness-campfire-restrictions",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.fs.usda.gov/r05/inyo/alerts/wilderness-use-restrictions",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.fs.usda.gov/r05/inyo/alerts/food-and-refuse-storage-restrictions",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "key": "dinkey_lakes_wilderness",
+   "name": "Dinkey Lakes Wilderness",
+   "designation": "Wilderness",
+   "manager": "Sierra National Forest (USDA Forest Service)",
+   "permit_issuer_rule": "Sierra NF permit (Recreation.gov 445858; pick up at High Sierra RD).",
+   "quota": "Sierra NF trailhead quotas year-round.",
+   "reservation": "As Sierra NF (60% reservable up to 6 months ahead, 40% walk-up).",
+   "official_pages": [
+    "https://www.fs.usda.gov/r05/sierra/permits/obtaining-wilderness-permit"
+   ],
+   "fire_permit": "California Campfire Permit (free; online at permit.preventwildfiresca.org or at a USFS, BLM or CAL FIRE office) is required for campfires, charcoal fires, camp stoves and any open flame on national forest/BLM land outside developed sites; check seasonal fire restrictions before each trip.",
+   "food_storage": "Canister or counter-balance (Sierra NF order 05-15-00-26-03).",
+   "group_size_limit": "15 people; 25 stock.",
+   "notes": "Also named in Inyo order 05-04-50-25-02.",
+   "sources": [
+    {
+     "url": "https://www.fs.usda.gov/r05/sierra/permits/obtaining-wilderness-permit",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.fs.usda.gov/r05/sierra/alerts/wilderness-food-and-refuse-storage",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.fs.usda.gov/r05/inyo/alerts/wilderness-use-restrictions",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "key": "kaiser_wilderness",
+   "name": "Kaiser Wilderness",
+   "designation": "Wilderness",
+   "manager": "Sierra National Forest (USDA Forest Service)",
+   "permit_issuer_rule": "Sierra NF permit (Recreation.gov 445858; pick up at High Sierra RD).",
+   "quota": "Sierra NF trailhead quotas year-round.",
+   "reservation": "As Sierra NF.",
+   "official_pages": [
+    "https://www.fs.usda.gov/r05/sierra/permits/obtaining-wilderness-permit"
+   ],
+   "fire_permit": "California Campfire Permit (free; online at permit.preventwildfiresca.org or at a USFS, BLM or CAL FIRE office) is required for campfires, charcoal fires, camp stoves and any open flame on national forest/BLM land outside developed sites; check seasonal fire restrictions before each trip.",
+   "food_storage": "Canister or counter-balance (Sierra NF order).",
+   "group_size_limit": "15 people; 25 stock.",
+   "notes": "",
+   "sources": [
+    {
+     "url": "https://www.fs.usda.gov/r05/sierra/permits/obtaining-wilderness-permit",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.fs.usda.gov/r05/sierra/alerts/wilderness-food-and-refuse-storage",
+     "read": "2026-12-08"
+    }
+   ]
+  }
+ ],
+ "pack_stations": [
+  {
+   "name": "Kennedy Meadows Resort & Pack Station",
+   "serves_trailheads": [
+    "Kennedy Meadows (Stanislaus, Hwy 108)"
+   ],
+   "area_keys": [
+    "emigrant_wilderness",
+    "carson_iceberg_wilderness",
+    "yosemite_wilderness"
+   ],
+   "official_or_own_site": "https://www.kennedymeadows.com/packtripoptions.html",
+   "listed_on_permittee_list": "https://fs.usda.gov/r05/stanislaus/recreation/emigrant-wilderness-highway-108-access (Stanislaus names Kennedy Meadows Resort for guide services; no formal permittee list published)",
+   "one_way_drop_offered": true,
+   "one_way_detail": "Drop Trips: packer takes gear (you ride or hike) and returns on a set day, or one-way: 'we drop you off and you hike yourself and your gear out.' Backpacker Special: 1 packer + 1 mule, 150 lb, up to 15 miles one way, $385 + 10% gov fee; can also pick up gear while you hike out, or meet you partway to resupply.",
+   "pricing": "Drop trips (+10% gov fee): packer/guide w/ saddle horse $275 day (15 mi max one way) or $440 overnight (over 15 mi); each saddle/pack animal $120 day or $195 overnight; Maxwell/Snow Lake special $330 packer + $155/animal. Duration of stay doesn't affect price.",
+   "published_destinations": [
+    {
+     "name": "Summit Creek",
+     "miles_from_trailhead": 7,
+     "notes": "8,200 ft"
+    },
+    {
+     "name": "Lower Relief Valley",
+     "miles_from_trailhead": 7,
+     "notes": "8,000 ft"
+    },
+    {
+     "name": "Kennedy Lake",
+     "miles_from_trailhead": 7.5,
+     "notes": "7,800 ft"
+    },
+    {
+     "name": "Upper Relief Valley",
+     "miles_from_trailhead": 9.5,
+     "notes": "8,760 ft"
+    },
+    {
+     "name": "Emigrant Meadow (Lake)",
+     "miles_from_trailhead": 14,
+     "notes": "9,407 ft"
+    },
+    {
+     "name": "Emigrant Lake",
+     "miles_from_trailhead": 15,
+     "notes": "8,827 ft; listed as a popular drop destination; 15 mi = day-drop maximum (FS mileage table: 14.7 mi)"
+    },
+    {
+     "name": "Snow Lake",
+     "miles_from_trailhead": 17,
+     "notes": "9,355 ft; overnight rate"
+    },
+    {
+     "name": "Maxwell Lake",
+     "miles_from_trailhead": 17,
+     "notes": "8,662 ft; overnight rate"
+    },
+    {
+     "name": "Dorothy Lake",
+     "miles_from_trailhead": 18,
+     "notes": "9,394 ft; Yosemite"
+    },
+    {
+     "name": "Upper Twin Lake",
+     "miles_from_trailhead": 19,
+     "notes": "8,906 ft"
+    },
+    {
+     "name": "Bigelow Lake",
+     "miles_from_trailhead": 19,
+     "notes": "9,591 ft"
+    },
+    {
+     "name": "Buck Lake",
+     "miles_from_trailhead": 19,
+     "notes": "8,318 ft"
+    },
+    {
+     "name": "Huckleberry Lake",
+     "miles_from_trailhead": 21,
+     "notes": "7,856 ft"
+    },
+    {
+     "name": "Tilden Lake",
+     "miles_from_trailhead": 27,
+     "notes": "8,054 ft; Yosemite"
+    },
+    {
+     "name": "Benson Lake",
+     "miles_from_trailhead": 42,
+     "notes": "7,580 ft; Yosemite"
+    },
+    {
+     "name": "Relief Reservoir",
+     "miles_from_trailhead": null,
+     "notes": "popular drop; FS table 3.0 mi"
+    },
+    {
+     "name": "Horse Meadow",
+     "miles_from_trailhead": null,
+     "notes": "popular drop; FS table 16.3 mi"
+    }
+   ],
+   "max_range_note": "Day drop rate covers up to 15 mi one way; overnight rate over 15 mi. Farthest published destination: Benson Lake, 42 mi. Backpacker Special limited to 15 mi one way.",
+   "limits": "150 lb per mule; riders max 260 lb, age 7+; group max 15 incl. staff; coolers max 48 qt; bags max 13x23x15 in; arrive by 6 a.m.",
+   "season": "Resort open last Friday in April to Columbus Day (October). Summer phone (209) 965-3911 / 965-3900.",
+   "sources": [
+    {
+     "url": "https://www.kennedymeadows.com",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.kennedymeadows.com/packtripoptions.html",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.kennedymeadows.com/packtripdestinations.html",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.kennedymeadows.com/packtripFAQ.html",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://fs.usda.gov/r05/stanislaus/recreation/emigrant-wilderness-highway-108-access",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "name": "Aspen Meadow Pack Station",
+   "serves_trailheads": [
+    "Crabtree",
+    "Gianelli"
+   ],
+   "area_keys": [
+    "emigrant_wilderness"
+   ],
+   "official_or_own_site": "https://www.aspenmeadowpackstation.com/",
+   "listed_on_permittee_list": "https://fs.usda.gov/r05/stanislaus/recreation/emigrant-wilderness-highway-108-access (Stanislaus: operates under a special use permit)",
+   "one_way_drop_offered": "unconfirmed",
+   "one_way_detail": "Site lists Pack Trips and All Inclusive Trips; only a testimonial describes being dropped off 10-15 miles in and hiking back. Unconfirmed: check with the station ((209) 965-3402).",
+   "pricing": "Pack trip rates not published on home page (see pack-trips page).",
+   "published_destinations": [
+    {
+     "name": "Bear Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Crabtree TH (see trail_mileages_emigrant for FS trail miles)"
+    },
+    {
+     "name": "Big Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Crabtree TH (see trail_mileages_emigrant for FS trail miles)"
+    },
+    {
+     "name": "Buck Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Crabtree TH (see trail_mileages_emigrant for FS trail miles)"
+    },
+    {
+     "name": "Camp Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Crabtree TH (see trail_mileages_emigrant for FS trail miles)"
+    },
+    {
+     "name": "Cow Meadow Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Crabtree TH (see trail_mileages_emigrant for FS trail miles)"
+    },
+    {
+     "name": "Deer Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Crabtree TH (see trail_mileages_emigrant for FS trail miles)"
+    },
+    {
+     "name": "Gem Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Crabtree TH (see trail_mileages_emigrant for FS trail miles)"
+    },
+    {
+     "name": "Grouse Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Crabtree TH (see trail_mileages_emigrant for FS trail miles)"
+    },
+    {
+     "name": "Huckleberry Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Crabtree TH (see trail_mileages_emigrant for FS trail miles)"
+    },
+    {
+     "name": "Jewelry Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Crabtree TH (see trail_mileages_emigrant for FS trail miles)"
+    },
+    {
+     "name": "Pingree Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Crabtree TH (see trail_mileages_emigrant for FS trail miles)"
+    },
+    {
+     "name": "Piute Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Crabtree TH (see trail_mileages_emigrant for FS trail miles)"
+    },
+    {
+     "name": "Rosasco Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Crabtree TH (see trail_mileages_emigrant for FS trail miles)"
+    },
+    {
+     "name": "Wood Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Crabtree TH (see trail_mileages_emigrant for FS trail miles)"
+    },
+    {
+     "name": "Yellowhammer Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Crabtree TH (see trail_mileages_emigrant for FS trail miles)"
+    },
+    {
+     "name": "Chewing Gum Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Gianelli TH"
+    },
+    {
+     "name": "Granite Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Gianelli TH"
+    },
+    {
+     "name": "Long Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Gianelli TH"
+    },
+    {
+     "name": "Spring Meadow",
+     "miles_from_trailhead": null,
+     "notes": "from Gianelli TH"
+    },
+    {
+     "name": "Toejam Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Gianelli TH"
+    },
+    {
+     "name": "Upper Wire Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Gianelli TH"
+    },
+    {
+     "name": "Upper Relief Lake",
+     "miles_from_trailhead": null,
+     "notes": "from Gianelli TH"
+    }
+   ],
+   "max_range_note": "No mileage limit published; check with the station. Mules carry up to 150 lb.",
+   "season": "June through September depending on snowfall.",
+   "sources": [
+    {
+     "url": "http://www.aspenmeadowpackstation.com/",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://fs.usda.gov/r05/stanislaus/recreation/emigrant-wilderness-highway-108-access",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "name": "Leavitt Meadows Pack Station",
+   "serves_trailheads": [
+    "Leavitt Meadows (Humboldt-Toiyabe, Hwy 108)"
+   ],
+   "area_keys": [
+    "hoover_wilderness",
+    "emigrant_wilderness",
+    "yosemite_wilderness"
+   ],
+   "official_or_own_site": "unconfirmed (contact email uses leavittmeadows.com); county tourism listing: https://www.monocounty.org/listing/leavitt-meadows-pack-station/802/",
+   "listed_on_permittee_list": "unconfirmed: no Humboldt-Toiyabe outfitter list found; check with Bridgeport Ranger District (760-932-7070)",
+   "one_way_drop_offered": "unconfirmed",
+   "one_way_detail": "Mono County listing names 'spot trips' and 'backpack drop trips' without detail.",
+   "published_destinations": [],
+   "max_range_note": "Not published; check with the station ((775) 450-0014, info@leavittmeadows.com).",
+   "season": "Not published.",
+   "sources": [
+    {
+     "url": "https://www.monocounty.org/listing/leavitt-meadows-pack-station/802/",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "name": "Virginia Lakes Pack Outfit (Rock Creek Pack Station, Inc.)",
+   "serves_trailheads": [
+    "Virginia Lakes"
+   ],
+   "area_keys": [
+    "hoover_wilderness",
+    "yosemite_wilderness"
+   ],
+   "official_or_own_site": "https://virginialakes.com/vlpo_spottrips.shtml",
+   "listed_on_permittee_list": "unconfirmed",
+   "one_way_drop_offered": true,
+   "one_way_detail": "Dunnage/cache drops: gear packed to a set location, you hike to meet it; options include a one-way drop or in-and-out. Rates are one-way charges (handling fee + per animal). Spot trips are round trip on horseback. Permits come from the outfitter's commercial quota.",
+   "pricing": "2027 dunnage: handling fee + per animal, e.g. East Lake $600 + $425/animal; Matterhorn Canyon $1,650 + $1,000; Benson Lake $2,200 + $1,200. 2027 spot trips per person (2/3/4+): East Lake $1,600/1,450/1,300 ... Benson Lake $3,500/3,200/3,000.",
+   "published_destinations": [
+    {
+     "name": "East Lake",
+     "miles_from_trailhead": null,
+     "notes": ""
+    },
+    {
+     "name": "Gilman (dunnage only)",
+     "miles_from_trailhead": null,
+     "notes": ""
+    },
+    {
+     "name": "Upper Return Creek",
+     "miles_from_trailhead": null,
+     "notes": ""
+    },
+    {
+     "name": "Lower Virginia Canyon (near PCT)",
+     "miles_from_trailhead": null,
+     "notes": ""
+    },
+    {
+     "name": "Matterhorn Canyon (at PCT)",
+     "miles_from_trailhead": null,
+     "notes": ""
+    },
+    {
+     "name": "Benson Lake",
+     "miles_from_trailhead": null,
+     "notes": ""
+    },
+    {
+     "name": "Green Lakes",
+     "miles_from_trailhead": null,
+     "notes": ""
+    },
+    {
+     "name": "Crown Lakes",
+     "miles_from_trailhead": null,
+     "notes": ""
+    },
+    {
+     "name": "Peeler Lake/Upper Kerrick",
+     "miles_from_trailhead": null,
+     "notes": ""
+    },
+    {
+     "name": "Buckeye Canyon",
+     "miles_from_trailhead": null,
+     "notes": ""
+    },
+    {
+     "name": "Summit Lake",
+     "miles_from_trailhead": null,
+     "notes": ""
+    }
+   ],
+   "max_range_note": "'Anywhere in Yosemite or the Hoover Wilderness that our mules can reach'; farthest priced: Benson Lake. No mileage published.",
+   "season": "Not stated. Phone 760-872-8331, info@virginialakes.com.",
+   "sources": [
+    {
+     "url": "https://virginialakes.com/vlpo_spottrips.shtml",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://virginialakes.com/vlpo_dunnage.shtml",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://virginialakes.com/multi-day-trips/dunnage-cache-drops-and-spot-trips",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://virginialakes.com/vlpo_to_leavitt_2026.shtml",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "name": "Reds Meadow Pack Station (Reds Meadow Resort)",
+   "serves_trailheads": [
+    "Reds Meadow",
+    "Agnew Meadow"
+   ],
+   "area_keys": [
+    "ansel_adams_wilderness",
+    "john_muir_wilderness"
+   ],
+   "official_or_own_site": "https://www.redsmeadow.com/sierra-trips/",
+   "listed_on_permittee_list": "https://www.fs.usda.gov/r05/inyo/recreation/opportunities/horse-riding-and-camping",
+   "one_way_drop_offered": true,
+   "one_way_detail": "Spot trips one-way (packer drops you, you carry gear out) or two-way (packer returns on agreed date).",
+   "pricing": "2026: rider $325/day, pack animal $250/day, packer $400/day (1 packer per 5 animals); Garnet Lake/Fish Creek surcharge rates; minimum $900. 30% non-refundable deposit.",
+   "published_destinations": [
+    {
+     "name": "Rosalie Lake",
+     "miles_from_trailhead": 7,
+     "notes": "2.5 hr; also from Agnew Meadow"
+    },
+    {
+     "name": "Anona Lake",
+     "miles_from_trailhead": 8,
+     "notes": "3 hr"
+    },
+    {
+     "name": "Minaret Lake",
+     "miles_from_trailhead": 9,
+     "notes": "3 hr"
+    },
+    {
+     "name": "Holcomb Lake",
+     "miles_from_trailhead": 9,
+     "notes": "3 hr"
+    },
+    {
+     "name": "Ashley Lake",
+     "miles_from_trailhead": 9,
+     "notes": "3 hr"
+    },
+    {
+     "name": "Fish Creek - Island Crossing",
+     "miles_from_trailhead": 9,
+     "notes": "3 hr"
+    },
+    {
+     "name": "Iva Bell Hot Springs",
+     "miles_from_trailhead": 12,
+     "notes": "4 hr"
+    },
+    {
+     "name": "Lost Keys Lakes",
+     "miles_from_trailhead": 15,
+     "notes": "6 hr; overnight/two-day trip"
+    }
+   ],
+   "max_range_note": "Farthest published: Lost Keys Lakes, 15 mi (overnight/two-day for packer).",
+   "limits": "150 lb per pack animal; 15 people per campsite.",
+   "season": "2026 closed; 2027 online reservations open February 2027. 760-934-2345.",
+   "sources": [
+    {
+     "url": "https://www.redsmeadow.com/",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.redsmeadow.com/sierra-trips/",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.redsmeadow.com/destinations/",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "name": "McGee Creek Pack Station",
+   "serves_trailheads": [
+    "McGee Creek",
+    "Hilton Lakes",
+    "Rock Creek (Hilton Lakes Basin)"
+   ],
+   "area_keys": [
+    "john_muir_wilderness",
+    "sequoia_kings_canyon"
+   ],
+   "official_or_own_site": "https://mcgeecreekpackstation.com/pack-trip-vacations/",
+   "listed_on_permittee_list": "https://www.fs.usda.gov/r05/inyo/recreation/opportunities/horse-riding-and-camping",
+   "one_way_drop_offered": true,
+   "one_way_detail": "All listed prices are one-way. Also arranges one-way trips (you backpack out), backpack drops (McGee Pass etc.) and PCT/JMT resupplies; rates for those not listed.",
+   "pricing": "One-way: packer + per animal, e.g. Big McGee Lake 8 mi $550 packer + $350/animal; Fish Creek Basin $900 packer + $500/mule. 20% non-refundable deposit.",
+   "published_destinations": [
+    {
+     "name": "Round & Grass Lakes",
+     "miles_from_trailhead": "5-6",
+     "notes": ""
+    },
+    {
+     "name": "Steelhead Lake",
+     "miles_from_trailhead": 7,
+     "notes": ""
+    },
+    {
+     "name": "Martin's Meadow",
+     "miles_from_trailhead": 7,
+     "notes": ""
+    },
+    {
+     "name": "Big McGee Lake",
+     "miles_from_trailhead": 8,
+     "notes": ""
+    },
+    {
+     "name": "Hilton Lakes Basin",
+     "miles_from_trailhead": "6-9",
+     "notes": "via Hilton Lakes or Rock Creek TH"
+    },
+    {
+     "name": "Convict Basin",
+     "miles_from_trailhead": "8-10",
+     "notes": "dunnage only; over Laurel Pass, 2-mule minimum; $250 hauling fee each way"
+    },
+    {
+     "name": "Fish Creek Basin",
+     "miles_from_trailhead": "13-16",
+     "notes": "dunnage only; over McGee Pass, 2-mule min; upper Fish Creek is a two-day ride for packers"
+    },
+    {
+     "name": "Sequoia-Kings Canyon / Mt. Whitney / PCT-JMT support",
+     "miles_from_trailhead": null,
+     "notes": "contact for pricing"
+    }
+   ],
+   "max_range_note": "Farthest priced: Fish Creek Basin 13-16 mi; longer trips by arrangement.",
+   "limits": "130 lb per mule (bulk may require extra mule); 5 head per packer; gear at station by 5 pm night before.",
+   "season": "June through September. (760) 935-4324.",
+   "sources": [
+    {
+     "url": "https://mcgeecreekpackstation.com/",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://mcgeecreekpackstation.com/pack-trip-vacations/",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "name": "Frontier Pack Train",
+   "serves_trailheads": [
+    "June Lake area (Rush Creek)"
+   ],
+   "area_keys": [
+    "ansel_adams_wilderness",
+    "yosemite_wilderness"
+   ],
+   "official_or_own_site": "https://frontierpacktrain.com/spot-dunnage-trips/",
+   "listed_on_permittee_list": "https://www.fs.usda.gov/r05/inyo/recreation/opportunities/horse-riding-and-camping",
+   "one_way_drop_offered": "unconfirmed",
+   "one_way_detail": "Spot/dunnage page doesn't say if one-way; check with station ((760) 937-0637).",
+   "pricing": "Per day + 3% USFS fee: Waugh/Clarke/Weber $175 stock, $300 packer; Alger/Davis/Marie/PCT $275 stock, $350 packer.",
+   "published_destinations": [
+    {
+     "name": "Waugh Lake",
+     "miles_from_trailhead": null,
+     "notes": ""
+    },
+    {
+     "name": "Clarke Lakes",
+     "miles_from_trailhead": null,
+     "notes": ""
+    },
+    {
+     "name": "Weber Lake",
+     "miles_from_trailhead": null,
+     "notes": ""
+    },
+    {
+     "name": "Alger Lakes",
+     "miles_from_trailhead": null,
+     "notes": ""
+    },
+    {
+     "name": "Davis Lakes",
+     "miles_from_trailhead": null,
+     "notes": ""
+    },
+    {
+     "name": "Marie Lakes",
+     "miles_from_trailhead": null,
+     "notes": ""
+    },
+    {
+     "name": "PCT",
+     "miles_from_trailhead": null,
+     "notes": ""
+    }
+   ],
+   "max_range_note": "No mileage published; check with the station. 150 lb per mule, 5 head per packer.",
+   "season": "Not stated.",
+   "sources": [
+    {
+     "url": "https://frontierpacktrain.com/",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://frontierpacktrain.com/spot-dunnage-trips/",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "name": "Rainbow Pack Outfitters",
+   "serves_trailheads": [
+    "South Lake (Bishop Creek)"
+   ],
+   "area_keys": [
+    "john_muir_wilderness",
+    "sequoia_kings_canyon"
+   ],
+   "official_or_own_site": "https://www.rainbowpackoutfitters.com/pack-trips",
+   "listed_on_permittee_list": "https://www.fs.usda.gov/r05/inyo/recreation/opportunities/horse-riding-and-camping",
+   "one_way_drop_offered": true,
+   "one_way_detail": "Spot trips and dunnage drops one-way or round trip; 'Backpacker Boost' carries pack to top of Bishop Pass; resupply drops at LeConte Canyon and Bishop Pass.",
+   "pricing": "Per day of packer and stock use; rates not published.",
+   "published_destinations": [
+    {
+     "name": "Bishop Pass",
+     "miles_from_trailhead": null,
+     "notes": "Backpacker Boost/resupply"
+    },
+    {
+     "name": "LeConte Canyon",
+     "miles_from_trailhead": null,
+     "notes": "resupply drop (Kings Canyon NP)"
+    }
+   ],
+   "max_range_note": "Farthest published drop point: LeConte Canyon. No mileage; check with the station.",
+   "limits": "150 lb per animal; 5 head per packer.",
+   "season": "Not stated (base camp trips listed for 2026 Jul 31-Aug 12).",
+   "sources": [
+    {
+     "url": "https://www.rainbowpackoutfitters.com/",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.rainbowpackoutfitters.com/pack-trips",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "name": "Bishop Creek Pack Station",
+   "serves_trailheads": [
+    "unconfirmed (Bishop Creek area)"
+   ],
+   "area_keys": [
+    "john_muir_wilderness"
+   ],
+   "official_or_own_site": "https://www.bishopcreekpackstation.com/",
+   "listed_on_permittee_list": "https://www.fs.usda.gov/r05/inyo/recreation/opportunities/horse-riding-and-camping",
+   "one_way_drop_offered": "unconfirmed",
+   "one_way_detail": "Offers dunnage and spot trips; quote on request ((760) 937-1159).",
+   "published_destinations": [],
+   "max_range_note": "Not published; check with the station.",
+   "season": "Not published.",
+   "sources": [
+    {
+     "url": "https://www.bishopcreekpackstation.com/",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "name": "Glacier Pack Train",
+   "serves_trailheads": [
+    "Big Pine Creek (Glacier Lodge Rd)"
+   ],
+   "area_keys": [
+    "john_muir_wilderness"
+   ],
+   "official_or_own_site": "https://www.glacierpacktrain.com/our-rates/",
+   "listed_on_permittee_list": "https://www.fs.usda.gov/r05/inyo/recreation/opportunities/horse-riding-and-camping",
+   "one_way_drop_offered": "unconfirmed",
+   "pricing": "Per day: packer $300 (up to 5 mules), pack mule $150 (~150 lb), saddle horse $150.",
+   "published_destinations": [],
+   "max_range_note": "Not published; check with the station (760-938-2538).",
+   "season": "June through October.",
+   "sources": [
+    {
+     "url": "https://www.glacierpacktrain.com/",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://www.glacierpacktrain.com/our-rates/",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "name": "High Sierra Pack Station",
+   "serves_trailheads": [
+    "Lake Thomas Edison",
+    "Florence Lake"
+   ],
+   "area_keys": [
+    "john_muir_wilderness",
+    "ansel_adams_wilderness",
+    "sequoia_kings_canyon"
+   ],
+   "official_or_own_site": "https://highsierrapackstations.com",
+   "listed_on_permittee_list": "unconfirmed (site says it operates under Sierra NF special use permit)",
+   "one_way_drop_offered": true,
+   "one_way_detail": "Hike in/pack out, ride in/hike out, hike in/ride out, or drop-off with pickup on a pre-arranged date.",
+   "published_destinations": [
+    {
+     "name": "Graveyard Lakes",
+     "miles_from_trailhead": null,
+     "notes": "~4 hr ride"
+    },
+    {
+     "name": "Margarite Lake Basin",
+     "miles_from_trailhead": null,
+     "notes": "~6 hr ride"
+    },
+    {
+     "name": "Grassy Lake",
+     "miles_from_trailhead": null,
+     "notes": "~6 hr ride"
+    },
+    {
+     "name": "Bear Creek",
+     "miles_from_trailhead": null,
+     "notes": "6-8 hr ride"
+    },
+    {
+     "name": "Evolution Valley",
+     "miles_from_trailhead": null,
+     "notes": "7-8 hr ride (Kings Canyon NP)"
+    }
+   ],
+   "max_range_note": "Ride times only (site says horses travel ~2.3-3 mph); longest listed Evolution Valley 7-8 hr. Check with the station.",
+   "season": "Not stated.",
+   "sources": [
+    {
+     "url": "https://highsierrapackstations.com",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://highsierrapackstations.com/destinations.html",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "name": "Cottonwood Pack Station (Rock Creek Pack Station, Inc.)",
+   "serves_trailheads": [
+    "unconfirmed (Lone Pine area)"
+   ],
+   "area_keys": [
+    "golden_trout_wilderness",
+    "sequoia_kings_canyon"
+   ],
+   "official_or_own_site": "https://www.cottonwoodpackstation.com/",
+   "listed_on_permittee_list": "https://www.fs.usda.gov/r05/inyo/recreation/opportunities/horse-riding-and-camping",
+   "one_way_drop_offered": "unconfirmed",
+   "one_way_detail": "Has Spot Trips, Dunnage and JMT Resupply pages (not read).",
+   "published_destinations": [],
+   "max_range_note": "Check with the station (760) 872-8331.",
+   "season": "Not stated.",
+   "sources": [
+    {
+     "url": "https://www.cottonwoodpackstation.com/",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "name": "Mammoth Lakes Pack Outfit",
+   "serves_trailheads": [
+    "Mammoth Lakes Basin (Lake Mary Rd)"
+   ],
+   "area_keys": [
+    "john_muir_wilderness"
+   ],
+   "official_or_own_site": "https://mammothpack.wixsite.com/mammothpack",
+   "listed_on_permittee_list": "https://www.fs.usda.gov/r05/inyo/recreation/opportunities/horse-riding-and-camping",
+   "one_way_drop_offered": "unconfirmed",
+   "published_destinations": [],
+   "max_range_note": "Check with the station (760) 934-2434.",
+   "season": "June 23 - Sept 7 (hours listed on site).",
+   "sources": [
+    {
+     "url": "https://mammothpack.wixsite.com/mammothpack",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "name": "Pine Creek Pack Station",
+   "serves_trailheads": [
+    "unconfirmed (Pine Creek)"
+   ],
+   "area_keys": [
+    "john_muir_wilderness"
+   ],
+   "official_or_own_site": "https://pinecreekpackstations.com/",
+   "listed_on_permittee_list": "https://www.fs.usda.gov/r05/inyo/recreation/opportunities/horse-riding-and-camping",
+   "one_way_drop_offered": "unconfirmed",
+   "published_destinations": [],
+   "max_range_note": "Check with the station (760-387-2797).",
+   "season": "Not stated.",
+   "sources": [
+    {
+     "url": "https://pinecreekpackstations.com/",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "name": "Rock Creek Pack Station",
+   "serves_trailheads": [
+    "unconfirmed (Rock Creek, 9001 Rock Creek Rd)"
+   ],
+   "area_keys": [
+    "john_muir_wilderness"
+   ],
+   "official_or_own_site": "https://www.rockcreekpackstation.com/whitneypacktrips.shtml",
+   "listed_on_permittee_list": "https://www.fs.usda.gov/r05/inyo/recreation/opportunities/horse-riding-and-camping",
+   "one_way_drop_offered": "unconfirmed",
+   "one_way_detail": "Page read returned only metadata. Same company runs Virginia Lakes and Cottonwood.",
+   "published_destinations": [],
+   "max_range_note": "Check with the station (760-872-8331).",
+   "season": "Not stated.",
+   "sources": [
+    {
+     "url": "https://www.rockcreekpackstation.com/whitneypacktrips.shtml",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "name": "Sequoia Kings Pack Trains",
+   "serves_trailheads": [
+    "Onion Valley (per Inyo NF list)"
+   ],
+   "area_keys": [
+    "john_muir_wilderness",
+    "sequoia_kings_canyon"
+   ],
+   "official_or_own_site": "unconfirmed: Inyo's link https://sequoiakingspacktrains.weebly.com/contact.html opened a contact page naming Berner's Pack Outfit (Pine Creek Pack Station)",
+   "listed_on_permittee_list": "https://www.fs.usda.gov/r05/inyo/recreation/opportunities/horse-riding-and-camping",
+   "one_way_drop_offered": "unconfirmed",
+   "published_destinations": [],
+   "max_range_note": "Check with Inyo NF / the station.",
+   "season": "Not stated.",
+   "sources": [
+    {
+     "url": "https://www.fs.usda.gov/r05/inyo/recreation/opportunities/horse-riding-and-camping",
+     "read": "2026-12-08"
+    },
+    {
+     "url": "https://sequoiakingspacktrains.weebly.com/contact.html",
+     "read": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "name": "Cedar Grove Pack Station",
+   "serves_trailheads": [
+    "Cedar Grove (Kings Canyon NP)"
+   ],
+   "area_keys": [
+    "sequoia_kings_canyon"
+   ],
+   "official_or_own_site": "unconfirmed (no operator site given by NPS)",
+   "listed_on_permittee_list": "https://www.nps.gov/seki/learn/news/cedar-grove-pack-station-selected-to-operate-cedar-grove-pack-station-and-grant-grove-stables-in-kings-canyon-national-park.htm (2018 NPS concession release; current status unconfirmed)",
+   "one_way_drop_offered": "unconfirmed",
+   "one_way_detail": "2018 contract lists guided pack stock services; spot trips not mentioned.",
+   "published_destinations": [],
+   "max_range_note": "Check with SEKI / the station.",
+   "season": "Not stated.",
+   "sources": [
+    {
+     "url": "https://www.nps.gov/seki/learn/news/cedar-grove-pack-station-selected-to-operate-cedar-grove-pack-station-and-grant-grove-stables-in-kings-canyon-national-park.htm",
+     "read": "2026-12-08"
+    }
+   ]
+  }
+ ],
+ "booking_questions_one_way": {
+  "questions": [
+   "Do you do a one-way drop (you pack in, we hike out), and is the price different from round trip?",
+   "Exact destination and campsite; is it priced as a day trip or overnight for the packer (e.g. Kennedy Meadows: over 15 mi one way = overnight rate)?",
+   "How many pack animals and packers will our gear need (weight limit per animal 130-150 lb; bulk can require an extra animal; 5 head per packer)?",
+   "Two-mule or other minimums, hauling/handling fees, government fee (10% Kennedy Meadows, 3% Frontier) and deposit/cancellation terms",
+   "Who gets the wilderness permit, and must the packer and stock be counted on it (Kennedy Meadows: yes, include packer; Virginia Lakes/Cottonwood: commercial quota)?",
+   "What time must gear be at the station (Kennedy Meadows 6 a.m.; Virginia Lakes 7 a.m.; McGee 5 p.m. night before)?",
+   "Bag/box size limits (Kennedy Meadows: bags max 13x23x15 in, coolers max 48 qt) and bear container rentals",
+   "Rider weight limit and age if anyone rides (Kennedy Meadows: 260 lb, age 7+)",
+   "Lodging or trailhead camping the night before; parking for a car left at the start for a one-way trip"
+  ],
+  "sources": [
+   {
+    "url": "https://www.kennedymeadows.com/packtripFAQ.html",
+    "read": "2026-12-08"
+   },
+   {
+    "url": "https://www.kennedymeadows.com/packtripoptions.html",
+    "read": "2026-12-08"
+   },
+   {
+    "url": "https://www.redsmeadow.com/sierra-trips/",
+    "read": "2026-12-08"
+   },
+   {
+    "url": "https://mcgeecreekpackstation.com/pack-trip-vacations/",
+    "read": "2026-12-08"
+   },
+   {
+    "url": "https://virginialakes.com/vlpo_spottrips.shtml",
+    "read": "2026-12-08"
+   },
+   {
+    "url": "https://frontierpacktrain.com/spot-dunnage-trips/",
+    "read": "2026-12-08"
+   }
+  ]
+ },
+ "trailheads": [
+  {
+   "name": "Kennedy Meadows (Stanislaus, Hwy 108)",
+   "lat": 38.316588,
+   "lon": -119.747191,
+   "elev_ft": 6320,
+   "area_key": "emigrant_wilderness",
+   "manager": "Stanislaus NF",
+   "notes": "Elevation from FS mileage table. Season Apr-Dec; vault toilet; no water. Not the PCT 'Kennedy Meadows' in Sequoia NF.",
+   "source": "https://www.fs.usda.gov/r05/stanislaus/recreation/kennedy-meadows-th"
+  },
+  {
+   "name": "Crabtree Camp",
+   "lat": 38.179376,
+   "lon": -119.90968,
+   "elev_ft": 7160,
+   "area_key": "emigrant_wilderness",
+   "manager": "Stanislaus NF",
+   "notes": "Open May-Dec; toilets; stock OK; no water.",
+   "source": "https://www.fs.usda.gov/r05/stanislaus/recreation/crabtree-th"
+  },
+  {
+   "name": "Gianelli (Gianelli Cabin)",
+   "lat": 38.1975,
+   "lon": -119.883,
+   "elev_ft": 8600,
+   "area_key": "emigrant_wilderness",
+   "manager": "Stanislaus NF",
+   "notes": "No restrooms or water; stock OK.",
+   "source": "https://www.fs.usda.gov/r05/stanislaus/recreation/gianelli-th"
+  },
+  {
+   "name": "Bell Meadow",
+   "lat": 38.168206,
+   "lon": -119.942861,
+   "elev_ft": 6560,
+   "area_key": "emigrant_wilderness",
+   "manager": "Stanislaus NF",
+   "notes": "Trail 20E17; stock OK; no water.",
+   "source": "https://www.fs.usda.gov/r05/stanislaus/recreation/bell-meadow-th"
+  },
+  {
+   "name": "Leavitt Meadows",
+   "lat": null,
+   "lon": null,
+   "area_key": "hoover_wilderness",
+   "manager": "Humboldt-Toiyabe NF (Bridgeport RD)",
+   "notes": "Coordinates not published on pages read; ~6 mi west of Sonora Junction on Hwy 108. Hoover quota trailhead (100/day Jun 15-Oct 15). Access to West Walker River basins, Emigrant and N. Yosemite.",
+   "source": "https://www.recreation.gov/camping/campgrounds/10291460"
+  },
+  {
+   "name": "Leavitt Lake",
+   "lat": null,
+   "lon": null,
+   "elev_ft": 9600,
+   "area_key": "emigrant_wilderness",
+   "manager": "Humboldt-Toiyabe NF",
+   "notes": "Permit from H-T for Emigrant/Hoover/Yosemite trips; no quota. Elev from Stanislaus mileage table.",
+   "source": "https://www.fs.usda.gov/r04/humboldt-toiyabe/permits/hoover-wilderness"
+  },
+  {
+   "name": "Coyote Meadow (Cooper Pocket)",
+   "lat": null,
+   "lon": null,
+   "elev_ft": 8480,
+   "area_key": "emigrant_wilderness",
+   "manager": "Stanislaus NF",
+   "notes": "Coordinates not in FS trailhead document.",
+   "source": "https://www.fs.usda.gov/media/226285"
+  },
+  {
+   "name": "Box Springs",
+   "lat": null,
+   "lon": null,
+   "elev_ft": 7600,
+   "area_key": "emigrant_wilderness",
+   "manager": "Stanislaus NF",
+   "notes": "Coordinates not in FS trailhead document.",
+   "source": "https://www.fs.usda.gov/media/226285"
+  },
+  {
+   "name": "Eagle Meadow",
+   "lat": null,
+   "lon": null,
+   "elev_ft": 7600,
+   "area_key": "emigrant_wilderness",
+   "manager": "Stanislaus NF",
+   "notes": "Coordinates not in FS trailhead document.",
+   "source": "https://www.fs.usda.gov/media/226285"
+  },
+  {
+   "name": "Bourland Meadow",
+   "lat": null,
+   "lon": null,
+   "elev_ft": 7080,
+   "area_key": "emigrant_wilderness",
+   "manager": "Stanislaus NF",
+   "notes": "Coordinates not in FS trailhead document.",
+   "source": "https://www.fs.usda.gov/media/226285"
+  },
+  {
+   "name": "Sonora Pass (PCT)",
+   "lat": null,
+   "lon": null,
+   "elev_ft": 9600,
+   "area_key": "emigrant_wilderness",
+   "manager": "Stanislaus NF",
+   "notes": "Coordinates not in FS trailhead document.",
+   "source": "https://www.fs.usda.gov/media/226285"
+  },
+  {
+   "name": "Waterhouse",
+   "lat": null,
+   "lon": null,
+   "elev_ft": 8240,
+   "area_key": "emigrant_wilderness",
+   "manager": "Stanislaus NF",
+   "notes": "Coordinates not in FS trailhead document.",
+   "source": "https://www.fs.usda.gov/media/226285"
+  },
+  {
+   "name": "Virginia Lakes",
+   "lat": null,
+   "lon": null,
+   "area_key": "hoover_wilderness",
+   "manager": "Humboldt-Toiyabe NF",
+   "notes": "Hoover quota trailhead (daily quota 20, Jun 15-Oct 15).",
+   "source": "https://www.fs.usda.gov/r04/humboldt-toiyabe/permits/hoover-wilderness-permits"
+  },
+  {
+   "name": "Green Creek",
+   "lat": null,
+   "lon": null,
+   "area_key": "hoover_wilderness",
+   "manager": "Humboldt-Toiyabe NF",
+   "notes": "Hoover quota trailhead (daily quota 40, Jun 15-Oct 15).",
+   "source": "https://www.fs.usda.gov/r04/humboldt-toiyabe/permits/hoover-wilderness-permits"
+  },
+  {
+   "name": "Robinson Creek (Twin Lakes)",
+   "lat": null,
+   "lon": null,
+   "area_key": "hoover_wilderness",
+   "manager": "Humboldt-Toiyabe NF",
+   "notes": "Hoover quota trailhead (daily quota 50, Jun 15-Oct 15).",
+   "source": "https://www.fs.usda.gov/r04/humboldt-toiyabe/permits/hoover-wilderness-permits"
+  },
+  {
+   "name": "Buckeye Creek",
+   "lat": null,
+   "lon": null,
+   "area_key": "hoover_wilderness",
+   "manager": "Humboldt-Toiyabe NF",
+   "notes": "Hoover quota trailhead (daily quota 20, Jun 15-Oct 15).",
+   "source": "https://www.fs.usda.gov/r04/humboldt-toiyabe/permits/hoover-wilderness-permits"
+  },
+  {
+   "name": "Horse Creek",
+   "lat": null,
+   "lon": null,
+   "area_key": "hoover_wilderness",
+   "manager": "Humboldt-Toiyabe NF",
+   "notes": "Hoover quota trailhead (daily quota 8, Jun 15-Oct 15).",
+   "source": "https://www.fs.usda.gov/r04/humboldt-toiyabe/permits/hoover-wilderness-permits"
+  },
+  {
+   "name": "Little Slide Canyon",
+   "lat": null,
+   "lon": null,
+   "area_key": "hoover_wilderness",
+   "manager": "Humboldt-Toiyabe NF",
+   "notes": "Hoover quota trailhead (daily quota 8, Jun 15-Oct 15).",
+   "source": "https://www.fs.usda.gov/r04/humboldt-toiyabe/permits/hoover-wilderness-permits"
+  }
+ ],
+ "trail_mileages_emigrant": {
+  "source": "https://www.fs.usda.gov/media/139022",
+  "read": "2026-12-08",
+  "units": "miles from trailhead (Stanislaus NF trail mileage table)",
+  "Kennedy Meadows": {
+   "Relief Reservoir Jct.": 2.8,
+   "Relief Reservoir": 3.0,
+   "Grouse Creek": 4.8,
+   "Relief Valley Trail": 5.0,
+   "Saucer Meadow": 6.0,
+   "Lower Relief Valley": 7.0,
+   "Kennedy Lake": 7.5,
+   "Sheep Camp": 8.0,
+   "Sardella Lake": 8.7,
+   "Ridge Lake": 8.7,
+   "Iceland Lake": 8.9,
+   "Upper Lewis Lake": 8.9,
+   "Upper Relief Valley": 9.5,
+   "Lunch Meadow": 9.5,
+   "Brown Bear Pass": 10.7,
+   "Whitesides Mdw": 11.9,
+   "Grizzly Meadow": 13.6,
+   "Emigrant Lake": 14.7,
+   "Bond Pass": 15.9,
+   "Horse Meadow": 16.3,
+   "Huckleberry Lake": 19.1,
+   "Burst Rock": 20.1,
+   "Gianelli Trailhead": 21.3
+  },
+  "Gianelli": {
+   "Burst Rock": 1.2,
+   "Powell Lake": 2.3,
+   "Chewing Gum Lake": 4.1,
+   "Y Meadow Lake": 6.4,
+   "Toejam Lake": 8.5,
+   "Long Lake": 11.6,
+   "Deer Lake": 12.3,
+   "Buck Lake": 13.9,
+   "Wood Lake": 14.0,
+   "Cow Mdw Lake": 16.3,
+   "Emigrant Lake": 16.9,
+   "Huckleberry Lake": 21.1
+  },
+  "Crabtree": {
+   "Camp Lake": 2.6,
+   "Bear Lake": 3.9,
+   "Chewing Gum Lake": 4.4,
+   "Piute Lake": 8.0,
+   "Gem Lake": 9.5,
+   "Toejam Lake": 10.1,
+   "Jewelry Lake": 10.5,
+   "Deer Lake": 11.3,
+   "Long Lake": 11.9,
+   "Buck Lake": 12.4,
+   "Wire Lake": 13.4,
+   "Emigrant Lake": 15.9,
+   "Emigrant Trail Jct.": 17.6
+  },
+  "Bell Meadow": {
+   "Grouse Lake": 4.8,
+   "Rosasco Lake": 9.5,
+   "Gem Lake": 10.1,
+   "Jewelry Lake": 10.5,
+   "Pingree Lake": 11.5,
+   "Deer Lake": 11.9,
+   "Buck Lake": 12.9,
+   "Emigrant Lake": 15.9
+  },
+  "Leavitt Lake": {
+   "High Emigrant Lk": 9.2,
+   "Emigrant Pass": 10.4
+  },
+  "Blue Canyon": {
+   "Blue Canyon Lake": 2.7,
+   "Deadman Lake": 3.3
+  },
+  "Shingle Springs": {
+   "Huckleberry Lake": 18.3,
+   "Horse Meadow": 21.1
+  }
+ },
+ "shuttles": [
+  {
+   "name": "YARTS Highway 395/120E",
+   "serves": "Mammoth Lakes - June Lake - Lee Vining - Tuolumne Meadows - White Wolf - Crane Flat - Yosemite Valley",
+   "url": "https://yarts.com/routes/mammoth-lakes-hwy-120e-395",
+   "notes": "Summer 2026: runs 395-1/395-4 Jul 1-Sep 30, 395-2/395-3 Jul 1-Aug 31. Limited reservations, walk-ons as space permits. e.g. Tuolumne-Lee Vining $6 one way; Mammoth-Valley $30 one way.",
+   "source": "https://yarts.com/routes/mammoth-lakes-hwy-120e-395"
+  },
+  {
+   "name": "YARTS Highway 120 West / 140 / 41",
+   "serves": "Sonora-Groveland-Big Oak Flat-Crane Flat (mid-May-Sep); Merced-Mariposa-El Portal (year-round); Fresno-Oakhurst-Wawona (summer)",
+   "url": "https://www.nps.gov/yose/planyourvisit/publictransportation.htm",
+   "notes": "Fee.",
+   "source": "https://www.nps.gov/yose/planyourvisit/publictransportation.htm"
+  },
+  {
+   "name": "Yosemite Valley-Tuolumne Meadows Hikers Bus",
+   "serves": "Yosemite Valley to Tuolumne Meadows VC with Tioga Road trailhead stops",
+   "url": "https://travelyosemite.com/things-to-do/guided-bus-tours/",
+   "notes": "Mid-June to early September.",
+   "source": "https://www.nps.gov/yose/planyourvisit/publictransportation.htm"
+  },
+  {
+   "name": "Tuolumne Meadows Shuttle",
+   "serves": "Tioga Pass to Olmsted Point incl. Tenaya Lake",
+   "url": "https://www.nps.gov/yose/planyourvisit/tmbus.htm",
+   "notes": "Typically mid-June to early Sept; not offered every year.",
+   "source": "https://www.nps.gov/yose/planyourvisit/publictransportation.htm"
+  },
+  {
+   "name": "Eastern Sierra Transit Authority (ESTA) 395 Routes",
+   "serves": "Lone Pine-Reno (395 North) and Lancaster-Mammoth (395 South); stops Bridgeport, Lee Vining, Mammoth Lakes, Bishop, Big Pine, Independence, Lone Pine",
+   "url": "https://estransit.com/connections-for-sierra-hikers",
+   "notes": "ESTA does not provide trailhead transportation; it refers hikers to a private-shuttle list on climber.org (not an official source).",
+   "source": "https://estransit.com/connections-for-sierra-hikers"
+  },
+  {
+   "name": "Reds Meadow / Devils Postpile Shuttle",
+   "serves": "Mammoth Village / Main Lodge to Reds Meadow Valley and Devils Postpile",
+   "url": "https://www.nps.gov/depo/planyourvisit/reds-meadow-and-devils-postpile-shuttle-information.htm",
+   "notes": "Mandatory for most visitors late June-Sept (backpackers must ride); adults $15, ages 3-17 $7; reservations encouraged; info via ESTA.",
+   "source": "https://www.nps.gov/depo/planyourvisit/reds-meadow-and-devils-postpile-shuttle-information.htm"
+  },
+  {
+   "name": "Sierra Shuttle Service LLC",
+   "serves": "Permitted Eastern Sierra trailhead charter, Lundy Canyon to Mount Whitney",
+   "url": "https://www.monocounty.org/listing/sierra-shuttle-service/2942/",
+   "notes": "Private; (760) 914-2746. Listed by Mono County tourism, not by a forest/park page read.",
+   "source": "https://www.monocounty.org/listing/sierra-shuttle-service/2942/"
+  }
+ ],
+ "boundary_data": [
+  {
+   "dataset": "National Wilderness Areas (Feature Layer)",
+   "publisher": "USDA Forest Service, Enterprise Data Warehouse",
+   "url": "https://data-usfs.hub.arcgis.com/api/download/v1/items/f51197be7b224c06855541738811822e/geojson?layers=0",
+   "alt_urls": [
+    "https://data-usfs.hub.arcgis.com/api/download/v1/items/f51197be7b224c06855541738811822e/shapefile?layers=0",
+    "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_Wilderness_01/MapServer/0"
+   ],
+   "format": "GeoJSON, Shapefile zip, KML, CSV, ArcGIS REST",
+   "license": "CC BY 4.0",
+   "notes": "Covers all NWPS wilderness (all agencies) per USFS catalog; metadata updated 2022-08-25.",
+   "source": "https://catalog.data.gov/dataset/national-wilderness-areas-feature-layer"
+  },
+  {
+   "dataset": "Forest Administrative Boundaries (Feature Layer)",
+   "publisher": "USDA Forest Service, Enterprise Data Warehouse",
+   "url": "https://data-usfs.hub.arcgis.com/api/download/v1/items/09e4c1162a4d4af3a84163cbc76108c4/geojson?layers=1",
+   "alt_urls": [
+    "https://data-usfs.hub.arcgis.com/api/download/v1/items/09e4c1162a4d4af3a84163cbc76108c4/shapefile?layers=1",
+    "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_ForestSystemBoundaries_01/MapServer/1"
+   ],
+   "format": "GeoJSON, Shapefile zip, KML, CSV, ArcGIS REST",
+   "license": "CC0 1.0",
+   "notes": "",
+   "source": "https://catalog.data.gov/dataset/forest-administrative-boundaries-feature-layer"
+  },
+  {
+   "dataset": "Administrative Boundaries of National Park System Units (NGDA)",
+   "publisher": "National Park Service, Land Resources Division",
+   "url": "https://irma.nps.gov/DataStore/Reference/Profile/2309935",
+   "format": "unconfirmed (download files on NPS DataStore profile)",
+   "license": "Public; US Government Work (no license stated)",
+   "notes": "Issued 2025-04-02. Direct file URL not confirmed: download from DataStore profile.",
+   "source": "https://catalog.data.gov/dataset/administrative-boundaries-of-national-park-system-units-national-geospatial-data-asset-ngd-48118"
+  },
+  {
+   "dataset": "Protected Areas Database of the United States (PAD-US) 4.1",
+   "publisher": "USGS Gap Analysis Project",
+   "url": "https://www.sciencebase.gov/catalog/item/6759abcfd34edfeb8710a004",
+   "alt_urls": [
+    "https://www.sciencebase.gov/catalog/item/652d4fc5d34e44db0e2ee45e"
+   ],
+   "format": "State zips (GDB + KMZ); national zip (File GDB)",
+   "license": "not stated on download page; cite doi:10.5066/P96WBCHS",
+   "notes": "Includes manager name/designation for all public lands (USFS, NPS, BLM, wilderness).",
+   "source": "https://www.usgs.gov/programs/gap-analysis-project/science/pad-us-data-download"
+  },
+  {
+   "dataset": "USFS Wilderness/WSR/WSA official boundary documentation",
+   "publisher": "USDA Forest Service FSIC Geospatial Office",
+   "url": "https://data.fs.usda.gov/geodata/other_fs/wilderness/index.php",
+   "format": "per-unit documents via map",
+   "license": "not stated (FS disclaimer: not legal documents)",
+   "notes": "",
+   "source": "https://data.fs.usda.gov/geodata/other_fs/wilderness/index.php"
+  }
+ ],
+ "gaps": [
+  "Stanislaus, Humboldt-Toiyabe and Inyo do not publish (or I could not read) a current outfitter/guide permittee list; Inyo list PDF https://www.fs.usda.gov/media/230796 could not be read.",
+  "Emigrant permit season wording differs between two Stanislaus pages.",
+  "Leavitt Meadows Pack Station own site and one-way policy unconfirmed.",
+  "Rock Creek, Cottonwood, Bishop Creek, Pine Creek, Mammoth Lakes Pack Outfit, Glacier, Sequoia Kings Pack Trains, Cedar Grove: one-way policy and destination mileage unconfirmed.",
+  "Onion Valley, Cedar Grove, Mammoth/Bishop trailhead coordinates not collected; Leavitt Meadows coordinates not published on pages read.",
+  "Golden Trout (Sequoia NF side) and Carson-Iceberg (Humboldt-Toiyabe side) permit details not researched.",
+  "Sierrawild.gov interagency pages were down for maintenance."
+ ]
+}

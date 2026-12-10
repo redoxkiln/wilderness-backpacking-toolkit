@@ -1,0 +1,468 @@
+{
+ "title": "Emigrant pack-in to Crabtree",
+ "area": "emigrant",
+ "stops": [
+  "Emigrant Lake",
+  "Buck Lakes",
+  "Crabtree Camp"
+ ],
+ "request": {
+  "area": "emigrant",
+  "start": null,
+  "via": [
+   "Buck Lakes"
+  ],
+  "end": "Crabtree Camp",
+  "loop": false,
+  "name": "Emigrant pack-in to Crabtree",
+  "gps_prefix": null,
+  "alternatives": 2
+ },
+ "day_offset": 1,
+ "days": [
+  {
+   "day": 2,
+   "walk_day": 1,
+   "start_i": 0,
+   "end_i": 584,
+   "miles": 8.197554,
+   "gain_ft": 743.3822749570295,
+   "loss_ft": 1959.5600264628881,
+   "hours": 3.968757,
+   "budget_h": 3.739913,
+   "pack_lb": 21.025,
+   "acclim": 1.0,
+   "fatigue": 1.0,
+   "shape": 1.0,
+   "pinned_hours": false,
+   "pinned_camp": false,
+   "off_trail_pct": 6.495726,
+   "high_ft": 8945.475066080078,
+   "flat_equiv_mi": 9.921893,
+   "camp": {
+    "lon": -119.81446374406167,
+    "lat": 38.15280272454002,
+    "score": 0.8888821005821228,
+    "elev_ft": 7493.48974609375,
+    "water_ft": 0.0,
+    "water_name": "West Fork Cherry Creek",
+    "label": "0.7 mi S of Piute Lake",
+    "land": "Stanislaus National Forest / Emigrant Wilderness"
+   },
+   "lunch": {
+    "i": 226,
+    "lon": -119.74123040129082,
+    "lat": 38.162510120582276,
+    "water_ft": 196.85040283203125,
+    "water_name": "unnamed water",
+    "mile": 3.3166282595371186
+   },
+   "date": "2027-07-21",
+   "sun": {
+    "date": "2027-07-21",
+    "sunrise": "5:51 AM",
+    "sunset": "8:19 PM",
+    "civil_dusk": "8:49 PM",
+    "daylight_h": 14.45,
+    "tz": "PDT"
+   }
+  },
+  {
+   "day": 3,
+   "walk_day": 2,
+   "start_i": 584,
+   "end_i": 1114,
+   "miles": 6.860513,
+   "gain_ft": 905.5675886484312,
+   "loss_ft": 1266.3858173144472,
+   "hours": 3.54114,
+   "budget_h": 3.769984,
+   "pack_lb": 19.275,
+   "acclim": 1.0,
+   "fatigue": 1.0,
+   "shape": 1.0,
+   "pinned_hours": false,
+   "pinned_camp": false,
+   "off_trail_pct": 7.532957,
+   "high_ft": 7750.241665279296,
+   "flat_equiv_mi": 8.852849,
+   "lunch": {
+    "i": 833,
+    "lon": -119.86612434595281,
+    "lat": 38.152093041227424,
+    "water_ft": 246.06298828125,
+    "water_name": "Grouse Lake",
+    "mile": 11.205949577345734
+   },
+   "date": "2027-07-22",
+   "sun": {
+    "date": "2027-07-22",
+    "sunrise": "5:53 AM",
+    "sunset": "8:18 PM",
+    "civil_dusk": "8:49 PM",
+    "daylight_h": 14.43,
+    "tz": "PDT"
+   }
+  }
+ ],
+ "water": [
+  {
+   "i": 0,
+   "mile": 0.0,
+   "lon": -119.69771781060096,
+   "lat": 38.17554712756198,
+   "name": "Emigrant Lake"
+  },
+  {
+   "i": 124,
+   "mile": 1.7971801423143894,
+   "lon": -119.72549562324402,
+   "lat": 38.17666222510427,
+   "name": "Buck Meadow Creek"
+  },
+  {
+   "i": 215,
+   "mile": 3.1756787407126237,
+   "lon": -119.74198538138018,
+   "lat": 38.164384622416826,
+   "name": "Buck Lake"
+  },
+  {
+   "i": 264,
+   "mile": 3.9013494717444064,
+   "lon": -119.74893179710125,
+   "lat": 38.162465127753606,
+   "name": "unnamed water"
+  },
+  {
+   "i": 318,
+   "mile": 4.619756947583096,
+   "lon": -119.76050785736815,
+   "lat": 38.16530190002624,
+   "name": "Deer Lake"
+  },
+  {
+   "i": 330,
+   "mile": 4.808450306396486,
+   "lon": -119.76345113866421,
+   "lat": 38.16617869216675,
+   "name": "unnamed water"
+  },
+  {
+   "i": 401,
+   "mile": 5.750571863587188,
+   "lon": -119.77912469674445,
+   "lat": 38.164186729579875,
+   "name": "unnamed water"
+  },
+  {
+   "i": 467,
+   "mile": 6.6115280148811415,
+   "lon": -119.79290572400468,
+   "lat": 38.16196743466439,
+   "name": "Gem Lake"
+  },
+  {
+   "i": 575,
+   "mile": 8.059863822051481,
+   "lon": -119.81282643797788,
+   "lat": 38.1547340929704,
+   "name": "West Fork Cherry Creek"
+  },
+  {
+   "i": 633,
+   "mile": 8.82327498067718,
+   "lon": -119.82566710114924,
+   "lat": 38.154831077757386,
+   "name": "unnamed water"
+  },
+  {
+   "i": 879,
+   "mile": 11.7614251104123,
+   "lon": -119.87576326398761,
+   "lat": 38.15347903234523,
+   "name": "unnamed water"
+  },
+  {
+   "i": 906,
+   "mile": 12.18981524267573,
+   "lon": -119.88135718953937,
+   "lat": 38.15645025042254,
+   "name": "Lily Creek"
+  },
+  {
+   "i": 924,
+   "mile": 12.41518974204472,
+   "lon": -119.88531669672038,
+   "lat": 38.157028709855474,
+   "name": "Lily Creek"
+  },
+  {
+   "i": 955,
+   "mile": 12.865419323336832,
+   "lon": -119.8928778625778,
+   "lat": 38.157788599960845,
+   "name": "Lily Creek"
+  },
+  {
+   "i": 1101,
+   "mile": 14.844732770875991,
+   "lon": -119.90635232849662,
+   "lat": 38.17813332882295,
+   "name": "Bell Creek"
+  }
+ ],
+ "cruxes": [
+  {
+   "kind": "pass",
+   "i": 277,
+   "mile": 4.022516854230687,
+   "lon": -119.75115517023521,
+   "lat": 38.16241302604907,
+   "elev_ft": 8699.272213867187,
+   "max_slope": 16.36056137084961,
+   "on_trail": true,
+   "guess": "trail",
+   "label": "0.6 mi W of Buck Lakes"
+  },
+  {
+   "kind": "pass",
+   "i": 612,
+   "mile": 8.550696510911754,
+   "lon": -119.82105009077874,
+   "lat": 38.15494215308131,
+   "elev_ft": 7750.241665279296,
+   "max_slope": 20.138755798339844,
+   "on_trail": true,
+   "guess": "trail",
+   "label": "0.7 mi SW of Piute Lake"
+  },
+  {
+   "kind": "pass",
+   "i": 1010,
+   "mile": 13.673793355509968,
+   "lon": -119.90104886543335,
+   "lat": 38.16529034684562,
+   "elev_ft": 7518.087312275391,
+   "max_slope": 22.673952102661133,
+   "on_trail": true,
+   "guess": "trail",
+   "label": "1.0 mi N of Mud Lake"
+  }
+ ],
+ "warnings": [],
+ "detours": [
+  {
+   "name": "Mud Lake",
+   "cls": "Lake",
+   "extra_h": 0.791506253613366,
+   "lon": -119.9037256,
+   "lat": 38.1511036
+  },
+  {
+   "name": "Piute Lake",
+   "cls": "Lake",
+   "extra_h": 0.9007473198572794,
+   "lon": -119.811053,
+   "lat": 38.1620521
+  },
+  {
+   "name": "Studhorse Meadow",
+   "cls": "Lake",
+   "extra_h": 0.9087088288201226,
+   "lon": -119.8420902,
+   "lat": 38.1453646
+  },
+  {
+   "name": "Long Lake",
+   "cls": "Lake",
+   "extra_h": 1.1514484368430244,
+   "lon": -119.7533732,
+   "lat": 38.1752755
+  },
+  {
+   "name": "Wood Lake",
+   "cls": "Lake",
+   "extra_h": 1.1654506542947558,
+   "lon": -119.7568398,
+   "lat": 38.1517419
+  },
+  {
+   "name": "Camp Lake",
+   "cls": "Lake",
+   "extra_h": 1.174662009080251,
+   "lon": -119.8803062,
+   "lat": 38.1659753
+  },
+  {
+   "name": "Wire Lakes",
+   "cls": "Lake",
+   "extra_h": 1.4279372533162435,
+   "lon": -119.7784943,
+   "lat": 38.1750894
+  },
+  {
+   "name": "Chain Lakes",
+   "cls": "Lake",
+   "extra_h": 1.4462195825576782,
+   "lon": -119.87438,
+   "lat": 38.141189
+  },
+  {
+   "name": "Blackbird Lake",
+   "cls": "Lake",
+   "extra_h": 1.6643468374676174,
+   "lon": -119.673364,
+   "lat": 38.177717
+  },
+  {
+   "name": "Starvation Lake",
+   "cls": "Lake",
+   "extra_h": 1.7145492556360034,
+   "lon": -119.7617667,
+   "lat": 38.1859781
+  },
+  {
+   "name": "Rosasco Lake",
+   "cls": "Lake",
+   "extra_h": 1.89612088865704,
+   "lon": -119.8185981,
+   "lat": 38.1410329
+  },
+  {
+   "name": "Coyote Lake",
+   "cls": "Lake",
+   "extra_h": 2.143066396713257,
+   "lon": -119.7751024,
+   "lat": 38.1480716
+  }
+ ],
+ "totals": {
+  "miles": 15.058067,
+  "gain_ft": 1648.9498636054607,
+  "hours": 7.509897,
+  "off_trail_pct": 6.995516
+ },
+ "land_segments": [
+  {
+   "start_mile": 0.0,
+   "end_mile": 12.108649836778984,
+   "manager": "Stanislaus National Forest",
+   "agency": "Forest Service",
+   "wilderness": "Emigrant Wilderness",
+   "label": "Stanislaus National Forest / Emigrant Wilderness"
+  },
+  {
+   "start_mile": 12.117970404662543,
+   "end_mile": 15.05806699730613,
+   "manager": "Stanislaus National Forest",
+   "agency": "Forest Service",
+   "wilderness": "",
+   "label": "Stanislaus National Forest"
+  }
+ ],
+ "crossings": [
+  {
+   "i": 902,
+   "mile": 12.117970404662543,
+   "day": 3,
+   "lon": -119.88030995556933,
+   "lat": 38.155935362175484,
+   "from_": "Stanislaus National Forest / Emigrant Wilderness",
+   "to": "Stanislaus National Forest"
+  }
+ ],
+ "entry_trailhead": {
+  "name": "Kennedy Meadows (Stanislaus, Hwy 108)",
+  "lat": 38.316588,
+  "lon": -119.747191,
+  "elev_ft": 6320,
+  "area_key": "emigrant_wilderness",
+  "manager": "Stanislaus NF",
+  "notes": "Elevation from FS mileage table. Season Apr-Dec; vault toilet; no water. Not the PCT 'Kennedy Meadows' in Sequoia NF.",
+  "source": "https://www.fs.usda.gov/r05/stanislaus/recreation/kennedy-meadows-th"
+ },
+ "exit_trailhead": {
+  "name": "Crabtree Camp",
+  "lat": 38.179376,
+  "lon": -119.90968,
+  "elev_ft": 7160,
+  "area_key": "emigrant_wilderness",
+  "manager": "Stanislaus NF",
+  "notes": "Open May-Dec; toilets; stock OK; no water.",
+  "source": "https://www.fs.usda.gov/r05/stanislaus/recreation/crabtree-th"
+ },
+ "permits": {
+  "issuer": "Stanislaus National Forest (USDA Forest Service), Summit (Sugar Pine) Ranger District",
+  "areas": [
+   "Emigrant Wilderness"
+  ],
+  "retrieved": "2026-12-08"
+ },
+ "pack_in": {
+  "station": "Kennedy Meadows Resort & Pack Station",
+  "site": "https://www.kennedymeadows.com/packtripoptions.html",
+  "trailhead": "Kennedy Meadows (Stanislaus, Hwy 108)",
+  "drop": "Emigrant Lake",
+  "drop_listed": true,
+  "drop_note": "on Kennedy Meadows Resort & Pack Station's published list, 15 mi from the trailhead (8,827 ft; listed as a popular drop destination; 15 mi = day-drop maximum (FS mileage table: 14.7 mi))",
+  "miles": 15,
+  "range_note": "Day drop rate covers up to 15 mi one way; overnight rate over 15 mi. Farthest published destination: Benson Lake, 42 mi. Backpacker Special limited to 15 mi one way.",
+  "one_way": true,
+  "one_way_detail": "Drop Trips: packer takes gear (you ride or hike) and returns on a set day, or one-way: 'we drop you off and you hike yourself and your gear out.' Backpacker Special: 1 packer + 1 mule, 150 lb, up to 15 miles one way, $385 + 10% gov fee; can also pick up gear while you hike out, or meet you partway to resupply.",
+  "pricing": "Drop trips (+10% gov fee): packer/guide w/ saddle horse $275 day (15 mi max one way) or $440 overnight (over 15 mi); each saddle/pack animal $120 day or $195 overnight; Maxwell/Snow Lake special $330 packer + $155/animal. Duration of stay doesn't affect price.",
+  "season": "Resort open last Friday in April to Columbus Day (October). Summer phone (209) 965-3911 / 965-3900.",
+  "hike_same_day": false,
+  "questions": [
+   "Do you do a one-way drop (you pack in, we hike out), and is the price different from round trip?",
+   "Exact destination and campsite; is it priced as a day trip or overnight for the packer (e.g. Kennedy Meadows: over 15 mi one way = overnight rate)?",
+   "How many pack animals and packers will our gear need (weight limit per animal 130-150 lb; bulk can require an extra animal; 5 head per packer)?",
+   "Two-mule or other minimums, hauling/handling fees, government fee (10% Kennedy Meadows, 3% Frontier) and deposit/cancellation terms",
+   "Who gets the wilderness permit, and must the packer and stock be counted on it (Kennedy Meadows: yes, include packer; Virginia Lakes/Cottonwood: commercial quota)?",
+   "What time must gear be at the station (Kennedy Meadows 6 a.m.; Virginia Lakes 7 a.m.; McGee 5 p.m. night before)?",
+   "Bag/box size limits (Kennedy Meadows: bags max 13x23x15 in, coolers max 48 qt) and bear container rentals",
+   "Rider weight limit and age if anyone rides (Kennedy Meadows: 260 lb, age 7+)",
+   "Lodging or trailhead camping the night before; parking for a car left at the start for a one-way trip"
+  ],
+  "sources": [
+   {
+    "url": "https://www.kennedymeadows.com",
+    "read": "2026-12-08"
+   },
+   {
+    "url": "https://www.kennedymeadows.com/packtripoptions.html",
+    "read": "2026-12-08"
+   },
+   {
+    "url": "https://www.kennedymeadows.com/packtripdestinations.html",
+    "read": "2026-12-08"
+   },
+   {
+    "url": "https://www.kennedymeadows.com/packtripFAQ.html",
+    "read": "2026-12-08"
+   },
+   {
+    "url": "https://fs.usda.gov/r05/stanislaus/recreation/emigrant-wilderness-highway-108-access",
+    "read": "2026-12-08"
+   }
+  ],
+  "warnings": []
+ },
+ "shuttle": {
+  "loop": false,
+  "entry": "Kennedy Meadows (Stanislaus, Hwy 108)",
+  "exit": "Crabtree Camp",
+  "straight_mi": 12.9,
+  "drive": null,
+  "link": "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=38.316588%2C-119.747191&destination=38.179376%2C-119.90968",
+  "shuttles": []
+ },
+ "tracks_overlap": [],
+ "track_roles": {},
+ "weather": {
+  "fetched": null,
+  "days": []
+ },
+ "shape": "Day shape: auto. Based on pack weight (shorter early, longer as food is eaten), altitude on days 1-2, 3% less per day after day 2 for tiredness (up to 12%).",
+ "effort_scale": 0.938732
+}

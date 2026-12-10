@@ -1,0 +1,11 @@
+numpy>=2.0
+scipy>=1.13
+rasterio>=1.4
+pyproj>=3.6
+shapely>=2.0
+pyogrio>=0.9
+geopandas>=1.0
+pandas>=2.2
+matplotlib>=3.8
+pillow>=10.0
+certifi>=2024.2
