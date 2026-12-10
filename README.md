@@ -3,6 +3,8 @@
 Andrew's personal tools for planning wilderness backpacking trips. Each tool lives in its own folder
 and works offline. See each folder's README for how to start it.
 
+**Use them in your browser:** https://redoxkiln.github.io/wilderness-backpacking-toolkit/
+
 ## Tools
 
 - [`gear-planner/`](gear-planner/): gear library, per-person pack lists and checklists, pack weight and
@@ -12,4 +14,8 @@ and works offline. See each folder's README for how to start it.
   terrain. Splits a route into days, picks camps and water, adds permits, weather, pack-ins and car
   shuttles, and writes GPX for a Garmin. Python; see `sierra-route-planner/README.md` to set it up.
 
-More tools (such as the food planner) will each get their own folder here.
+- [`food-planner/`](food-planner/): plans a group's food day by day (lunches and snacks sized to
+  each day's miles and climb, breakfasts, dinners, coffee and drinks) and checks bear canister fit.
+  Reads days from a route planner `trip.json`. Open `food-planner/food-planner.html`.
+
+More tools will each get their own folder here.

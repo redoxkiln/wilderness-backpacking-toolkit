@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wilderness backpacking toolkit</title>
+<style>
+body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#1d2421; background:#f6f7f4; }
+header { background:#2f6b4f; color:#fff; padding:18px 20px; }
+header h1 { margin:0; font-size:22px; }
+main { max-width:760px; margin:0 auto; padding:16px 20px 40px; }
+.card { background:#fff; border:1px solid #d5dbd7; border-radius:10px; padding:14px 18px; margin:14px 0; }
+.card h2 { margin:0 0 6px; font-size:19px; }
+a.btn { display:inline-block; margin:8px 10px 0 0; padding:9px 16px; border-radius:8px; text-decoration:none; font-weight:600; }
+a.go { background:#2f8f5b; color:#fff; } a.save { background:#e9ece8; color:#1d2421; border:1px solid #b9c2bd; }
+.muted { color:#66706b; font-size:14px; }
+</style>
+</head>
+<body>
+<header><h1>Wilderness backpacking toolkit</h1></header>
+<main>
+<p>Free tools for planning a backpacking trip. Press the green <b>▶ Open it</b> button and the tool opens
+right here in your web browser. Nothing to install and no account. To use it with no internet, press
+<b>⬇ Save to my computer</b>, then double-click the saved file any time.</p>
+<p class="muted">Your work saves in your own browser on your own computer. Nothing is sent anywhere.</p>
+
+<div class="card">
+  <h2>Food planner</h2>
+  <p>Plans a group's food day by day: lunches and snacks sized to each day's miles and climb, breakfasts,
+  dinners, coffee and drinks, a shopping list, and a check that it all fits in your bear canisters.
+  Press "Load sample" inside to see a 5-day trip for 3 people.</p>
+  <a class="btn go" href="food-planner/food-planner.html">▶ Open it</a>
+  <a class="btn save" href="food-planner/food-planner.html" download>⬇ Save to my computer</a>
+</div>
+
+<div class="card">
+  <h2>Gear planner</h2>
+  <p>Gear lists, pack weight and volume for each person, sharing group gear fairly, and a packing checklist.</p>
+  <a class="btn go" href="gear-planner/gear-planner.html">▶ Open it</a>
+  <a class="btn save" href="gear-planner/gear-planner.html" download>⬇ Save to my computer</a>
+</div>
+
+<div class="card">
+  <h2>Sierra route planner</h2>
+  <p>Plans off-trail Sierra routes day by day and writes GPX for a Garmin. This one runs on a computer with
+  Python, so it needs a little setup. See its <a href="https://github.com/redoxkiln/wilderness-backpacking-toolkit/tree/main/sierra-route-planner">setup guide</a>.</p>
+</div>
+</main>
+</body>
+</html>

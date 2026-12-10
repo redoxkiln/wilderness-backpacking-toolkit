@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backpacking food planner</title>
+<style>
+:root { --ink:#1d2421; --muted:#66706b; --line:#d5dbd7; --bg:#f6f7f4; --card:#fff; --accent:#2f6b4f; --warn:#fff4dc; --bad:#b3261e; --ok:#2f8f5b; --tight:#d49a1c; }
+* { box-sizing: border-box; }
+body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+header { background:var(--accent); color:#fff; padding:10px 16px; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; position:sticky; top:0; z-index:5; }
+header h1 { font-size:17px; margin:0; font-weight:600; }
+header #tripname { opacity:.85; font-size:14px; }
+header .spacer { flex:1; }
+header button, header label.btn { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:6px; padding:5px 10px; font-size:13px; cursor:pointer; }
+header label.btn input { display:none; }
+.tabs { display:flex; gap:4px; padding:8px 16px 0; flex-wrap:wrap; background:var(--bg); }
+.tabs button { border:1px solid var(--line); border-bottom:none; background:#e9ece8; padding:7px 14px; border-radius:8px 8px 0 0; cursor:pointer; font-size:14px; }
+.tabs button.on { background:var(--card); font-weight:600; }
+main { padding:0 16px 40px; max-width:1200px; }
+section { background:var(--card); border:1px solid var(--line); border-radius:0 8px 8px 8px; padding:12px 16px; margin:0 0 14px; }
+h2 { font-size:18px; margin:4px 0 8px; } h3 { font-size:15px; margin:14px 0 6px; }
+.muted { color:var(--muted); font-size:13px; }
+.warn { background:var(--warn); border:1px solid #ecd28f; border-radius:6px; padding:4px 12px; margin:8px 0; }
+.bad { color:var(--bad); font-weight:600; }
+table.grid { border-collapse:collapse; width:100%; margin:6px 0; font-size:14px; }
+table.grid th, table.grid td { border:1px solid var(--line); padding:4px 7px; text-align:left; vertical-align:top; }
+table.grid th { background:#eef1ed; font-weight:600; font-size:13px; }
+table.days input[type=number] { width:76px; } table.days input[type=text] { width:150px; } td.c { text-align:center; }
+.form { display:flex; flex-wrap:wrap; gap:8px 18px; }
+.form label { display:flex; flex-direction:column; font-size:13px; color:var(--muted); gap:2px; }
+.form input, .form select, .form textarea { font-size:14px; color:var(--ink); }
+input.n { width:80px; } input.wide { width:320px; } textarea { width:420px; }
+input, select, textarea { padding:4px 6px; border:1px solid #b9c2bd; border-radius:5px; background:#fff; font:inherit; }
+button { font:inherit; font-size:13px; padding:4px 10px; border:1px solid #b9c2bd; border-radius:6px; background:#f2f4f1; cursor:pointer; }
+.row { display:flex; justify-content:space-between; align-items:center; }
+.sub { border-top:1px dashed var(--line); margin-top:10px; padding-top:4px; }
+.sub ol { margin:4px 0 6px; padding-left:22px; }
+.bar { position:relative; height:22px; background:#e6e9e5; border-radius:11px; overflow:hidden; margin:6px 0; max-width:520px; }
+.bar .fill { height:100%; } .bar .ok { background:var(--ok); } .bar .tight { background:var(--tight); } .bar .over { background:var(--bad); }
+.bar span { position:absolute; left:10px; top:2px; font-size:13px; font-weight:600; color:#fff; text-shadow:0 0 3px rgba(0,0,0,.5); }
+.tag { background:#e2efe7; color:var(--accent); border-radius:4px; padding:1px 6px; font-size:12px; font-weight:600; }
+.bags { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:8px; }
+.bag { border:1px solid var(--line); border-radius:6px; padding:6px 10px; font-size:13px; break-inside:avoid; }
+.bag ul { margin:4px 0; padding-left:4px; list-style:none; }
+.filebtn { display:inline-block; border:1px solid #b9c2bd; border-radius:6px; padding:5px 10px; background:#f2f4f1; cursor:pointer; font-size:13px; }
+.filebtn input { display:none; }
+@media print {
+  header, .tabs, button, .filebtn { display:none !important; }
+  body { background:#fff; font-size:11pt; } main { padding:0; max-width:none; }
+  section { border:none; padding:0; margin:0 0 10pt; }
+  .pagebreak { break-before:page; }
+  table.grid th, table.grid td { padding:2pt 4pt; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Backpacking food planner</h1><span id="tripname"></span><span class="spacer"></span>
+  <button data-action="new">New trip</button>
+  <label class="btn">Open saved plan <input type="file" id="openFile" accept=".json,application/json"></label>
+  <button data-action="save">Save plan file</button>
+  <button data-action="sample">Load sample</button>
+  <button data-action="print">Print</button>
+</header>
+<nav class="tabs">
+  <button data-tab="plan">Plan</button><button data-tab="trip">Trip and days</button><button data-tab="people">People</button><button data-tab="food">Foods and meals</button><button data-tab="settings">Settings</button>
+</nav>
+<main id="main"></main>
+<script>
+/*ENGINE*/
+</script>
+<script>
+/*UI*/
+</script>
+</body>
+</html>

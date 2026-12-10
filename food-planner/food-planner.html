@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backpacking food planner</title>
+<style>
+:root { --ink:#1d2421; --muted:#66706b; --line:#d5dbd7; --bg:#f6f7f4; --card:#fff; --accent:#2f6b4f; --warn:#fff4dc; --bad:#b3261e; --ok:#2f8f5b; --tight:#d49a1c; }
+* { box-sizing: border-box; }
+body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+header { background:var(--accent); color:#fff; padding:10px 16px; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; position:sticky; top:0; z-index:5; }
+header h1 { font-size:17px; margin:0; font-weight:600; }
+header #tripname { opacity:.85; font-size:14px; }
+header .spacer { flex:1; }
+header button, header label.btn { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:6px; padding:5px 10px; font-size:13px; cursor:pointer; }
+header label.btn input { display:none; }
+.tabs { display:flex; gap:4px; padding:8px 16px 0; flex-wrap:wrap; background:var(--bg); }
+.tabs button { border:1px solid var(--line); border-bottom:none; background:#e9ece8; padding:7px 14px; border-radius:8px 8px 0 0; cursor:pointer; font-size:14px; }
+.tabs button.on { background:var(--card); font-weight:600; }
+main { padding:0 16px 40px; max-width:1200px; }
+section { background:var(--card); border:1px solid var(--line); border-radius:0 8px 8px 8px; padding:12px 16px; margin:0 0 14px; }
+h2 { font-size:18px; margin:4px 0 8px; } h3 { font-size:15px; margin:14px 0 6px; }
+.muted { color:var(--muted); font-size:13px; }
+.warn { background:var(--warn); border:1px solid #ecd28f; border-radius:6px; padding:4px 12px; margin:8px 0; }
+.bad { color:var(--bad); font-weight:600; }
+table.grid { border-collapse:collapse; width:100%; margin:6px 0; font-size:14px; }
+table.grid th, table.grid td { border:1px solid var(--line); padding:4px 7px; text-align:left; vertical-align:top; }
+table.grid th { background:#eef1ed; font-weight:600; font-size:13px; }
+table.days input[type=number] { width:76px; } table.days input[type=text] { width:150px; } td.c { text-align:center; }
+.form { display:flex; flex-wrap:wrap; gap:8px 18px; }
+.form label { display:flex; flex-direction:column; font-size:13px; color:var(--muted); gap:2px; }
+.form input, .form select, .form textarea { font-size:14px; color:var(--ink); }
+input.n { width:80px; } input.wide { width:320px; } textarea { width:420px; }
+input, select, textarea { padding:4px 6px; border:1px solid #b9c2bd; border-radius:5px; background:#fff; font:inherit; }
+button { font:inherit; font-size:13px; padding:4px 10px; border:1px solid #b9c2bd; border-radius:6px; background:#f2f4f1; cursor:pointer; }
+.row { display:flex; justify-content:space-between; align-items:center; }
+.sub { border-top:1px dashed var(--line); margin-top:10px; padding-top:4px; }
+.sub ol { margin:4px 0 6px; padding-left:22px; }
+.bar { position:relative; height:22px; background:#e6e9e5; border-radius:11px; overflow:hidden; margin:6px 0; max-width:520px; }
+.bar .fill { height:100%; } .bar .ok { background:var(--ok); } .bar .tight { background:var(--tight); } .bar .over { background:var(--bad); }
+.bar span { position:absolute; left:10px; top:2px; font-size:13px; font-weight:600; color:#fff; text-shadow:0 0 3px rgba(0,0,0,.5); }
+.tag { background:#e2efe7; color:var(--accent); border-radius:4px; padding:1px 6px; font-size:12px; font-weight:600; }
+.bags { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:8px; }
+.bag { border:1px solid var(--line); border-radius:6px; padding:6px 10px; font-size:13px; break-inside:avoid; }
+.bag ul { margin:4px 0; padding-left:4px; list-style:none; }
+.filebtn { display:inline-block; border:1px solid #b9c2bd; border-radius:6px; padding:5px 10px; background:#f2f4f1; cursor:pointer; font-size:13px; }
+.filebtn input { display:none; }
+@media print {
+  header, .tabs, button, .filebtn { display:none !important; }
+  body { background:#fff; font-size:11pt; } main { padding:0; max-width:none; }
+  section { border:none; padding:0; margin:0 0 10pt; }
+  .pagebreak { break-before:page; }
+  table.grid th, table.grid td { padding:2pt 4pt; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Backpacking food planner</h1><span id="tripname"></span><span class="spacer"></span>
+  <button data-action="new">New trip</button>
+  <label class="btn">Open saved plan <input type="file" id="openFile" accept=".json,application/json"></label>
+  <button data-action="save">Save plan file</button>
+  <button data-action="sample">Load sample</button>
+  <button data-action="print">Print</button>
+</header>
+<nav class="tabs">
+  <button data-tab="plan">Plan</button><button data-tab="trip">Trip and days</button><button data-tab="people">People</button><button data-tab="food">Foods and meals</button><button data-tab="settings">Settings</button>
+</nav>
+<main id="main"></main>
+<script>
+/* Backpacking food planner: calculation engine.
+   Plain JavaScript, no libraries. Works in a browser and in Node (for tests).
+   All weights in ounces (oz), volumes in cubic inches (cu in), energy in kcal ("calories"). */
+(function (root) {
+  'use strict';
+
+  // ------------------------------------------------------------------ data
+
+  // Published capacities. Sources: SectionHiker, "How Many Days of Food Can You Pack in a
+  // Bear Canister or Ursack?" and Exploring Wild, "Backpacking Bear Canisters: Price vs Weight
+  // vs Capacity". Both give the rule of thumb of about 100 cu in per person per day.
+  var CANISTERS = [
+    { id: 'none', name: 'No canister (food in someone else\'s)', cuin: 0, oz: 0 },
+    { id: 'bv425', name: 'BearVault BV425 Sprint', cuin: 305, oz: 28 },
+    { id: 'bv450', name: 'BearVault BV450 Jaunt', cuin: 440, oz: 33 },
+    { id: 'bvone', name: 'BearVault BVOne', cuin: 505, oz: 31.6 },
+    { id: 'bv475', name: 'BearVault BV475 Trek', cuin: 565, oz: 36 },
+    { id: 'bv500', name: 'BearVault BV500 Journey', cuin: 700, oz: 41 },
+    { id: 'scout', name: 'Bearikade Scout', cuin: 500, oz: 28 },
+    { id: 'weekender', name: 'Bearikade Weekender', cuin: 650, oz: 31 },
+    { id: 'blazer', name: 'Bearikade Blazer', cuin: 750, oz: 33 },
+    { id: 'expedition', name: 'Bearikade Expedition', cuin: 900, oz: 36 },
+    { id: 'garcia', name: 'Garcia Backpacker\'s Cache', cuin: 614, oz: 44 },
+    { id: 'bearkeg', name: 'Counter Assault Bear Keg', cuin: 716, oz: 56 },
+    { id: 'udap', name: 'UDAP No-Fed-Bear', cuin: 455, oz: 39 },
+    { id: 'lilsami', name: 'Lighter1 Lil Sami', cuin: 300, oz: 28 },
+    { id: 'bigdaddy', name: 'Lighter1 Big Daddy', cuin: 650, oz: 43 },
+    { id: 'barebox', name: 'Bare Boxer Contender', cuin: 275, oz: 27 },
+    { id: 'champ', name: 'Bare Boxer Champ', cuin: 652, oz: 38 }
+  ];
+
+  // cat: breakfast | dinner | lunch | snack | drink (any item can go in any meal; cat sorts lists)
+  // unit: what you count. oz/kcal/cuin are per one unit. discrete: whole units only.
+  // cuinRepack: volume if repackaged into a zip bag (pouches only).
+  // keeps: days it stays good unrefrigerated in summer (fresh food). pack: units per store package.
+  // src: where the numbers come from. Values err low on calories so the plan errs toward more food.
+  var FOODS = [
+    // breakfast
+    { id: 'fd-breakfast', name: 'Freeze-dried breakfast pouch, 2-serving', cat: 'breakfast', style: 'freeze-dried', unit: 'pouch', discrete: true, oz: 4.5, kcal: 480, cuin: 60, cuinRepack: 40, src: 'typical; check your label. Volume is an estimate' },
+    { id: 'oatmeal', name: 'Instant oatmeal packet', cat: 'breakfast', style: 'dehydrated', unit: 'packet', discrete: true, oz: 1.5, kcal: 160, cuin: 7, pack: 10, src: 'label example' },
+    { id: 'granola', name: 'Granola', cat: 'breakfast', style: 'shelf-stable', unit: 'oz', oz: 1, kcal: 125, cuin: 3.5, src: 'typical label' },
+    { id: 'milk-powder', name: 'Whole milk powder', cat: 'breakfast', style: 'dehydrated', unit: 'oz', oz: 1, kcal: 140, cuin: 3.5, src: 'USDA' },
+    { id: 'bagel', name: 'Bagel (fresh)', cat: 'breakfast', style: 'fresh', unit: 'bagel', discrete: true, oz: 3.5, kcal: 270, cuin: 15, keeps: 4, pack: 6, src: 'USDA' },
+    { id: 'poptarts', name: 'Pop-Tarts, 2-pastry pack', cat: 'breakfast', style: 'shelf-stable', unit: 'pack', discrete: true, oz: 3.7, kcal: 370, cuin: 15, pack: 8, src: 'typical; check your label' },
+    // dinner
+    { id: 'fd-dinner', name: 'Freeze-dried dinner pouch, 2-serving (e.g., Backpacker\'s Pantry Pad Thai)', cat: 'dinner', style: 'freeze-dried', unit: 'pouch', discrete: true, oz: 6.2, kcal: 740, cuin: 70, cuinRepack: 45, src: 'REI listing for Pad Thai: 6.2 oz, 2 x 370 kcal. Volume is an estimate' },
+    { id: 'ramen', name: 'Ramen noodle packet', cat: 'dinner', style: 'dehydrated', unit: 'packet', discrete: true, oz: 3, kcal: 370, cuin: 20, pack: 6, src: 'typical label' },
+    { id: 'instant-potatoes', name: 'Instant mashed potatoes', cat: 'dinner', style: 'dehydrated', unit: 'oz', oz: 1, kcal: 100, cuin: 3.5, src: 'USDA' },
+    { id: 'couscous', name: 'Couscous, dry', cat: 'dinner', style: 'dehydrated', unit: 'oz', oz: 1, kcal: 105, cuin: 2.5, src: 'USDA' },
+    { id: 'tuna', name: 'Tuna pouch, 2.6 oz', cat: 'dinner', style: 'shelf-stable', unit: 'pouch', discrete: true, oz: 2.6, kcal: 70, cuin: 6, src: 'typical; check your label' },
+    { id: 'olive-oil', name: 'Olive oil', cat: 'dinner', style: 'shelf-stable', unit: 'oz', oz: 1, kcal: 250, cuin: 2.2, src: 'USDA' },
+    { id: 'parmesan', name: 'Parmesan, hard', cat: 'dinner', style: 'fresh', unit: 'oz', oz: 1, kcal: 110, cuin: 1.7, keeps: 14, src: 'USDA' },
+    // lunch
+    { id: 'tortilla', name: 'Flour tortilla, 10 inch', cat: 'lunch', style: 'shelf-stable', unit: 'tortilla', discrete: true, oz: 2.5, kcal: 210, cuin: 8, keeps: 10, pack: 8, src: 'typical label' },
+    { id: 'peanut-butter', name: 'Peanut butter', cat: 'lunch', style: 'shelf-stable', unit: 'oz', oz: 1, kcal: 165, cuin: 1.8, src: 'USDA' },
+    { id: 'salami', name: 'Hard salami', cat: 'lunch', style: 'shelf-stable', unit: 'oz', oz: 1, kcal: 110, cuin: 1.8, keeps: 14, src: 'USDA' },
+    { id: 'cheese', name: 'Hard cheese (cheddar, gouda)', cat: 'lunch', style: 'fresh', unit: 'oz', oz: 1, kcal: 110, cuin: 1.7, keeps: 5, src: 'USDA' },
+    { id: 'crackers', name: 'Crackers', cat: 'lunch', style: 'shelf-stable', unit: 'oz', oz: 1, kcal: 120, cuin: 5, src: 'typical label' },
+    // snacks
+    { id: 'trail-mix', name: 'Trail mix with chocolate', cat: 'snack', style: 'shelf-stable', unit: 'oz', oz: 1, kcal: 135, cuin: 3, src: 'USDA' },
+    { id: 'almonds', name: 'Almonds', cat: 'snack', style: 'shelf-stable', unit: 'oz', oz: 1, kcal: 160, cuin: 2.8, src: 'USDA' },
+    { id: 'cashews', name: 'Cashews', cat: 'snack', style: 'shelf-stable', unit: 'oz', oz: 1, kcal: 155, cuin: 2.8, src: 'USDA' },
+    { id: 'peanuts', name: 'Peanuts, roasted', cat: 'snack', style: 'shelf-stable', unit: 'oz', oz: 1, kcal: 160, cuin: 2.8, src: 'USDA' },
+    { id: 'jerky', name: 'Beef jerky', cat: 'snack', style: 'shelf-stable', unit: 'oz', oz: 1, kcal: 80, cuin: 4, src: 'typical label' },
+    { id: 'dark-choc', name: 'Dark chocolate', cat: 'snack', style: 'shelf-stable', unit: 'oz', oz: 1, kcal: 160, cuin: 1.8, src: 'USDA' },
+    { id: 'energy-bar', name: 'Energy bar, 2.4 oz (Clif-type)', cat: 'snack', style: 'shelf-stable', unit: 'bar', discrete: true, oz: 2.4, kcal: 250, cuin: 6, pack: 12, src: 'typical label' },
+    { id: 'nut-bar', name: 'Nut bar, 1.4 oz (KIND-type)', cat: 'snack', style: 'shelf-stable', unit: 'bar', discrete: true, oz: 1.4, kcal: 180, cuin: 3.5, pack: 12, src: 'typical label' },
+    { id: 'candy-bar', name: 'Candy bar, 1.86 oz (Snickers-type)', cat: 'snack', style: 'shelf-stable', unit: 'bar', discrete: true, oz: 1.86, kcal: 250, cuin: 4, src: 'label example' },
+    { id: 'dried-mango', name: 'Dried mango', cat: 'snack', style: 'dehydrated', unit: 'oz', oz: 1, kcal: 90, cuin: 3.5, src: 'typical label' },
+    { id: 'dates', name: 'Dates', cat: 'snack', style: 'shelf-stable', unit: 'oz', oz: 1, kcal: 80, cuin: 2.2, src: 'USDA' },
+    { id: 'gummies', name: 'Gummy candy', cat: 'snack', style: 'shelf-stable', unit: 'oz', oz: 1, kcal: 95, cuin: 2.5, src: 'typical label' },
+    { id: 'corn-chips', name: 'Corn chips (Fritos-type)', cat: 'snack', style: 'shelf-stable', unit: 'oz', oz: 1, kcal: 160, cuin: 6, src: 'typical label' },
+    // drinks
+    { id: 'instant-coffee', name: 'Instant coffee packet', cat: 'drink', style: 'dehydrated', unit: 'packet', discrete: true, oz: 0.1, kcal: 5, cuin: 0.4, pack: 8, src: 'typical label' },
+    { id: 'ground-coffee', name: 'Ground coffee, one cup\'s worth', cat: 'drink', style: 'shelf-stable', unit: 'cup', discrete: true, oz: 0.6, kcal: 2, cuin: 3, src: 'estimate (about 17 g a cup)' },
+    { id: 'creamer', name: 'Creamer powder, one cup\'s worth', cat: 'drink', style: 'dehydrated', unit: 'serving', discrete: true, oz: 0.2, kcal: 30, cuin: 0.7, src: 'typical label' },
+    { id: 'sugar', name: 'Sugar packet', cat: 'drink', style: 'shelf-stable', unit: 'packet', discrete: true, oz: 0.14, kcal: 15, cuin: 0.3, src: 'typical label' },
+    { id: 'tea', name: 'Tea bag', cat: 'drink', style: 'shelf-stable', unit: 'bag', discrete: true, oz: 0.07, kcal: 0, cuin: 0.5, src: 'estimate' },
+    { id: 'cocoa', name: 'Hot cocoa packet', cat: 'drink', style: 'dehydrated', unit: 'packet', discrete: true, oz: 1.25, kcal: 140, cuin: 3, pack: 8, src: 'typical; check your label' },
+    { id: 'electrolyte', name: 'Electrolyte drink mix, sugared', cat: 'drink', style: 'dehydrated', unit: 'serving', discrete: true, oz: 0.75, kcal: 80, cuin: 1.6, src: 'typical label' },
+    { id: 'electrolyte-tab', name: 'Electrolyte tablet, zero calorie', cat: 'drink', style: 'shelf-stable', unit: 'tablet', discrete: true, oz: 0.15, kcal: 10, cuin: 0.3, src: 'typical label' }
+  ];
+
+  // A meal is a named set of items (qty in each item's unit). Breakfasts and dinners are meals.
+  var MEALS = [
+    { id: 'm-fd-breakfast', name: 'Freeze-dried breakfast pouch', slot: 'breakfast', items: [{ id: 'fd-breakfast', qty: 1 }] },
+    { id: 'm-oatmeal', name: 'Oatmeal (2 packets), milk powder, almonds', slot: 'breakfast', items: [{ id: 'oatmeal', qty: 2 }, { id: 'milk-powder', qty: 1 }, { id: 'almonds', qty: 1 }] },
+    { id: 'm-granola', name: 'Granola with milk powder', slot: 'breakfast', items: [{ id: 'granola', qty: 3 }, { id: 'milk-powder', qty: 1.5 }] },
+    { id: 'm-bagel', name: 'Bagel with peanut butter (fresh)', slot: 'breakfast', items: [{ id: 'bagel', qty: 1 }, { id: 'peanut-butter', qty: 1.5 }] },
+    { id: 'm-poptarts', name: 'Pop-Tarts', slot: 'breakfast', items: [{ id: 'poptarts', qty: 1 }] },
+    { id: 'm-fd-dinner', name: 'Freeze-dried dinner pouch (whole 2-serving pouch)', slot: 'dinner', items: [{ id: 'fd-dinner', qty: 1 }] },
+    { id: 'm-ramen-bomb', name: 'Ramen bomb: ramen, mashed potatoes, olive oil', slot: 'dinner', items: [{ id: 'ramen', qty: 1 }, { id: 'instant-potatoes', qty: 1.5 }, { id: 'olive-oil', qty: 0.5 }] },
+    { id: 'm-couscous', name: 'Couscous with tuna, parmesan and olive oil', slot: 'dinner', items: [{ id: 'couscous', qty: 3 }, { id: 'tuna', qty: 1 }, { id: 'parmesan', qty: 1 }, { id: 'olive-oil', qty: 0.5 }] },
+    { id: 'm-burritos', name: 'Fresh burritos: tortillas, cheese, salami', slot: 'dinner', items: [{ id: 'tortilla', qty: 2 }, { id: 'cheese', qty: 2 }, { id: 'salami', qty: 2 }] }
+  ];
+
+  var DEFAULT_SETTINGS = {
+    restKcalPerLb: 11,          // 24 hours of resting and camp life, per lb of body weight
+    walkKcalPerLbMile: 0.33,    // walking cost per lb (body + pack) per mile, on trail
+    offTrailExtra: 0.25,        // extra walking cost on off-trail miles (0.25 = 25% more)
+    climbKcalPerLbFt: 0.00147,  // lifting body + pack 1 ft at about 22% muscle efficiency
+    descentKcalPerLbFt: 0.0004, // going down costs about a quarter of going up
+    altitudeFt: 8000,           // above this high point, add altitudePct
+    altitudePct: 10,
+    hardDayPct: 15,             // a day marked hard with no miles entered
+    restDayKcal: 300,           // camp wandering on a layover day, on top of resting
+    carryPct: 100,              // plan to carry this % of the estimated burn
+    hungerStartDay: 3,          // "hiker hunger": from this day on, eat more each day
+    hungerPctPerDay: 4,
+    hungerMaxPct: 20,
+    minTrailKcal: 900,          // a full trail day never gets less lunch + snacks than this
+    buffer: 'snacks',           // none | half (half a day of lunch + snacks) | snacks (a day of lunch + snacks) | full (also breakfast + dinner)
+    day1OutsideCanister: true,  // food eaten on the day it starts can ride in the pack
+    packingEfficiency: 90,      // % of a canister's volume you can actually fill
+    scentedCuin: 25,            // toiletries, sunscreen, trash, per person, in the canister
+    repackPouches: false,
+    sharedCanisters: true       // group packs all canisters together vs. each person on their own
+  };
+
+  // ------------------------------------------------------------------ helpers
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function num(v, d) { var n = parseFloat(v); return isFinite(n) ? n : d; }
+  function round1(x) { return Math.round(x * 10) / 10; }
+  function ceilTo(x, step) { return Math.ceil(x / step - 1e-9) * step; }
+
+  function foodIndex(plan) {
+    var idx = {};
+    FOODS.forEach(function (f) { idx[f.id] = f; });
+    (plan.customFoods || []).forEach(function (f) { idx[f.id] = f; });
+    return idx;
+  }
+  function mealIndex(plan) {
+    var idx = {};
+    MEALS.forEach(function (m) { idx[m.id] = m; });
+    (plan.customMeals || []).forEach(function (m) { idx[m.id] = m; });
+    return idx;
+  }
+  function canisterById(id) {
+    for (var i = 0; i < CANISTERS.length; i++) if (CANISTERS[i].id === id) return CANISTERS[i];
+    return CANISTERS[0];
+  }
+
+  // what a day covers on the trail
+  function daySegment(i, n, plan) {
+    var seg = { breakfast: true, trail: 1, dinner: true };
+    if (n === 1) {
+      seg.breakfast = false; seg.dinner = false;
+      seg.trail = { morning: 1, midday: 0.6, afternoon: 0.3 }[plan.firstDayStart] || 1;
+      return seg;
+    }
+    if (i === 0) {
+      seg.breakfast = false; // eaten at home or the trailhead
+      seg.trail = { morning: 1, midday: 0.6, afternoon: 0.3 }[plan.firstDayStart] || 1;
+    }
+    if (i === n - 1) {
+      seg.dinner = false; // eaten on the drive home
+      seg.trail = { morning: 0.3, midday: 0.6, afternoon: 1 }[plan.lastDayEnd] || 0.6;
+    }
+    return seg;
+  }
+
+  // estimated burn for one person on one day (kcal), before carryPct
+  function dayEnergy(day, person, s, dayNum) {
+    var body = num(person.weightLb, 170);
+    var total = body + num(person.packLb, 35);
+    var rest = body * s.restKcalPerLb;
+    var miles = num(day.miles, 0), gain = num(day.gainFt, 0), loss = num(day.lossFt, 0);
+    var offPct = Math.min(100, Math.max(0, num(day.offTrailPct, 0)));
+    var move = 0;
+    if (day.type === 'rest') {
+      move = s.restDayKcal;
+    } else {
+      move = total * miles * s.walkKcalPerLbMile * (1 + s.offTrailExtra * offPct / 100) +
+             total * gain * s.climbKcalPerLbFt + total * loss * s.descentKcalPerLbFt;
+    }
+    var e = rest + move;
+    if (day.type === 'hard') e *= 1 + s.hardDayPct / 100;
+    if (num(day.highFt, 0) > s.altitudeFt) e *= 1 + s.altitudePct / 100;
+    e *= num(person.appetite, 1);
+    var hunger = 0;
+    if (dayNum >= s.hungerStartDay) hunger = Math.min(s.hungerMaxPct, s.hungerPctPerDay * (dayNum - s.hungerStartDay + 1));
+    return { burn: e, hungerPct: hunger, target: e * (1 + hunger / 100) * s.carryPct / 100,
+             parts: { rest: rest, move: move } };
+  }
+
+  function addItem(list, food, qty, slot) {
+    if (!food || !(qty > 0)) return;
+    list.push({ id: food.id, qty: qty, slot: slot });
+  }
+
+  function itemTotals(items, foods, repack) {
+    var t = { kcal: 0, oz: 0, cuin: 0 };
+    items.forEach(function (it) {
+      var f = foods[it.id]; if (!f) return;
+      t.kcal += f.kcal * it.qty;
+      t.oz += f.oz * it.qty;
+      t.cuin += ((repack && f.cuinRepack) ? f.cuinRepack : f.cuin) * it.qty;
+    });
+    return t;
+  }
+
+  // Fill kcal with the person's snack mix in its proportions: whole units for discrete foods,
+  // half ounces for bulk. Starts just under each share, then adds one step at a time to the
+  // item furthest below its share until the total reaches the target. Never under, and over
+  // by less than one step.
+  function fillSnacks(kcal, mix, foods) {
+    var out = [];
+    if (!(kcal > 0)) return out;
+    var valid = (mix || []).filter(function (m) { return foods[m.id] && num(m.share, 0) > 0; });
+    if (!valid.length) valid = [{ id: 'trail-mix', share: 1 }];
+    var sum = valid.reduce(function (a, m) { return a + num(m.share, 0); }, 0);
+    var rows = valid.map(function (m) {
+      var f = foods[m.id], step = f.discrete ? 1 : 0.5;
+      var exact = (kcal * num(m.share, 0) / sum) / f.kcal;
+      return { f: f, step: step, exact: exact, q: Math.floor(exact / step + 1e-9) * step };
+    });
+    var total = function () { return rows.reduce(function (a, r) { return a + r.q * r.f.kcal; }, 0); };
+    var guard = 0;
+    while (total() < kcal - 1e-6 && guard++ < 1000) {
+      var best = null, bestGap = -Infinity;
+      rows.forEach(function (r) {
+        var gap = (r.exact - r.q) / r.step; // how many steps short of its share
+        if (gap > bestGap) { bestGap = gap; best = r; }
+      });
+      best.q += best.step;
+    }
+    rows.forEach(function (r) { if (r.q > 0) out.push({ id: r.f.id, qty: Math.round(r.q * 10) / 10, slot: 'snacks' }); });
+    return out;
+  }
+
+  function pickMeal(person, slot, dayIndex, day, meals) {
+    var override = day[slot];
+    if (override && meals[override]) return meals[override];
+    if (override === 'skip') return null;
+    var list = (person[slot + 'Rotation'] || []).filter(function (id) { return meals[id]; });
+    if (!list.length) return null;
+    return meals[list[dayIndex % list.length]];
+  }
+
+  // ------------------------------------------------------------------ main
+
+  function compute(planIn) {
+    var plan = normalize(planIn);
+    var s = plan.settings;
+    var foods = foodIndex(plan), meals = mealIndex(plan);
+    var n = plan.days.length;
+    var warnings = [];
+    var res = { plan: plan, days: [], people: [], buffer: [], warnings: warnings };
+
+    plan.people.forEach(function (p, pi) {
+      res.people.push({ name: p.name || ('Person ' + (pi + 1)), totals: { kcal: 0, oz: 0, cuin: 0, target: 0 }, byDay: [] });
+    });
+
+    for (var di = 0; di < n; di++) {
+      var day = plan.days[di], dayNum = di + 1;
+      var seg = daySegment(di, n, plan);
+      var dres = { dayNum: dayNum, day: day, seg: seg, people: [] };
+      plan.people.forEach(function (p, pi) {
+        var en = dayEnergy(day, p, s, dayNum);
+        var items = [];
+        var bMeal = seg.breakfast ? pickMeal(p, 'breakfast', di, day, meals) : null;
+        var dMeal = seg.dinner ? pickMeal(p, 'dinner', di, day, meals) : null;
+        if (bMeal) bMeal.items.forEach(function (it) { addItem(items, foods[it.id], it.qty, 'breakfast'); });
+        if (dMeal) dMeal.items.forEach(function (it) { addItem(items, foods[it.id], it.qty, 'dinner'); });
+        // daily extras: coffee, drinks
+        (p.extras || []).forEach(function (x) {
+          var f = foods[x.id]; var q = num(x.qty, 0); if (!f || !q) return;
+          if (x.when === 'breakfast' && !seg.breakfast) return;
+          if (x.when === 'dinner' && !seg.dinner) return;
+          if (x.when === 'trail') { q = q * seg.trail; q = f.discrete ? Math.ceil(q - 1e-9) : ceilTo(q, 0.5); }
+          addItem(items, f, q, 'drinks');
+        });
+        // fixed lunch, on days with at least half a day on the trail
+        if (seg.trail >= 0.5) (p.lunch || []).forEach(function (it) { addItem(items, foods[it.id], num(it.qty, 0), 'lunch'); });
+        // what the day should hold in total: breakfast/dinner if eaten on trail + trail share
+        var fixed = itemTotals(items, foods, false).kcal;
+        var mealK = 0;
+        items.forEach(function (it) { if (it.slot === 'breakfast' || it.slot === 'dinner') mealK += foods[it.id].kcal * it.qty; });
+        // full-day trail need: target minus what breakfast + dinner would give on a full day
+        var fullB = bMeal ? mealKcal(bMeal, foods) : mealKcal(pickMeal(p, 'breakfast', di, day, meals), foods);
+        var fullD = dMeal ? mealKcal(dMeal, foods) : mealKcal(pickMeal(p, 'dinner', di, day, meals), foods);
+        var trailNeedFull = Math.max(s.minTrailKcal, en.target - fullB - fullD);
+        var trailNeed = trailNeedFull * seg.trail;
+        var trailHave = fixed - mealK; // lunch + all drinks count toward the day
+        var snacks = fillSnacks(trailNeed - trailHave, p.snackMix, foods);
+        items = items.concat(snacks);
+        var tot = itemTotals(items, foods, s.repackPouches);
+        var dayTarget = (seg.breakfast ? fullB : 0) + (seg.dinner ? fullD : 0) + trailNeed;
+        var pr = { items: items, kcal: tot.kcal, oz: tot.oz, cuin: tot.cuin, target: dayTarget,
+                   burn: en.burn, hungerPct: en.hungerPct, fullDayTarget: en.target };
+        dres.people.push(pr);
+        var pt = res.people[pi];
+        pt.byDay.push(pr);
+        pt.totals.kcal += tot.kcal; pt.totals.oz += tot.oz; pt.totals.cuin += tot.cuin; pt.totals.target += dayTarget;
+
+        // fresh food that won't keep
+        items.forEach(function (it) {
+          var f = foods[it.id];
+          if (f && f.keeps && dayNum > f.keeps) warnings.push((p.name || 'Someone') + ', day ' + dayNum + ': ' + f.name + ' is planned past the ' + f.keeps + ' days it keeps. Eat it earlier or swap it.');
+        });
+      });
+      res.days.push(dres);
+    }
+
+    // buffer: extra food sized like an average full day, carried the whole trip
+    plan.people.forEach(function (p, pi) {
+      var items = [];
+      if (s.buffer !== 'none' && n > 0) {
+        var full = res.people[pi].byDay.map(function (d) { return d.fullDayTarget; });
+        var avg = full.reduce(function (a, b) { return a + b; }, 0) / full.length;
+        var bi = Math.min(1, n - 1); // use day 2's meals (the first full day) as the pattern
+        var day = plan.days[bi];
+        var bMeal = pickMeal(p, 'breakfast', bi, day, meals), dMeal = pickMeal(p, 'dinner', bi, day, meals);
+        var trailNeed = Math.max(s.minTrailKcal, avg - mealKcal(bMeal, foods) - mealKcal(dMeal, foods));
+        if (s.buffer === 'half') {
+          trailNeed = trailNeed / 2;
+        } else {
+          (p.lunch || []).forEach(function (it) { addItem(items, foods[it.id], num(it.qty, 0), 'lunch'); });
+        }
+        var have = itemTotals(items, foods, false).kcal;
+        items = items.concat(fillSnacks(trailNeed - have, p.snackMix, foods));
+        if (s.buffer === 'full') {
+          if (bMeal) bMeal.items.forEach(function (it) { addItem(items, foods[it.id], it.qty, 'breakfast'); });
+          if (dMeal) dMeal.items.forEach(function (it) { addItem(items, foods[it.id], it.qty, 'dinner'); });
+        }
+      }
+      var tot = itemTotals(items, foods, s.repackPouches);
+      res.buffer.push({ items: items, kcal: tot.kcal, oz: tot.oz, cuin: tot.cuin });
+      var pt = res.people[pi].totals;
+      pt.withBuffer = { kcal: pt.kcal + tot.kcal, oz: pt.oz + tot.oz, cuin: pt.cuin + tot.cuin };
+    });
+
+    res.canister = canisterReport(plan, res);
+    res.weights = weightReport(plan, res);
+    res.shopping = shoppingList(plan, res, foods);
+    if (res.canister.overflow) warnings.unshift(res.canister.overflowText);
+    return res;
+  }
+
+  function mealKcal(meal, foods) {
+    if (!meal) return 0;
+    return meal.items.reduce(function (a, it) { var f = foods[it.id]; return a + (f ? f.kcal * it.qty : 0); }, 0);
+  }
+
+  // segments split by resupply days; peak canister load is the first night of each segment
+  function segments(plan) {
+    var n = plan.days.length, out = [], start = 0;
+    for (var i = 1; i < n; i++) if (plan.days[i].resupply) { out.push([start, i - 1]); start = i; }
+    out.push([start, n - 1]);
+    return out;
+  }
+
+  function canisterReport(plan, res) {
+    var s = plan.settings, eff = s.packingEfficiency / 100;
+    var segs = segments(plan);
+    var rep = { segments: [], people: [], overflow: false };
+    plan.people.forEach(function (p, pi) {
+      var c = canisterById(p.canister);
+      rep.people.push({ name: res.people[pi].name, canister: c.name, cuin: c.cuin, usable: c.cuin * eff, canisterOz: c.oz });
+    });
+    segs.forEach(function (sg, si) {
+      // night of the first day: that day's food is eaten; everything after it goes in canisters
+      var firstOut = s.day1OutsideCanister ? sg[0] + 1 : sg[0];
+      var need = plan.people.map(function (p, pi) {
+        var v = 0;
+        for (var d = firstOut; d <= sg[1]; d++) v += res.people[pi].byDay[d].cuin;
+        v += res.buffer[pi].cuin; // the buffer rides along the whole trip
+        v += s.scentedCuin;
+        return v;
+      });
+      var usable = rep.people.map(function (x) { return x.usable; });
+      var totalNeed = need.reduce(function (a, b) { return a + b; }, 0);
+      var totalUsable = usable.reduce(function (a, b) { return a + b; }, 0);
+      var personDays = 0;
+      for (var dd = firstOut; dd <= sg[1]; dd++) personDays += plan.people.length;
+      var seg = { ruleOfThumb: personDays * 100 + (plan.settings.buffer === 'none' ? 0 : plan.people.length * (plan.settings.buffer === 'half' ? 50 : 100)),
+                  personDays: personDays, rawCapacity: rep.people.reduce(function (a, x) { return a + x.cuin; }, 0),
+                  from: sg[0] + 1, to: sg[1] + 1, need: need, totalNeed: totalNeed, totalUsable: totalUsable,
+                  fill: totalUsable ? totalNeed / totalUsable : Infinity, short: [] };
+      if (s.sharedCanisters) {
+        if (totalNeed > totalUsable) seg.short.push({ who: 'group', cuin: totalNeed - totalUsable });
+      } else {
+        need.forEach(function (v, i) { if (v > usable[i]) seg.short.push({ who: rep.people[i].name, cuin: v - usable[i] }); });
+      }
+      rep.segments.push(seg);
+    });
+    var worst = null;
+    rep.segments.forEach(function (sg) { sg.short.forEach(function (x) { if (!worst || x.cuin > worst.cuin) worst = { seg: sg, who: x.who, cuin: x.cuin }; }); });
+    if (worst) {
+      rep.overflow = true;
+      rep.overflowText = 'The food doesn\'t fit: ' + (worst.who === 'group' ? 'the group' : worst.who) + ' is about ' +
+        Math.round(worst.cuin) + ' cu in over on the night of day ' + worst.seg.from + '. See "Canister fit" for what to change.';
+    }
+    var worstSeg = worst ? [worst.seg.from - 1, worst.seg.to - 1] : segs[0];
+    rep.tips = densityTips(plan, res, worstSeg);
+    return rep;
+  }
+
+  // ways to free canister space, with the cu in each would save (worst segment only)
+  function densityTips(plan, res, seg) {
+    var s = plan.settings, foods = foodIndex(plan), tips = [];
+    var firstOut = s.day1OutsideCanister ? seg[0] + 1 : seg[0];
+    var counts = {};
+    res.people.forEach(function (pp, pi) {
+      for (var d = firstOut; d <= seg[1]; d++) pp.byDay[d].items.forEach(function (it) { counts[it.id] = (counts[it.id] || 0) + it.qty; });
+      res.buffer[pi].items.forEach(function (it) { counts[it.id] = (counts[it.id] || 0) + it.qty; });
+    });
+    if (!s.repackPouches) {
+      var save = 0;
+      Object.keys(counts).forEach(function (id) { var f = foods[id]; if (f && f.cuinRepack) save += (f.cuin - f.cuinRepack) * counts[id]; });
+      if (save > 0) tips.push({ text: 'Repack the freeze-dried pouches into zip bags (turn on "Repack pouches")', cuin: save });
+    }
+    if (s.buffer === 'full' || s.buffer === 'snacks') {
+      var bufC = res.buffer.reduce(function (a, b) { return a + b.cuin; }, 0);
+      tips.push({ text: 'Cut the extra food to half a day of snacks', cuin: s.buffer === 'full' ? bufC * 0.75 : bufC / 2 });
+    }
+    // bulky foods: cu in per 100 kcal, foods that carry real calories
+    var list = [];
+    Object.keys(counts).forEach(function (id) {
+      var f = foods[id]; if (!f || f.kcal < 50 || f.cat === 'drink') return;
+      var cu = (s.repackPouches && f.cuinRepack) ? f.cuinRepack : f.cuin;
+      list.push({ f: f, per100: 100 * cu / f.kcal, total: cu * counts[id] });
+    });
+    list.sort(function (a, b) { return b.per100 - a.per100; });
+    var dense = 100 * 1.8 / 165; // peanut butter, nuts, oil, chocolate: about 1 to 2 cu in per 100 kcal
+    list.slice(0, 3).forEach(function (x) {
+      if (x.per100 < 3) return;
+      var saved = x.total * (1 - dense / x.per100);
+      tips.push({ text: 'Swap some ' + x.f.name.toLowerCase() + ' (' + round1(x.per100) + ' cu in per 100 calories) for nuts, nut butter, chocolate or olive oil (1 to 2 cu in per 100 calories). Swapping all of it saves', cuin: saved });
+    });
+    tips.push({ text: 'Bring a bigger canister, or one more, or move food to someone with room', cuin: 0 });
+    return tips;
+  }
+
+  function weightReport(plan, res) {
+    var s = plan.settings;
+    return plan.people.map(function (p, pi) {
+      var pp = res.people[pi], buf = res.buffer[pi];
+      var mornings = [];
+      // food in the pack on each morning (before eating), counting from a resupply
+      var segs = segments(plan);
+      segs.forEach(function (sg) {
+        for (var d = sg[0]; d <= sg[1]; d++) {
+          var oz = buf.oz;
+          for (var k = d; k <= sg[1]; k++) oz += pp.byDay[k].oz;
+          mornings[d] = oz;
+        }
+      });
+      return { name: pp.name, startOz: mornings[0] || 0, mornings: mornings,
+               perDayOz: pp.totals.oz / Math.max(1, plan.days.length),
+               canisterOz: canisterById(p.canister).oz };
+    });
+  }
+
+  function shoppingList(plan, res, foods) {
+    var tot = {};
+    function add(items) { items.forEach(function (it) { tot[it.id] = (tot[it.id] || 0) + it.qty; }); }
+    res.people.forEach(function (pp, pi) { pp.byDay.forEach(function (d) { add(d.items); }); add(res.buffer[pi].items); });
+    var rows = Object.keys(tot).map(function (id) {
+      var f = foods[id], q = tot[id];
+      var r = { id: id, name: f.name, cat: f.cat, unit: f.unit, qty: round1(q), oz: round1(q * f.oz), kcal: Math.round(q * f.kcal) };
+      if (f.pack) r.packages = Math.ceil(q / f.pack - 1e-9), r.pack = f.pack;
+      if (f.unit === 'oz') r.lb = round1(q / 16);
+      return r;
+    });
+    var order = { breakfast: 0, dinner: 1, lunch: 2, snack: 3, drink: 4 };
+    rows.sort(function (a, b) { return (order[a.cat] - order[b.cat]) || a.name.localeCompare(b.name); });
+    return rows;
+  }
+
+  // ------------------------------------------------------------------ plan shape
+
+  function defaultPerson(name) {
+    return {
+      name: name, weightLb: 170, packLb: 35, appetite: 1, canister: 'bv500',
+      breakfastRotation: ['m-oatmeal', 'm-fd-breakfast'],
+      dinnerRotation: ['m-fd-dinner'],
+      lunch: [{ id: 'tortilla', qty: 2 }, { id: 'peanut-butter', qty: 1.5 }, { id: 'salami', qty: 1 }],
+      snackMix: [{ id: 'trail-mix', share: 30 }, { id: 'energy-bar', share: 20 }, { id: 'jerky', share: 10 },
+                 { id: 'cheese', share: 10 }, { id: 'candy-bar', share: 15 }, { id: 'dried-mango', share: 15 }],
+      extras: [{ id: 'instant-coffee', qty: 2, when: 'breakfast' }, { id: 'creamer', qty: 2, when: 'breakfast' },
+               { id: 'electrolyte', qty: 1, when: 'trail' }, { id: 'cocoa', qty: 1, when: 'dinner' }]
+    };
+  }
+
+  function defaultPlan() {
+    return {
+      version: 1, name: 'New trip', startDate: '', firstDayStart: 'morning', lastDayEnd: 'midday',
+      days: [1, 2, 3, 4, 5].map(function () { return { miles: 8, gainFt: 1500, lossFt: 1500, highFt: 9500, offTrailPct: 0, type: 'normal', resupply: false }; }),
+      people: [defaultPerson('Hiker 1')],
+      settings: clone(DEFAULT_SETTINGS), customFoods: [], customMeals: []
+    };
+  }
+
+  function normalize(p) {
+    var plan = clone(p || defaultPlan());
+    plan.settings = Object.assign(clone(DEFAULT_SETTINGS), plan.settings || {});
+    ['restKcalPerLb', 'walkKcalPerLbMile', 'offTrailExtra', 'climbKcalPerLbFt', 'descentKcalPerLbFt', 'altitudeFt', 'altitudePct',
+     'hardDayPct', 'restDayKcal', 'carryPct', 'hungerStartDay', 'hungerPctPerDay', 'hungerMaxPct', 'minTrailKcal',
+     'packingEfficiency', 'scentedCuin'].forEach(function (k) { plan.settings[k] = num(plan.settings[k], DEFAULT_SETTINGS[k]); });
+    plan.days = (plan.days || []).map(function (d) { return Object.assign({ type: 'normal', resupply: false }, d); });
+    plan.people = plan.people || [];
+    plan.customFoods = plan.customFoods || [];
+    plan.customMeals = plan.customMeals || [];
+    return plan;
+  }
+
+  // Read a Sierra route planner trip.json (trips/<name>/trip.json). Only reads; never writes it.
+  function importRouteTrip(trip) {
+    if (!trip || !Array.isArray(trip.days) || !trip.days.length) throw new Error('This file has no day plan in it. Pick the trip.json from a route planner trip folder.');
+    var days = trip.days.map(function (d) {
+      return { miles: round1(num(d.miles, 0)), gainFt: Math.round(num(d.gain_ft, 0)), lossFt: Math.round(num(d.loss_ft, 0)),
+               highFt: Math.round(num(d.high_ft, 0)), offTrailPct: Math.round(num(d.off_trail_pct, 0)),
+               type: 'normal', resupply: false,
+               note: d.camp && d.camp.label ? 'Camp: ' + d.camp.label : '' };
+    });
+    return { name: trip.title || 'Imported trip', days: days };
+  }
+
+  var api = { CANISTERS: CANISTERS, FOODS: FOODS, MEALS: MEALS, DEFAULT_SETTINGS: DEFAULT_SETTINGS,
+              compute: compute, defaultPlan: defaultPlan, defaultPerson: defaultPerson, normalize: normalize,
+              importRouteTrip: importRouteTrip, foodIndex: foodIndex, mealIndex: mealIndex, mealKcal: mealKcal,
+              canisterById: canisterById, dayEnergy: dayEnergy, daySegment: daySegment, segments: segments };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.FoodPlanner = api;
+})(this);
+
+</script>
+<script>
+/* Backpacking food planner: screens. Uses FoodPlanner (engine.js). */
+(function () {
+  'use strict';
+  var FP = window.FoodPlanner;
+  var STORE = 'backpacking-food-planner.v1';
+  var plan = load() || samplePlan();
+  var tab = 'plan';
+  var result = null;
+
+  // ---------------------------------------------------------------- utils
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(sel) { return document.querySelector(sel); }
+  function n0(x) { return Math.round(x).toLocaleString('en-US'); }
+  function n1(x) { return (Math.round(x * 10) / 10).toLocaleString('en-US'); }
+  function lb(oz) { return n1(oz / 16) + ' lb'; }
+  function qtyText(q) {
+    var w = Math.floor(q), f = Math.round((q - w) * 100) / 100;
+    var frac = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[f];
+    if (frac) return (w ? w : '') + frac;
+    return String(Math.round(q * 10) / 10);
+  }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(plan)); } catch (e) { /* private window */ } }
+  function load() { try { var s = localStorage.getItem(STORE); return s ? FP.normalize(JSON.parse(s)) : null; } catch (e) { return null; } }
+  function foods() { return FP.foodIndex(plan); }
+  function meals() { return FP.mealIndex(plan); }
+  function foodList() { return FP.FOODS.concat(plan.customFoods || []); }
+  function mealList(slot) { return FP.MEALS.concat(plan.customMeals || []).filter(function (m) { return !slot || m.slot === slot; }); }
+  function getPath(path) { return path.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, plan); }
+  function setPath(path, val) {
+    var ks = path.split('.'), o = plan;
+    for (var i = 0; i < ks.length - 1; i++) o = o[ks[i]];
+    o[ks[ks.length - 1]] = val;
+  }
+  function itemLabel(it) {
+    var f = foods()[it.id]; if (!f) return esc(it.id);
+    var name = esc(f.name.replace(/, one cup's worth/, ' (cups)').replace(/ \(e\.g\.,[^)]*\)/, ''));
+    return f.unit === 'oz' ? qtyText(it.qty) + ' oz ' + name : qtyText(it.qty) + ' × ' + name;
+  }
+  function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item'; }
+
+  function samplePlan() {
+    var p = FP.defaultPlan();
+    p.name = 'Emigrant Wilderness sample, 5 days, 3 people';
+    p.days = [
+      { miles: 8.5, gainFt: 1800, lossFt: 900, highFt: 9400, offTrailPct: 0, type: 'normal', resupply: false, dinner: 'm-burritos', note: 'Fresh burritos the first night' },
+      { miles: 9.2, gainFt: 2100, lossFt: 1700, highFt: 9750, offTrailPct: 20, type: 'normal', resupply: false },
+      { miles: 6.5, gainFt: 1600, lossFt: 1500, highFt: 9900, offTrailPct: 45, type: 'normal', resupply: false },
+      { miles: 10.1, gainFt: 2400, lossFt: 2600, highFt: 10100, offTrailPct: 35, type: 'normal', resupply: false, note: 'Biggest day' },
+      { miles: 7.0, gainFt: 900, lossFt: 2300, highFt: 9300, offTrailPct: 0, type: 'normal', resupply: false }
+    ];
+    var a = FP.defaultPerson('Hiker 1'); a.weightLb = 175;
+    var b = FP.defaultPerson('Hiker 2'); b.weightLb = 160; b.packLb = 32; b.canister = 'bv450';
+    b.breakfastRotation = ['m-granola']; b.dinnerRotation = ['m-fd-dinner', 'm-ramen-bomb'];
+    var c = FP.defaultPerson('Hiker 3'); c.weightLb = 140; c.packLb = 30; c.appetite = 0.95; c.canister = 'weekender';
+    c.extras = [{ id: 'ground-coffee', qty: 2, when: 'breakfast' }, { id: 'sugar', qty: 2, when: 'breakfast' }, { id: 'tea', qty: 1, when: 'dinner' }];
+    p.people = [a, b, c];
+    p.settings.repackPouches = true; p.settings.buffer = 'half';
+    return p;
+  }
+
+  // ---------------------------------------------------------------- render
+  function render() {
+    result = FP.compute(plan);
+    document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === tab); });
+    $('#tripname').textContent = plan.name || 'Untitled trip';
+    var html = { plan: renderPlan, trip: renderTrip, people: renderPeople, food: renderFood, settings: renderSettings }[tab]();
+    $('#main').innerHTML = html;
+    save();
+  }
+
+  function numInput(path, step, w) {
+    var v = getPath(path);
+    return '<input type="number" class="' + (w || 'n') + '" data-path="' + path + '" data-type="num" step="' + (step || 'any') + '" value="' + esc(v == null ? '' : v) + '">';
+  }
+  function textInput(path, cls) { return '<input type="text" class="' + (cls || '') + '" data-path="' + path + '" value="' + esc(getPath(path) || '') + '">'; }
+  function checkbox(path) { return '<input type="checkbox" data-path="' + path + '" data-type="bool"' + (getPath(path) ? ' checked' : '') + '>'; }
+  function select(path, options, type) {
+    var v = getPath(path);
+    return '<select data-path="' + path + '"' + (type ? ' data-type="' + type + '"' : '') + '>' + options.map(function (o) {
+      return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(v == null ? '' : v) ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
+    }).join('') + '</select>';
+  }
+  function foodOptions(filter) {
+    var cats = { breakfast: 'Breakfast', dinner: 'Dinner', lunch: 'Lunch', snack: 'Snacks', drink: 'Drinks' };
+    return foodList().filter(filter || function () { return true; }).map(function (f) { return [f.id, f.name + ' (' + cats[f.cat] + ')']; });
+  }
+
+  // ---- Plan tab
+  function renderPlan() {
+    var r = result, f = foods(), out = [];
+    var nDays = plan.days.length;
+    out.push('<section><h2>' + esc(plan.name) + '</h2><p class="muted">' + nDays + ' days, ' + plan.people.length + ' ' + (plan.people.length === 1 ? 'person' : 'people') +
+      (plan.startDate ? ', starting ' + esc(plan.startDate) : '') + '. Day 1 starts in the ' + esc(plan.firstDayStart) + '; the last day ends ' +
+      { morning: 'in the morning', midday: 'around lunch', afternoon: 'in the afternoon' }[plan.lastDayEnd] + '.</p>');
+    if (r.warnings.length) out.push('<div class="warn">' + r.warnings.map(function (w) { return '<p>' + esc(w) + '</p>'; }).join('') + '</div>');
+
+    // summary per person
+    out.push('<table class="grid"><tr><th>Person</th><th>Calories planned</th><th>Food weight at the trailhead</th><th>Per day</th><th>Canister</th></tr>');
+    r.people.forEach(function (pp, i) {
+      var w = r.weights[i];
+      out.push('<tr><td>' + esc(pp.name) + '</td><td>' + n0(pp.totals.withBuffer.kcal) + ' <span class="muted">(' + n0(pp.totals.kcal) + ' for the days + ' + n0(r.buffer[i].kcal) + ' extra)</span></td><td>' +
+        lb(w.startOz) + ' <span class="muted">+ ' + lb(w.canisterOz) + ' canister</span></td><td>' + lb(w.perDayOz) + '</td><td>' + esc(r.canister.people[i].canister) + '</td></tr>');
+    });
+    out.push('</table></section>');
+
+    // canister fit
+    out.push('<section><h2>Canister fit</h2>');
+    r.canister.segments.forEach(function (sg) {
+      var pct = Math.round(sg.fill * 100), over = sg.short.length > 0;
+      out.push('<p><b>' + (r.canister.segments.length > 1 ? 'Days ' + sg.from + ' to ' + sg.to + ': ' : '') + 'Fullest point: ' + (plan.settings.day1OutsideCanister ? 'the night of day ' + sg.from : (sg.from === 1 ? 'the trailhead' : 'the resupply on day ' + sg.from)) + '.</b> ' +
+        'Food, extra food and scented items need about <b>' + n0(sg.totalNeed) + ' cu in</b>; the canisters hold ' + n0(sg.rawCapacity) + ' cu in, about ' + n0(sg.totalUsable) +
+        ' usable at ' + plan.settings.packingEfficiency + '% packing.</p>');
+      out.push('<div class="bar"><div class="fill ' + (over ? 'over' : pct > 90 ? 'tight' : 'ok') + '" style="width:' + Math.min(100, pct) + '%"></div><span>' + pct + '% full</span></div>');
+      out.push('<p class="muted">Cross-check: the common rule of thumb of 100 cu in per person per day (' + sg.personDays + ' person-days in the canisters) gives about ' + n0(sg.ruleOfThumb) +
+        ' cu in. This plan is ' + (sg.totalNeed > sg.ruleOfThumb ? 'bulkier' : 'denser') + ' than that because of its calorie targets and foods.</p>');
+      if (!plan.settings.sharedCanisters) out.push('<p>' + sg.need.map(function (v, i) { return esc(r.canister.people[i].name) + ': ' + n0(v) + ' of ' + n0(r.canister.people[i].usable) + ' cu in'; }).join(' · ') + '</p>');
+      sg.short.forEach(function (s) { out.push('<p class="bad">' + (s.who === 'group' ? 'The group' : esc(s.who)) + ' is about ' + n0(s.cuin) + ' cu in short.</p>'); });
+    });
+    if (r.canister.overflow) {
+      out.push('<p><b>Ways to make it fit</b> (biggest first):</p><ul>' + r.canister.tips.map(function (t) {
+        return '<li>' + esc(t.text) + (t.cuin ? ' about ' + n0(t.cuin) + ' cu in' : '') + '.</li>';
+      }).join('') + '<li>Eat more on day 1 (its food rides outside the canister until the first night).</li></ul>');
+    }
+    out.push('<p class="muted">Volumes are estimates. Pack one day\'s bag at home, put it in your canister, and adjust "Packing efficiency" in Settings if the real fit differs.</p></section>');
+
+    // daily menu per person
+    out.push('<section><h2>Daily menu</h2>');
+    r.days.forEach(function (d) {
+      var day = d.day;
+      out.push('<h3>Day ' + d.dayNum + (plan.startDate ? ' (' + dayDate(d.dayNum) + ')' : '') + ': ' + (day.type === 'rest' ? 'layover day' : n1(day.miles || 0) + ' mi, +' + n0(day.gainFt || 0) + ' / -' + n0(day.lossFt || 0) + ' ft') +
+        (day.highFt ? ', high point ' + n0(day.highFt) + ' ft' : '') + (day.offTrailPct ? ', ' + day.offTrailPct + '% off trail' : '') + (day.resupply ? ' <span class="tag">resupply this morning</span>' : '') +
+        (day.note ? ' <span class="muted">' + esc(day.note) + '</span>' : '') + '</h3>');
+      out.push('<table class="grid menu"><tr><th>Person</th><th>Breakfast</th><th>Lunch and snacks</th><th>Dinner</th><th>Drinks</th><th>Calories</th><th>Weight</th><th>cu in</th></tr>');
+      d.people.forEach(function (p, i) {
+        function cell(slots) { var l = p.items.filter(function (it) { return slots.indexOf(it.slot) >= 0; }); return l.length ? l.map(itemLabel).join('<br>') : '<span class="muted">none</span>'; }
+        out.push('<tr><td>' + esc(r.people[i].name) + (p.hungerPct ? '<br><span class="muted">+' + p.hungerPct + '% hunger</span>' : '') + '</td><td>' + (d.seg.breakfast ? cell(['breakfast']) : '<span class="muted">at home</span>') +
+          '</td><td>' + cell(['lunch', 'snacks']) + '</td><td>' + (d.seg.dinner ? cell(['dinner']) : '<span class="muted">on the way home</span>') + '</td><td>' + cell(['drinks']) +
+          '</td><td>' + n0(p.kcal) + '<br><span class="muted">need ' + n0(p.target) + '</span></td><td>' + n1(p.oz) + ' oz</td><td>' + n0(p.cuin) + '</td></tr>');
+      });
+      out.push('</table>');
+    });
+    if (plan.settings.buffer !== 'none') {
+      out.push('<h3>Extra food (' + { half: 'half a day of snacks', snacks: 'a day of lunch and snacks', full: 'a full day' }[plan.settings.buffer] + ', carried the whole trip)</h3><table class="grid"><tr><th>Person</th><th>Items</th><th>Calories</th><th>Weight</th></tr>');
+      r.buffer.forEach(function (b, i) { out.push('<tr><td>' + esc(r.people[i].name) + '</td><td>' + b.items.map(itemLabel).join(', ') + '</td><td>' + n0(b.kcal) + '</td><td>' + n1(b.oz) + ' oz</td></tr>'); });
+      out.push('</table>');
+    }
+    out.push('</section>');
+
+    // food bags per person
+    out.push('<section class="pagebreak"><h2>Food bags to pack</h2><p class="muted">One bag per person per day, plus the extra-food bag. Label each bag.</p><div class="bags">');
+    r.people.forEach(function (pp, i) {
+      pp.byDay.forEach(function (d, di) {
+        out.push('<div class="bag"><b>' + esc(pp.name) + ', day ' + (di + 1) + '</b> <span class="muted">' + n0(d.kcal) + ' cal, ' + n1(d.oz) + ' oz</span><ul>' +
+          mergeItems(d.items).map(function (it) { return '<li>☐ ' + itemLabel(it) + '</li>'; }).join('') + '</ul></div>');
+      });
+      if (r.buffer[i].items.length) out.push('<div class="bag"><b>' + esc(pp.name) + ', extra food</b> <span class="muted">' + n0(r.buffer[i].kcal) + ' cal</span><ul>' +
+        mergeItems(r.buffer[i].items).map(function (it) { return '<li>☐ ' + itemLabel(it) + '</li>'; }).join('') + '</ul></div>');
+    });
+    out.push('</div></section>');
+
+    // shopping list
+    out.push('<section class="pagebreak"><h2>Shopping list (whole group)</h2><table class="grid"><tr><th>Item</th><th>Amount</th><th>Buy</th><th>Calories</th></tr>');
+    r.shopping.forEach(function (s) {
+      out.push('<tr><td>☐ ' + esc(s.name) + '</td><td>' + qtyText(s.qty) + ' ' + esc(s.unit) + (s.unit !== 'oz' && s.qty > 1 ? 's' : '') + (s.lb ? ' (' + s.lb + ' lb)' : '') + '</td><td>' +
+        (s.packages ? s.packages + ' package' + (s.packages > 1 ? 's' : '') + ' of ' + s.pack : '') + '</td><td>' + n0(s.kcal) + '</td></tr>');
+    });
+    out.push('</table></section>');
+
+    // pack weight by morning
+    out.push('<section><h2>Food weight each morning</h2><table class="grid"><tr><th>Person</th>' + plan.days.map(function (d, i) { return '<th>Day ' + (i + 1) + '</th>'; }).join('') + '</tr>');
+    r.weights.forEach(function (w) { out.push('<tr><td>' + esc(w.name) + '</td>' + w.mornings.map(function (o) { return '<td>' + lb(o) + '</td>'; }).join('') + '</tr>'); });
+    out.push('</table><p class="muted">Before breakfast, counting the extra food and any resupply that morning. Canister weight not included.</p></section>');
+    return out.join('');
+  }
+
+  function mergeItems(items) {
+    var m = {}, order = [];
+    items.forEach(function (it) { if (!m[it.id]) { m[it.id] = { id: it.id, qty: 0 }; order.push(it.id); } m[it.id].qty += it.qty; });
+    return order.map(function (id) { m[id].qty = Math.round(m[id].qty * 10) / 10; return m[id]; });
+  }
+  function dayDate(dayNum) {
+    var d = new Date(plan.startDate + 'T12:00:00'); if (isNaN(d)) return '';
+    d.setDate(d.getDate() + dayNum - 1);
+    return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  }
+
+  // ---- Trip tab
+  function renderTrip() {
+    var out = ['<section><h2>Trip</h2><div class="form">',
+      '<label>Trip name ' + textInput('name', 'wide') + '</label>',
+      '<label>Start date <input type="date" data-path="startDate" value="' + esc(plan.startDate || '') + '"></label>',
+      '<label>Day 1 starts ' + select('firstDayStart', [['morning', 'in the morning (breakfast at home)'], ['midday', 'around midday'], ['afternoon', 'in the afternoon']]) + '</label>',
+      '<label>Last day ends ' + select('lastDayEnd', [['morning', 'in the morning'], ['midday', 'around lunch'], ['afternoon', 'in the afternoon']]) + '</label>',
+      '</div><p><label class="filebtn">Read days from a route planner trip (trip.json) <input type="file" id="importTrip" accept=".json,application/json"></label></p>',
+      '<p class="muted">The Sierra route planner writes trip.json in each trip folder. This reads its days (miles, climb, descent, high point, off-trail share) and changes nothing in the route planner.</p></section>'];
+    var mo = [['', 'usual']].concat(mealList('breakfast').map(function (m) { return [m.id, m.name]; })).concat([['skip', 'none']]);
+    var md = [['', 'usual']].concat(mealList('dinner').map(function (m) { return [m.id, m.name]; })).concat([['skip', 'none']]);
+    out.push('<section><h2>Days</h2><table class="grid days"><tr><th>Day</th><th>Miles</th><th>Climb ft</th><th>Descent ft</th><th>High point ft</th><th>Off trail %</th><th>Kind</th><th>Resupply that morning</th><th>Breakfast for everyone</th><th>Dinner for everyone</th><th>Note</th><th></th></tr>');
+    plan.days.forEach(function (d, i) {
+      var p = 'days.' + i + '.';
+      out.push('<tr><td>' + (i + 1) + '</td><td>' + numInput(p + 'miles', '0.1') + '</td><td>' + numInput(p + 'gainFt', '50') + '</td><td>' + numInput(p + 'lossFt', '50') + '</td><td>' + numInput(p + 'highFt', '50') +
+        '</td><td>' + numInput(p + 'offTrailPct', '5') + '</td><td>' + select(p + 'type', [['normal', 'normal'], ['hard', 'hard'], ['rest', 'layover']]) + '</td><td class="c">' + (i ? checkbox(p + 'resupply') : '') +
+        '</td><td>' + select(p + 'breakfast', mo) + '</td><td>' + select(p + 'dinner', md) + '</td><td>' + textInput(p + 'note') + '</td><td><button data-action="delDay" data-i="' + i + '" title="Remove day">✕</button></td></tr>');
+    });
+    out.push('</table><p><button data-action="addDay">Add a day</button></p><p class="muted">"Hard" adds ' + plan.settings.hardDayPct + '% for a day whose miles and climb you don\'t know yet. A layover day counts resting plus light camp wandering.</p></section>');
+    return out.join('');
+  }
+
+  // ---- People tab
+  function renderPeople() {
+    var out = ['<section><h2>People</h2><p class="muted">Each person gets their own menu and food bags. Body weight and pack weight drive the calorie estimate; nobody else sees these numbers.</p></section>'];
+    var canOpts = FP.CANISTERS.map(function (c) { return [c.id, c.name + (c.cuin ? ' (' + c.cuin + ' cu in, ' + c.oz + ' oz)' : '')]; });
+    plan.people.forEach(function (p, i) {
+      var b = 'people.' + i + '.';
+      out.push('<section class="person"><div class="row"><h2>' + esc(p.name || 'Person ' + (i + 1)) + '</h2><span><button data-action="dupPerson" data-i="' + i + '">Copy</button> <button data-action="delPerson" data-i="' + i + '">Remove</button></span></div><div class="form">');
+      out.push('<label>Name ' + textInput(b + 'name') + '</label><label>Body weight, lb ' + numInput(b + 'weightLb', '1') + '</label><label>Average pack weight, lb ' + numInput(b + 'packLb', '1') + '</label>');
+      out.push('<label>Appetite ' + select(b + 'appetite', [[0.85, 'small eater (-15%)'], [0.9, 'light (-10%)'], [0.95, 'a bit light (-5%)'], [1, 'average'], [1.05, 'a bit big (+5%)'], [1.1, 'big (+10%)'], [1.2, 'very big (+20%)']], 'num') + '</label>');
+      out.push('<label>Canister ' + select(b + 'canister', canOpts) + '</label></div>');
+      out.push(rotationEditor(i, 'breakfast') + rotationEditor(i, 'dinner'));
+      out.push(itemsEditor(i, 'lunch', 'Fixed lunch (every full trail day)', 'qty'));
+      out.push(itemsEditor(i, 'snackMix', 'Snack mix (shares; the planner fills the rest of each day\'s calories in these proportions)', 'share'));
+      out.push(itemsEditor(i, 'extras', 'Coffee and drinks (per day; trail drinks scale on part days)', 'qty', true));
+      out.push('</section>');
+    });
+    out.push('<p><button data-action="addPerson">Add a person</button></p>');
+    return out.join('');
+  }
+  function rotationEditor(i, slot) {
+    var p = plan.people[i], key = slot + 'Rotation', ms = meals(), list = p[key] || [];
+    var opts = mealList(slot).map(function (m) { return [m.id, m.name + ' (' + n0(FP.mealKcal(m, foods())) + ' cal)']; });
+    var out = '<div class="sub"><h3>' + (slot === 'breakfast' ? 'Breakfasts' : 'Dinners') + ' <span class="muted">(rotates day by day)</span></h3><ol>';
+    list.forEach(function (id, k) {
+      out += '<li>' + esc(ms[id] ? ms[id].name : id) + ' <span class="muted">' + (ms[id] ? n0(FP.mealKcal(ms[id], foods())) + ' cal' : '') + '</span> <button data-action="delRot" data-i="' + i + '" data-slot="' + slot + '" data-k="' + k + '">✕</button></li>';
+    });
+    out += '</ol><select id="rot-' + slot + '-' + i + '">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join('') + '</select> <button data-action="addRot" data-i="' + i + '" data-slot="' + slot + '">Add</button></div>';
+    return out;
+  }
+  function itemsEditor(i, key, title, field, withWhen) {
+    var p = plan.people[i], list = p[key] || [], f = foods();
+    var out = '<div class="sub"><h3>' + esc(title) + '</h3><table class="grid">';
+    var total = list.reduce(function (a, it) { return a + (parseFloat(it.share) || 0); }, 0);
+    list.forEach(function (it, k) {
+      var fd = f[it.id];
+      out += '<tr><td>' + esc(fd ? fd.name : it.id) + '</td><td>' + numInput('people.' + i + '.' + key + '.' + k + '.' + field, field === 'share' ? '5' : '0.5') + ' ' +
+        (field === 'share' ? '<span class="muted">' + (total ? Math.round(100 * (parseFloat(it.share) || 0) / total) : 0) + '%</span>' : esc(fd ? fd.unit + (fd.unit === 'oz' ? '' : 's') : '')) + '</td>' +
+        (withWhen ? '<td>' + select('people.' + i + '.' + key + '.' + k + '.when', [['breakfast', 'with breakfast'], ['trail', 'on the trail'], ['dinner', 'with dinner']]) + '</td>' : '') +
+        '<td><button data-action="delItem" data-i="' + i + '" data-key="' + key + '" data-k="' + k + '">✕</button></td></tr>';
+    });
+    var filt = key === 'extras' ? function (x) { return x.cat === 'drink'; } : function (x) { return x.cat !== 'drink'; };
+    out += '</table><select id="add-' + key + '-' + i + '">' + foodOptions(filt).map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join('') +
+      '</select> <button data-action="addItem" data-i="' + i + '" data-key="' + key + '">Add</button></div>';
+    return out;
+  }
+
+  // ---- Food tab
+  function renderFood() {
+    var out = ['<section><h2>Foods</h2><p class="muted">Amounts are per unit. Built-in numbers are typical values from USDA data or common labels, kept on the low side for calories so plans err toward more food. Check your own labels and add your favorites below; your foods are saved with the trip and in this browser.</p>'];
+    out.push('<table class="grid"><tr><th>Food</th><th>Kind</th><th>Unit</th><th>oz</th><th>Calories</th><th>cu in</th><th>Cal per oz</th><th>Keeps (days)</th><th>Source</th><th></th></tr>');
+    foodList().forEach(function (f) {
+      var custom = (plan.customFoods || []).indexOf(f) >= 0;
+      out.push('<tr><td>' + esc(f.name) + '</td><td>' + esc(f.cat) + ', ' + esc(f.style) + '</td><td>' + esc(f.unit) + '</td><td>' + f.oz + '</td><td>' + f.kcal + '</td><td>' + f.cuin + (f.cuinRepack ? ' (' + f.cuinRepack + ' repacked)' : '') +
+        '</td><td>' + Math.round(f.kcal / f.oz) + '</td><td>' + (f.keeps || '') + '</td><td class="muted">' + esc(f.src || '') + '</td><td>' + (custom ? '<button data-action="delFood" data-id="' + esc(f.id) + '">✕</button>' : '') + '</td></tr>');
+    });
+    out.push('</table></section>');
+    out.push('<section><h2>Add a food</h2><p class="muted">Copy calories and weight from the label for one unit (one pouch, one bar, or one ounce of a bulk food). If you don\'t know the volume, pick how bulky it is.</p><div class="form" id="newfood">' +
+      '<label>Name <input type="text" name="name" class="wide"></label>' +
+      '<label>Kind <select name="cat"><option value="snack">snack</option><option value="lunch">lunch</option><option value="breakfast">breakfast</option><option value="dinner">dinner</option><option value="drink">drink</option></select></label>' +
+      '<label>Style <select name="style"><option>freeze-dried</option><option>dehydrated</option><option>shelf-stable</option><option>fresh</option></select></label>' +
+      '<label>Counted as <select name="unit"><option value="oz">ounces (bulk)</option><option value="pouch">pouches</option><option value="bar">bars</option><option value="packet">packets</option><option value="piece">pieces</option></select></label>' +
+      '<label>Weight of one unit, oz <input type="number" name="oz" step="0.05" value="1"></label><label>Calories in one unit <input type="number" name="kcal" step="5"></label>' +
+      '<label>Volume of one unit, cu in <input type="number" name="cuin" step="0.5" placeholder="or pick below"></label>' +
+      '<label>How bulky <select name="bulk"><option value="1.8">dense: nut butter, cheese, salami, oil, chocolate</option><option value="3" selected>medium: nuts, trail mix, bars</option><option value="4.5">bulky: jerky, dried fruit, crackers</option><option value="7">very bulky: chips, cereal</option><option value="11">freeze-dried pouch</option></select></label>' +
+      '<label>Keeps how many days (fresh food) <input type="number" name="keeps" step="1"></label>' +
+      '</div><p><button data-action="addFood">Add food</button></p></section>');
+    // meals
+    out.push('<section><h2>Meals</h2><p class="muted">A breakfast or dinner is a meal made of foods. Make your own, then pick it in a person\'s rotation or for a whole day on the Trip tab.</p><ul>');
+    mealList().forEach(function (m) {
+      var custom = (plan.customMeals || []).indexOf(m) >= 0;
+      out.push('<li><b>' + esc(m.name) + '</b> (' + m.slot + ', ' + n0(FP.mealKcal(m, foods())) + ' cal): ' + m.items.map(itemLabel).join(', ') + (custom ? ' <button data-action="delMeal" data-id="' + esc(m.id) + '">✕</button>' : '') + '</li>');
+    });
+    out.push('</ul><h3>New meal</h3><div class="form" id="newmeal"><label>Name <input type="text" name="name" class="wide"></label><label>For <select name="slot"><option>dinner</option><option>breakfast</option></select></label>' +
+      '<label>Ingredients, one per line as amount then food, e.g. "2 Flour tortilla" <textarea name="items" rows="4" placeholder="1 Freeze-dried dinner pouch&#10;0.5 Olive oil"></textarea></label></div><p class="muted">Food names must match the list above (the start of the name is enough).</p><p><button data-action="addMeal">Add meal</button></p></section>');
+    return out.join('');
+  }
+
+  // ---- Settings tab
+  function renderSettings() {
+    var s = 'settings.';
+    return '<section><h2>How much food</h2><div class="form">' +
+      '<label>Carry this % of the estimated burn ' + numInput(s + 'carryPct', '5') + '</label>' +
+      '<label>Extra food ' + select(s + 'buffer', [['none', 'none'], ['half', 'half a day of snacks'], ['snacks', 'a day of lunch and snacks'], ['full', 'a full day of food']]) + '</label>' +
+      '<label>Hiker hunger starts on day ' + numInput(s + 'hungerStartDay', '1') + '</label><label>Hunger adds this % per day ' + numInput(s + 'hungerPctPerDay', '1') + '</label><label>Hunger tops out at % ' + numInput(s + 'hungerMaxPct', '1') + '</label>' +
+      '<label>Least lunch and snacks on a full day, calories ' + numInput(s + 'minTrailKcal', '50') + '</label></div>' +
+      '<p class="muted">Groups often run short at the end because appetite grows after the first few days. Hunger adds a little more food each day from the day you pick, and every day is rounded up to whole bars and half ounces, never down.</p></section>' +
+      '<section><h2>Bear canisters</h2><div class="form"><label>Packing efficiency, % of volume you really fill ' + numInput(s + 'packingEfficiency', '1') + '</label>' +
+      '<label>Toiletries, sunscreen and trash per person, cu in ' + numInput(s + 'scentedCuin', '5') + '</label>' +
+      '<label>Repack pouches into zip bags ' + checkbox(s + 'repackPouches') + '</label><label>Day 1 food rides outside the canister ' + checkbox(s + 'day1OutsideCanister') + '</label>' +
+      '<label>Group shares canister space ' + checkbox(s + 'sharedCanisters') + '</label></div>' +
+      '<p class="muted">Canister sizes are published capacities (from SectionHiker\'s and Exploring Wild\'s canister comparisons). Turn off "Group shares" to check each person\'s food against their own canister.</p></section>' +
+      '<section><h2>Calorie model</h2><p class="muted">Burn per day = resting (body weight × rest rate) + walking (body + pack × miles × walking rate, more off trail) + climbing (body + pack × feet up × climb rate) + descending, then +' +
+      'altitude % on days above the altitude line, × appetite, + hunger. A typical day comes out at 16 to 25 calories per pound of body weight, the range most backpacking guides give. Change these only if your trips tell you to.</p><div class="form">' +
+      '<label>Rest rate, cal per lb of body weight per day ' + numInput(s + 'restKcalPerLb', '0.5') + '</label><label>Walking rate, cal per lb per mile ' + numInput(s + 'walkKcalPerLbMile', '0.01') + '</label>' +
+      '<label>Off-trail walking costs this much more (0.25 = 25%) ' + numInput(s + 'offTrailExtra', '0.05') + '</label><label>Climb rate, cal per lb per foot up ' + numInput(s + 'climbKcalPerLbFt', '0.0001') + '</label>' +
+      '<label>Descent rate, cal per lb per foot down ' + numInput(s + 'descentKcalPerLbFt', '0.0001') + '</label><label>Altitude line, ft ' + numInput(s + 'altitudeFt', '100') + '</label><label>Altitude adds % ' + numInput(s + 'altitudePct', '1') + '</label>' +
+      '<label>A "hard" day adds % ' + numInput(s + 'hardDayPct', '1') + '</label><label>Layover day camp activity, cal ' + numInput(s + 'restDayKcal', '50') + '</label></div>' +
+      '<p><button data-action="resetSettings">Reset to defaults</button></p></section>';
+  }
+
+  // ---------------------------------------------------------------- events
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.id === 'importTrip') return importTrip(t);
+    if (t.id === 'openFile') return openFile(t);
+    var path = t.dataset && t.dataset.path; if (!path) return;
+    var v;
+    if (t.dataset.type === 'bool') v = t.checked;
+    else if (t.dataset.type === 'num') { v = parseFloat(t.value); if (!isFinite(v)) v = 0; }
+    else v = t.value;
+    setPath(path, v);
+    render();
+  });
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.tab) { tab = t.dataset.tab; render(); window.scrollTo(0, 0); return; }
+    var a = t.dataset.action; if (!a) return;
+    var i = parseInt(t.dataset.i, 10), p = plan.people[i];
+    switch (a) {
+      case 'addDay': plan.days.push(Object.assign({}, plan.days[plan.days.length - 1] || { miles: 8, gainFt: 1500, lossFt: 1500, highFt: 9000 }, { resupply: false, note: '', breakfast: '', dinner: '' })); break;
+      case 'delDay': if (plan.days.length > 1) plan.days.splice(i, 1); break;
+      case 'addPerson': plan.people.push(FP.defaultPerson('Person ' + (plan.people.length + 1))); break;
+      case 'dupPerson': var c = JSON.parse(JSON.stringify(p)); c.name = p.name + ' (copy)'; plan.people.splice(i + 1, 0, c); break;
+      case 'delPerson': if (confirm('Remove ' + (p.name || 'this person') + '?')) plan.people.splice(i, 1); break;
+      case 'addRot': p[t.dataset.slot + 'Rotation'] = (p[t.dataset.slot + 'Rotation'] || []).concat([$('#rot-' + t.dataset.slot + '-' + i).value]); break;
+      case 'delRot': p[t.dataset.slot + 'Rotation'].splice(parseInt(t.dataset.k, 10), 1); break;
+      case 'addItem':
+        var id = $('#add-' + t.dataset.key + '-' + i).value, key = t.dataset.key;
+        var row = key === 'snackMix' ? { id: id, share: 10 } : key === 'extras' ? { id: id, qty: 1, when: 'breakfast' } : { id: id, qty: 1 };
+        p[key] = (p[key] || []).concat([row]); break;
+      case 'delItem': p[t.dataset.key].splice(parseInt(t.dataset.k, 10), 1); break;
+      case 'addFood': if (!addFood()) return; break;
+      case 'delFood': plan.customFoods = plan.customFoods.filter(function (f) { return f.id !== t.dataset.id; }); break;
+      case 'addMeal': if (!addMeal()) return; break;
+      case 'delMeal': plan.customMeals = plan.customMeals.filter(function (m) { return m.id !== t.dataset.id; }); break;
+      case 'resetSettings': plan.settings = JSON.parse(JSON.stringify(FP.DEFAULT_SETTINGS)); break;
+      case 'new': if (!confirm('Start a new trip? Save this one first if you want to keep it.')) return; plan = FP.defaultPlan(); tab = 'trip'; break;
+      case 'sample': if (!confirm('Load the 5-day Emigrant sample? Save this trip first if you want to keep it.')) return; plan = samplePlan(); tab = 'plan'; break;
+      case 'save': saveFile(); return;
+      case 'print': tab = 'plan'; render(); setTimeout(function () { window.print(); }, 50); return;
+      default: return;
+    }
+    render();
+  });
+
+  function addFood() {
+    var box = $('#newfood'), g = function (n) { return box.querySelector('[name=' + n + ']').value; };
+    var name = g('name').trim(), kcal = parseFloat(g('kcal')), oz = parseFloat(g('oz'));
+    if (!name || !(kcal >= 0) || !(oz > 0)) { alert('Give the food a name, a weight and calories.'); return false; }
+    var cuin = parseFloat(g('cuin')); if (!(cuin > 0)) cuin = Math.round(parseFloat(g('bulk')) * oz * 10) / 10;
+    var unit = g('unit'), id = 'my-' + slug(name);
+    plan.customFoods = (plan.customFoods || []).filter(function (f) { return f.id !== id; });
+    var f = { id: id, name: name, cat: g('cat'), style: g('style'), unit: unit, discrete: unit !== 'oz', oz: oz, kcal: kcal, cuin: cuin, src: 'my label' };
+    var keeps = parseInt(g('keeps'), 10); if (keeps > 0) f.keeps = keeps;
+    if (g('bulk') === '11' && unit === 'pouch') f.cuinRepack = Math.round(cuin * 0.65);
+    plan.customFoods.push(f);
+    return true;
+  }
+  function addMeal() {
+    var box = $('#newmeal'), name = box.querySelector('[name=name]').value.trim(), slot = box.querySelector('[name=slot]').value;
+    var lines = box.querySelector('[name=items]').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+    if (!name || !lines.length) { alert('Give the meal a name and at least one ingredient.'); return false; }
+    var items = [], fl = foodList();
+    for (var k = 0; k < lines.length; k++) {
+      var m = lines[k].match(/^([\d.\/]+)\s+(.+)$/);
+      if (!m) { alert('Couldn\'t read "' + lines[k] + '". Write the amount first, like "2 Flour tortilla".'); return false; }
+      var q = m[1].indexOf('/') > 0 ? m[1].split('/').reduce(function (a, b) { return parseFloat(a) / parseFloat(b); }) : parseFloat(m[1]);
+      var want = m[2].toLowerCase();
+      var f = fl.filter(function (x) { return x.name.toLowerCase() === want; })[0] || fl.filter(function (x) { return x.name.toLowerCase().indexOf(want) === 0; })[0] || fl.filter(function (x) { return x.name.toLowerCase().indexOf(want) >= 0; })[0];
+      if (!f) { alert('No food called "' + m[2] + '". Add it under "Add a food" first.'); return false; }
+      items.push({ id: f.id, qty: q });
+    }
+    plan.customMeals = (plan.customMeals || []).concat([{ id: 'mymeal-' + slug(name), name: name, slot: slot, items: items }]);
+    return true;
+  }
+
+  function readJson(input, cb) {
+    var file = input.files && input.files[0]; if (!file) return;
+    var rd = new FileReader();
+    rd.onload = function () { try { cb(JSON.parse(rd.result), file.name); } catch (err) { alert('That file couldn\'t be read: ' + err.message); } input.value = ''; };
+    rd.readAsText(file);
+  }
+  function importTrip(input) {
+    readJson(input, function (trip) {
+      var imp = FP.importRouteTrip(trip);
+      if (!confirm('Replace the ' + plan.days.length + ' days here with the ' + imp.days.length + ' days from "' + imp.name + '"? People and foods stay as they are.')) return;
+      plan.days = imp.days; plan.name = imp.name + ' food'; plan.routeTrip = imp.name; render();
+    });
+  }
+  function openFile(input) {
+    readJson(input, function (data) {
+      if (data && Array.isArray(data.days) && data.days.length && data.days[0].gain_ft !== undefined && !data.people) {
+        input.value = ''; alert('That looks like a route planner trip. Use "Read days from a route planner trip" on the Trip tab.'); return;
+      }
+      if (!data || !Array.isArray(data.people) || !Array.isArray(data.days)) throw new Error('not a food plan file');
+      plan = FP.normalize(data); tab = 'plan'; render();
+    });
+  }
+  function saveFile() {
+    var blob = new Blob([JSON.stringify(plan, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = slug(plan.name || 'trip') + '.foodplan.json';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  render();
+})();
+
+</script>
+</body>
+</html>

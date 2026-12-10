@@ -1,0 +1,10 @@
+{
+  "title": "Emigrant 5-day sample (3 people)",
+  "days": [
+    {"day": 1, "miles": 8.5, "gain_ft": 1800, "loss_ft": 900, "high_ft": 9400, "off_trail_pct": 0, "camp": {"label": "sample camp 1"}},
+    {"day": 2, "miles": 9.2, "gain_ft": 2100, "loss_ft": 1700, "high_ft": 9750, "off_trail_pct": 20},
+    {"day": 3, "miles": 6.5, "gain_ft": 1600, "loss_ft": 1500, "high_ft": 9900, "off_trail_pct": 45},
+    {"day": 4, "miles": 10.1, "gain_ft": 2400, "loss_ft": 2600, "high_ft": 10100, "off_trail_pct": 35},
+    {"day": 5, "miles": 7.0, "gain_ft": 900, "loss_ft": 2300, "high_ft": 9300, "off_trail_pct": 0}
+  ]
+}
