@@ -38,6 +38,10 @@ area, offer to put it in `areas/<area>.prefs.json`, and only edit that file afte
   <file> --kind mine`, then `--avoid-repeat`.
 - "What's the weather": `weather.py <trip>` (needs internet; the forecast reaches about 7
   days out). Read him any flagged day and every active alert.
+- "Show me satellite", "is there still snow on the pass", "what does that slope look like": the
+  map's Base map button. NAIP for close-up rock and brush, "Sentinel-2 on a date" or "Landsat
+  on a date" with Find clear dates for current snow. Esri needs his free ArcGIS key in
+  `arcgis_key.txt`; help him get one only if he asks, and don't sign up for him.
 - "How do I get the permit": read him `permit.md`: who issues it, quota and reservation,
   rules on the route, and the trip summary to paste.
 

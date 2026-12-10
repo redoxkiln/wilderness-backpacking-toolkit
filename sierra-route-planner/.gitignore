@@ -13,3 +13,6 @@ trips/
 examples/**/map.html
 examples/**/overview.png
 examples/**/lib/
+
+# Your ArcGIS API key for the Esri World Imagery base map
+arcgis_key.txt

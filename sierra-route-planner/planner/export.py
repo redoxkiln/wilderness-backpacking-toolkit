@@ -10,6 +10,7 @@ from xml.sax.saxutils import escape
 
 import numpy as np
 
+from . import basemaps
 from .names import trip_report_searches
 from .settings import FT_PER_M, M_PER_MI
 
@@ -236,6 +237,21 @@ th:first-child,td:first-child{text-align:left} td.l,th.l{text-align:left} .warn{
 .pin{font:bold 11px system-ui;color:#fff;border-radius:10px;text-align:center;line-height:18px;border:2px solid #fff;box-shadow:0 0 2px #000}
 .legend{background:#fff;padding:6px 8px;border-radius:4px;font-size:12px;line-height:1.5;box-shadow:0 0 3px rgba(0,0,0,.3)}
 a{color:#1565c0}
+.bm-box{background:#fff;border-radius:5px;box-shadow:0 1px 5px rgba(0,0,0,.4);font:12px/1.35 system-ui,sans-serif;width:300px;max-width:calc(100vw - 70px)}
+.bm-head{all:unset;box-sizing:border-box;display:block;width:100%;padding:7px 9px;cursor:pointer}
+.bm-head:hover{background:#f4f4f4} .bm-caret{float:right;color:#666}
+.bm-list{display:none;max-height:60vh;overflow:auto;padding:0 9px 8px;border-top:1px solid #eee}
+.bm-box.open .bm-list{display:block} .bm-box.open .bm-caret{transform:rotate(180deg)}
+.bm-status{color:#c62828;padding:0 9px} .bm-status:empty{display:none}
+.bm-group{font-weight:600;color:#555;margin:9px 0 3px;text-transform:uppercase;font-size:10.5px;letter-spacing:.04em}
+.bm-item{padding:5px 6px;border-radius:4px;margin:2px 0} .bm-item.sel{background:#e8f0fe}
+.bm-item label{cursor:pointer} .bm-off{opacity:.65} .bm-off label{cursor:default}
+.bm-why{color:#333;margin:2px 0 0 20px} .bm-detail{display:none;color:#555;margin:4px 0 0 20px}
+.bm-item.show .bm-detail{display:block} .bm-credit{font-size:11px;color:#777}
+.bm-tag{font-size:10px;background:#eee;border-radius:3px;padding:0 4px;color:#555}
+.bm-date{display:none;margin:5px 0 0 20px} .bm-item.sel .bm-date{display:block}
+.bm-date input{font:inherit;width:125px} .bm-date button{font:inherit;padding:1px 6px}
+.bm-dates{margin-top:4px;color:#555} .bm-dates a{white-space:nowrap;margin-right:6px} .bm-dates a.sel{font-weight:700;color:#000}
 """
 
 
@@ -320,7 +336,7 @@ def write_html(path: Path, title, area, grid, trip, settings, tiles_rel, tiles_i
 <link rel="stylesheet" href="{leaflet_rel}/leaflet.css"><script src="{leaflet_rel}/leaflet.js"></script>
 <style>{CSS}</style></head><body><div id="wrap"><div id="map"></div><div id="side">
 <h1>{html.escape(title)}</h1>
-<div class="sub">{html.escape(area.get('title', ''))}. Built {datetime.now():%b %d, %Y} from free USGS data.</div>
+<div class="sub">{html.escape(area.get('title', ''))}. Built {datetime.now():%b %d, %Y} from free USGS data. Pick topo or satellite imagery with the Base map button on the map.</div>
 <h2>Summary</h2>
 <p><b>{total_mi:.1f} miles</b>, +{g_all * FT_PER_M:,.0f} ft / -{l_all * FT_PER_M:,.0f} ft, {len(trip.days)} day{"s" if len(trip.days) != 1 else ""},
 about {P.t[-1] / 3600:.1f} hours moving, {off:.0f}% off trail.</p>
@@ -352,12 +368,9 @@ brush, downed trees, snow or short cliffs. Water status is mapped, not observed.
 cruxes with trip reports before committing.</p>
 </div></div>
 <script>
-var map=L.map('map',{{zoomControl:true}});
-var topo=L.tileLayer('{tiles_rel}/topo/{{z}}/{{x}}/{{y}}.jpg',{{minZoom:{minz},maxNativeZoom:{maxz},maxZoom:17,attribution:'USGS US Topo (offline)'}});
-var slope=L.tileLayer('{tiles_rel}/slope/{{z}}/{{x}}/{{y}}.png',{{minZoom:{minz},maxNativeZoom:{maxz},maxZoom:17,opacity:0.7}});
-var usgsOnline=L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{{z}}/{{y}}/{{x}}',{{maxZoom:16,attribution:'USGS The National Map (online)'}});
-var imgOnline=L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryTopo/MapServer/tile/{{z}}/{{y}}/{{x}}',{{maxZoom:16,attribution:'USGS imagery (online)'}});
-topo.addTo(map);
+{basemaps.basemaps_js()}
+var map=L.map('map',{{zoomControl:true,maxZoom:19}});
+var slope=L.tileLayer('{tiles_rel}/slope/{{z}}/{{x}}/{{y}}.png',{{minZoom:{minz},maxNativeZoom:{maxz},maxZoom:19,opacity:0.7}});
 var gj={json.dumps(gj)};
 var trails={trails_js};
 var overlays={json.dumps(extras.get("overlays", {}))};
@@ -384,7 +397,8 @@ Object.keys(overlays).forEach(function(k){{var o=overlays[k];var lyr=L.geoJSON(o
   onEachFeature:function(f,l){{if(f.properties.text)l.bindPopup(f.properties.text);else if(f.properties.name)l.bindTooltip(f.properties.name);}}}});
   if(o.on)lyr.addTo(map); extraLayers[k]=lyr;}});
 var b=L.featureGroup(routeLayer.getLayers()).getBounds(); map.fitBounds(b.pad(0.08));
-var lc=L.control.layers({{'US Topo (offline)':topo,'USGS Topo (online)':usgsOnline,'USGS imagery (online)':imgOnline}},
+initBasemaps(map,{basemaps.basemaps_json(tiles_rel, minz, maxz)});
+var lc=L.control.layers({{}},
  {{'Slope shading (offline)':slope,'Route':routeLayer,'Alternatives':altLayer,'Camps and lunch':sites,'Perennial water':h2o,'Seasonal streams':sea,'Passes and cruxes':cx,'Places within reach':det,'USGS trails':trailLayer}},{{collapsed:false}}).addTo(map);
 Object.keys(extraLayers).forEach(function(k){{lc.addOverlay(extraLayers[k],k);}});
 L.control.scale({{imperial:true,metric:false}}).addTo(map);
