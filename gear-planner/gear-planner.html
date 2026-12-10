@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backpacking gear planner</title>
+<style>
+:root { --bg:#f6f4ef; --card:#fff; --ink:#1f2a24; --mute:#66706a; --line:#dcd8cf; --accent:#2f6b4f; --accent2:#e7f0ea; --warn:#b4541a; --warnbg:#fbeee5; --over:#b3261e; --tight:#c98a12; --ok:#3c8a5a; --idea:#2f5f8a; --ideabg:#e8f0f7; }
+@media (prefers-color-scheme: dark) { :root { --bg:#151a17; --card:#1e2521; --ink:#e6ebe7; --mute:#9aa49e; --line:#33403a; --accent:#6fbf93; --accent2:#24342b; --warnbg:#3a2a1f; --ideabg:#1f2a36; --idea:#8ab8e0; --warn:#f0a070; } }
+* { box-sizing: border-box; }
+body { margin:0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+header.top { position:sticky; top:0; z-index:5; background:var(--accent); color:#fff; display:flex; flex-wrap:wrap; align-items:center; gap:.4rem 1rem; padding:.5rem 1rem; }
+.brand { font-weight:700; font-size:1.05rem; }
+nav { display:flex; flex-wrap:wrap; gap:.25rem; }
+.tab { background:transparent; color:#fff; border:1px solid transparent; border-radius:6px; padding:.3rem .65rem; cursor:pointer; font:inherit; }
+.tab:hover { border-color:rgba(255,255,255,.4); }
+.tab.on { background:#fff; color:var(--accent); font-weight:600; }
+main { max-width:1280px; margin:0 auto; padding:1rem; }
+footer { text-align:center; color:var(--mute); font-size:.85rem; padding:1rem; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:1rem 1.1rem; margin-bottom:1rem; }
+h2 { font-size:1.1rem; margin:.1rem 0 .6rem; } h2.inline { display:inline; margin:0 .6rem 0 0; }
+h3 { font-size:.9rem; margin:.7rem 0 .3rem; color:var(--mute); text-transform:uppercase; letter-spacing:.03em; }
+.note, .sub { color:var(--mute); font-size:.88rem; } .sub.warn { color:var(--warn); }
+.bar, .row { display:flex; align-items:center; gap:.5rem; margin:.4rem 0; } .wrap { flex-wrap:wrap; } .bar { flex-wrap:wrap; }
+button { font:inherit; padding:.35rem .75rem; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:6px; cursor:pointer; }
+button:hover { border-color:var(--accent); } button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+button.quiet { color:var(--mute); } button.small { padding:.15rem .5rem; font-size:.85rem; }
+button.x { border:none; background:none; color:var(--mute); font-size:1.15rem; line-height:1; padding:0 .3rem; } button.x:hover { color:var(--over); }
+input, select, textarea { font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:5px; padding:.28rem .4rem; }
+textarea { width:100%; }
+.field { display:flex; flex-direction:column; gap:.15rem; font-size:.85rem; color:var(--mute); margin:.25rem 0; } .field input, .field select, .field textarea { color:var(--ink); }
+.grid4 { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:.4rem 1rem; }
+.chip { display:inline-flex; align-items:center; gap:.2rem; padding:.2rem .55rem; border:1px solid var(--line); border-radius:999px; font-size:.88rem; cursor:pointer; }
+.chip.on { background:var(--accent2); border-color:var(--accent); }
+.lbl { font-size:.88rem; color:var(--mute); }
+.people { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:.8rem; }
+.pcard { border:1px solid var(--line); border-radius:9px; padding:.75rem .85rem; }
+.pcard.edit { display:flex; flex-direction:column; gap:.1rem; }
+.pname { font-weight:700; } .big { font-size:2rem; font-weight:700; line-height:1.1; margin-top:.2rem; }
+.badge { display:inline-block; margin:.35rem 0; padding:.1rem .55rem; border-radius:999px; font-size:.85rem; background:var(--accent2); }
+.badge.over { background:var(--over); color:#fff; } .badge.tight { background:var(--tight); color:#fff; } .badge.ok { background:var(--ok); color:#fff; }
+table.mini { width:100%; border-collapse:collapse; font-size:.9rem; margin:.3rem 0 .5rem; } table.mini td { padding:.1rem 0; } table.mini td:last-child { text-align:right; font-variant-numeric:tabular-nums; } tr.dim td { color:var(--mute); }
+.meter { margin:.35rem 0; } .mtrack { height:9px; background:var(--accent2); border-radius:5px; overflow:hidden; } .mtrack i { display:block; height:100%; }
+.mtrack i.ok { background:var(--ok); } .mtrack i.tight { background:var(--tight); } .mtrack i.over { background:var(--over); }
+.mlabel { font-size:.82rem; color:var(--mute); margin-top:.15rem; }
+.daily { display:flex; gap:4px; align-items:flex-end; height:80px; margin-top:.6rem; }
+.dcol { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; font-size:.72rem; color:var(--mute); position:relative; }
+.dcol i { display:block; width:100%; background:var(--accent); border-radius:3px 3px 0 0; opacity:.75; min-height:2px; }
+.dcol em { position:absolute; top:0; font-style:normal; } .dcol span { margin-top:2px; }
+.sugs { list-style:none; padding:0; margin:0; } .sugs li { display:flex; gap:.6rem; padding:.45rem .55rem; border-radius:7px; margin-bottom:.35rem; align-items:flex-start; }
+.sugs li.warn { background:var(--warnbg); } .sugs li.idea { background:var(--ideabg); } .sugs li.info { background:var(--accent2); }
+.tag { flex:none; font-size:.72rem; font-weight:700; text-transform:uppercase; padding:.1rem .4rem; border-radius:4px; color:#fff; background:var(--accent); margin-top:.15rem; }
+li.warn .tag { background:var(--warn); } li.idea .tag { background:var(--idea); }
+table.list { width:100%; border-collapse:collapse; } table.list td, table.list th { padding:.3rem .4rem; border-bottom:1px solid var(--line); text-align:left; } table.list th { font-size:.82rem; color:var(--mute); }
+.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; } .nowrap { white-space:nowrap; }
+details > summary { cursor:pointer; } details > summary h2 { display:inline; }
+.cols { display:grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap:1.2rem; } @media (max-width: 820px) { .cols { grid-template-columns:1fr; } }
+.irow { display:grid; grid-template-columns: 1fr 3.4rem 4.6rem 1.6rem; gap:.4rem; align-items:center; padding:.12rem 0; border-bottom:1px dashed var(--line); font-size:.92rem; }
+.irow.worn .iname { color:var(--mute); } .iname em { color:var(--mute); font-style:normal; font-size:.8rem; }
+input.qty { width:3.2rem; padding:.1rem .25rem; }
+.addrow select { max-width:22rem; }
+.zone { border-left:4px solid var(--accent); padding:.35rem .6rem; margin:.45rem 0; background:var(--accent2); border-radius:0 6px 6px 0; }
+.z-core { border-color:#7a4e2d; } .z-bottom { border-color:#5d7fa3; } .z-top { border-color:#6a9a5b; } .z-lid { border-color:#c79a2c; } .z-outside { border-color:#8b8b8b; } .z-worn { border-color:#b0b0b0; opacity:.85; }
+.zhead { display:flex; justify-content:space-between; gap:.5rem; } .znames { font-size:.85rem; margin-top:.15rem; }
+.catrow { display:grid; grid-template-columns: 11rem 1fr 9rem; gap:.6rem; align-items:center; font-size:.9rem; margin:.2rem 0; }
+.cbar { height:12px; background:var(--accent2); border-radius:6px; overflow:hidden; } .cbar i { display:block; height:100%; background:var(--accent); }
+.cval { text-align:right; color:var(--mute); font-variant-numeric:tabular-nums; }
+.scroll { overflow-x:auto; } table.gear { border-collapse:collapse; font-size:.88rem; min-width:1200px; } table.gear th { text-align:left; font-size:.78rem; color:var(--mute); padding:.3rem; position:sticky; top:0; background:var(--card); }
+table.gear td { padding:.18rem .25rem; border-bottom:1px solid var(--line); } table.gear input.wide { width:15rem; } table.gear input.w { width:5.5rem; } table.gear input.n { width:4.5rem; }
+tr.retired { opacity:.45; }
+.checkgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); gap:1rem; }
+.citem { display:block; padding:.1rem 0; font-size:.93rem; } .citem.done { color:var(--mute); text-decoration:line-through; }
+code { font-size:.82rem; background:var(--accent2); padding:.15rem .35rem; border-radius:4px; }
+.prose li { margin:.3rem 0; }
+.toast { position:fixed; left:50%; bottom:1.2rem; transform:translateX(-50%) translateY(150%); background:var(--ink); color:var(--bg); padding:.6rem 1rem; border-radius:8px; transition:transform .25s; max-width:90vw; z-index:10; }
+.toast.show { transform:translateX(-50%) translateY(0); } .toast.bad { background:var(--over); color:#fff; }
+.printonly { display:none; }
+@media print {
+  body { background:#fff; color:#000; font-size:11pt; } .noprint, header, footer, .toast { display:none !important; }
+  .card { border:none; padding:0; } .printonly { display:block; font-size:14pt; } main { padding:0; }
+  .checkgrid { grid-template-columns:1fr 1fr; } .clist { break-inside:avoid-page; } .citem { break-inside:avoid; } .citem.done { text-decoration:none; color:#000; }
+}
+
+</style>
+</head>
+<body>
+<header class="top noprint">
+  <div class="brand">Backpacking gear planner</div>
+  <nav id="tabs"></nav>
+</header>
+<main id="main"></main>
+<footer id="foot" class="noprint"></footer>
+<div id="toast" class="toast"></div>
+<script>
+/* Gear planner core: pure functions, no DOM. Weights in grams, volumes in liters. */
+var GP = (function () {
+  'use strict';
+  var G_PER_OZ = 28.349523125, G_PER_LB = 453.59237;
+
+  var CATS = ['Pack', 'Shelter', 'Sleep', 'Kitchen', 'Water', 'Clothing (packed)', 'Clothing (worn)',
+    'Navigation & comms', 'Safety & first aid', 'Hygiene', 'Tools & repair', 'Electronics', 'Food storage',
+    'Personal', 'Other'];
+
+  // Where things usually ride in a pack. Order matters for the load view.
+  var ZONES = {
+    lid: { name: 'Lid, hipbelt and shoulder pockets', tip: 'Snacks, map, phone, sunscreen, headlamp: things you reach for during the day.' },
+    top: { name: 'Top of main bag', tip: 'Rain shell, insulation, first aid, water filter, lunch: things you may need at a stop.' },
+    core: { name: 'Middle, against your back', tip: 'The heaviest, densest things (bear canister, food, water reservoir, cook kit) high and close to your spine.' },
+    bottom: { name: 'Bottom of main bag', tip: 'Light, bulky things you only need in camp: sleeping bag or quilt, sleep clothes, pad if it goes inside.' },
+    outside: { name: 'Outside the bag', tip: 'Side pockets and straps: bottles, tent poles, a foam pad, wet fly. Keep it tight so nothing swings.' },
+    worn: { name: 'Worn or carried', tip: 'On your body or in your hands. Counts toward skin-out weight, not pack weight.' }
+  };
+
+  var ESSENTIALS = {
+    nav: 'Navigation', light: 'Headlamp', sun: 'Sun protection', firstaid: 'First aid', knife: 'Knife and repair',
+    fire: 'Fire', shelter: 'Emergency shelter', food: 'Extra food', water: 'Water treatment', clothes: 'Extra clothes'
+  };
+
+  // Typical upper weights (grams) for one item in a category role, used only to point out outliers.
+  var HEAVY_FLAGS = [
+    { re: /sleeping pad|\bpad\b/i, g: 600, label: 'sleeping pad' },
+    { re: /rain (jacket|shell)|\bshell\b/i, g: 400, label: 'rain shell' },
+    { re: /headlamp/i, g: 110, label: 'headlamp' },
+    { re: /puffy|down jacket|insulated jacket/i, g: 450, label: 'insulated jacket' },
+    { re: /\bknife\b/i, g: 90, label: 'knife' },
+    { re: /trowel/i, g: 90, label: 'trowel' },
+    { re: /camp shoes|sandals/i, g: 300, label: 'camp shoes' },
+    { re: /pillow/i, g: 150, label: 'pillow' },
+    { re: /^(mug|cup)\b|\bmug\b/i, g: 120, label: 'cup' }
+  ];
+
+  var CANISTERS = [ // fuel canisters: net fuel and full gross weight in grams
+    { net: 110, gross: 210, name: '110 g fuel canister' },
+    { net: 230, gross: 360, name: '230 g fuel canister' },
+    { net: 450, gross: 640, name: '450 g fuel canister' }
+  ];
+
+  function uid(p) { return (p || 'x') + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3); }
+  function num(v, d) { var n = parseFloat(v); return isFinite(n) ? n : (d === undefined ? 0 : d); }
+  function round(v, d) { var m = Math.pow(10, d || 0); return Math.round(v * m) / m; }
+
+  /* ---------- units ---------- */
+  // Accepts "14.1", "14.1 oz", "400 g", "1.2 kg", "1 lb 2 oz", "1.5lb". Bare numbers use defUnit ('oz' or 'g').
+  function parseWeight(text, defUnit) {
+    if (text === null || text === undefined) return null;
+    var s = String(text).trim().toLowerCase().replace(/,/g, '');
+    if (!s) return null;
+    var total = 0, found = false, re = /(-?\d*\.?\d+)\s*(lbs?|pounds?|oz|ounces?|kg|kilos?|g|grams?)?/g, m;
+    while ((m = re.exec(s))) {
+      if (m[0].trim() === '') { re.lastIndex++; continue; }
+      var v = parseFloat(m[1]); if (!isFinite(v)) continue;
+      var u = m[2] || defUnit || 'oz';
+      found = true;
+      if (/^lb|^pound/.test(u)) total += v * G_PER_LB;
+      else if (/^oz|^ounce/.test(u)) total += v * G_PER_OZ;
+      else if (/^kg|^kilo/.test(u)) total += v * 1000;
+      else total += v;
+    }
+    return found && total >= 0 ? total : null;
+  }
+  function fmtItem(g, units) {
+    if (g === null || g === undefined || !isFinite(g)) return '';
+    if (units === 'metric') return (g >= 1000 ? round(g / 1000, 2) + ' kg' : Math.round(g) + ' g');
+    var oz = g / G_PER_OZ;
+    return (oz >= 100 ? Math.round(oz) : round(oz, 1)) + ' oz';
+  }
+  function fmtTotal(g, units) {
+    if (!isFinite(g)) return '';
+    if (units === 'metric') return round(g / 1000, 2).toFixed(2) + ' kg';
+    return (g / G_PER_LB).toFixed(1) + ' lb';
+  }
+  function fmtL(l) { return (Math.abs(l) < 20 ? round(l, 1) : Math.round(l)) + ' L'; }
+  function lb(g) { return g / G_PER_LB; }
+
+  /* ---------- lookups ---------- */
+  function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function itemG(it) { return num(it.g) * Math.max(0, num(it.qty, 1) || 1); }
+
+  /* ---------- fuel ---------- */
+  function fuelPlan(trip, nPeople) {
+    var f = trip.fuel || {};
+    var need = f.total_g !== undefined && f.total_g !== null && f.total_g !== '' ? num(f.total_g) : num(f.g_per_person_day, 0) * nPeople * num(trip.fuel_days || trip.days, 0);
+    if (f.off || need <= 0) return { need_g: 0, cans: [], gross_g: 0, net_g: 0 };
+    var best = null;
+    // try every combination of up to 5 canisters
+    function rec(i, cans, net, gross) {
+      if (net >= need) {
+        if (!best || gross < best.gross || (gross === best.gross && cans.length < best.cans.length)) best = { cans: cans.slice(), net: net, gross: gross };
+        return;
+      }
+      if (cans.length >= 5) return;
+      for (var k = i; k < CANISTERS.length; k++) { cans.push(CANISTERS[k]); rec(k, cans, net + CANISTERS[k].net, gross + CANISTERS[k].gross); cans.pop(); }
+    }
+    rec(0, [], 0, 0);
+    return { need_g: need, cans: best ? best.cans : [], gross_g: best ? best.gross : 0, net_g: best ? best.net : 0 };
+  }
+
+  /* ---------- the main calculation ---------- */
+  // Returns per-person numbers for a trip. state: {items, people, settings}
+  function computeTrip(state, trip) {
+    var items = state.items, settings = state.settings || {};
+    var days = Math.max(0, num(trip.days, 0));
+    var foodDays = trip.food_days !== undefined && trip.food_days !== '' ? num(trip.food_days, days) : days;
+    var pids = (trip.people || []).filter(function (pid) { return byId(state.people, pid); });
+    var efficiency = num(settings.pack_efficiency, 0.85) || 0.85;
+    var res = { people: {}, order: pids, days: days, food_days: foodDays, group: [], fuel: null, warnings: [] };
+
+    pids.forEach(function (pid) {
+      var p = byId(state.people, pid);
+      res.people[pid] = {
+        id: pid, name: p.name, person: p, lines: [], base_g: 0, worn_g: 0, cons_g: 0, food_g: 0, water_g: 0, fuel_g: 0,
+        packVol_l: 0, wornVol_l: 0, outsideVol_l: 0, capacity_l: 0, canHolds_l: 0, foodVol_l: 0, foodOverflow_l: 0,
+        groupShare_g: 0, zones: {}, packItem: null
+      };
+    });
+
+    function addLine(P, it, qty, group, extra) {
+      var g = num(it.g) * qty, l = num(it.l) * qty;
+      var line = { item: it, qty: qty, g: g, l: l, group: !!group, synthetic: !!(extra && extra.synthetic) };
+      P.lines.push(line);
+      var kind = it.kind || 'base';
+      if (kind === 'worn') { P.worn_g += g; P.wornVol_l += l; }
+      else if (kind === 'consumable') { P.cons_g += g; }
+      else P.base_g += g;
+      if (group) P.groupShare_g += g;
+      var zone = kind === 'worn' ? 'worn' : (it.zone || 'top');
+      if (!(num(it.capacity_l) > 0)) {
+        var z = P.zones[zone] || (P.zones[zone] = { g: 0, l: 0, names: [] });
+        z.g += g; z.l += l; z.names.push(it.name + (qty > 1 ? ' x' + qty : ''));
+      }
+      if (num(it.capacity_l) > 0 && kind !== 'worn') { P.capacity_l += num(it.capacity_l) * qty; P.packItem = it; }
+      else if (kind !== 'worn') {
+        if (zone === 'outside') P.outsideVol_l += l; else P.packVol_l += l;
+      }
+      if (num(it.holds_l) > 0) P.canHolds_l += num(it.holds_l) * qty;
+      return line;
+    }
+
+    // personal gear
+    pids.forEach(function (pid) {
+      var P = res.people[pid];
+      ((trip.personal || {})[pid] || []).forEach(function (row) {
+        var it = byId(items, row.itemId); if (!it) return;
+        addLine(P, it, Math.max(1, num(row.qty, 1)), false);
+      });
+    });
+
+    // group gear
+    var groupRows = [];
+    (trip.group || []).forEach(function (row) {
+      var it = byId(items, row.itemId); if (!it) return;
+      groupRows.push({ row: row, item: it, g: num(it.g) * Math.max(1, num(row.qty, 1)) });
+    });
+    var fuel = fuelPlan(trip, pids.length);
+    res.fuel = fuel;
+    fuel.cans.forEach(function (c, i) {
+      var key = 'fuel' + i;
+      var carrier = (trip.fuelCarriers || {})[key] || null;
+      groupRows.push({ row: { itemId: key, qty: 1, carrier: carrier, synthetic: true }, item: { id: key, name: c.name + ' (full)', cat: 'Kitchen', g: c.gross, l: c.net >= 400 ? 0.9 : c.net >= 200 ? 0.5 : 0.3, kind: 'consumable', zone: 'core', synthetic: true }, g: c.gross });
+    });
+    groupRows.forEach(function (gr) {
+      var carrier = gr.row.carrier && res.people[gr.row.carrier] ? gr.row.carrier : null;
+      res.group.push({ itemId: gr.row.itemId, item: gr.item, g: gr.g, qty: Math.max(1, num(gr.row.qty, 1)), carrier: carrier, synthetic: !!gr.row.synthetic, locked: !!gr.row.locked });
+      if (carrier) {
+        var line = addLine(res.people[carrier], gr.item, Math.max(1, num(gr.row.qty, 1)), true, { synthetic: gr.row.synthetic });
+        if (gr.row.synthetic) res.people[carrier].fuel_g += gr.g;
+      }
+    });
+    var unassigned = res.group.filter(function (g) { return !g.carrier; });
+    if (unassigned.length) res.warnings.push(unassigned.length + ' group item' + (unassigned.length > 1 ? 's have' : ' has') + ' no carrier yet. Use "Balance group gear" or pick a carrier.');
+
+    // food and water
+    var foodOv = trip.foodOverride || {};
+    pids.forEach(function (pid) {
+      var P = res.people[pid], p = P.person;
+      var fo = foodOv[pid] || {};
+      var gDay = fo.g_day !== undefined ? num(fo.g_day) : num(p.food_g_day, num(settings.food_g_day, 794));
+      var lDay = fo.l_day !== undefined ? num(fo.l_day) : num(p.food_l_day, num(settings.food_l_day, 1.9));
+      P.food_g = fo.total_g !== undefined ? num(fo.total_g) : gDay * foodDays;
+      P.foodVol_l = fo.total_l !== undefined ? num(fo.total_l) : lDay * foodDays;
+      P.food_g_day = foodDays > 0 ? P.food_g / foodDays : gDay;
+      var wl = (trip.water || {})[pid];
+      var waterL = wl !== undefined && wl !== '' ? num(wl) : num(p.water_l, num(settings.water_l, 2));
+      P.water_l = waterL; P.water_g = waterL * 1000;
+      P.waterInside = (trip.waterInside || {})[pid] !== undefined ? !!(trip.waterInside || {})[pid] : !!p.water_inside;
+      // food goes in canisters first, overflow takes pack space
+      P.foodOverflow_l = Math.max(0, P.foodVol_l - P.canHolds_l);
+      P.packVol_l += P.foodOverflow_l;
+      if (P.waterInside) P.packVol_l += waterL; else P.outsideVol_l += waterL;
+      var zf = P.zones.core || (P.zones.core = { g: 0, l: 0, names: [] });
+      zf.g += P.food_g; zf.l += P.foodOverflow_l; zf.names.push('Food (' + round(foodDays, 1) + ' days)');
+      var zw = P.zones[P.waterInside ? 'core' : 'outside'] || (P.zones[P.waterInside ? 'core' : 'outside'] = { g: 0, l: 0, names: [] });
+      zw.g += P.water_g; zw.l += waterL; zw.names.push('Water (' + round(waterL, 1) + ' L)');
+      P.consumables_g = P.food_g + P.water_g + P.cons_g; // fuel is inside cons_g already
+      P.pack_g = P.base_g + P.consumables_g;              // pack weight leaving the trailhead
+      P.skinout_g = P.pack_g + P.worn_g;
+      P.body_g = num(p.body_lb) * G_PER_LB;
+      P.pctBody = P.body_g > 0 ? P.pack_g / P.body_g * 100 : null;
+      P.needVol_l = P.packVol_l / efficiency;
+      P.fill = P.capacity_l > 0 ? P.needVol_l / P.capacity_l : null;
+      // day by day: food and fuel go down evenly; water stays (you refill)
+      P.daily = [];
+      var nd = Math.max(1, Math.ceil(days || 1));
+      for (var d = 1; d <= nd; d++) {
+        var left = foodDays > 0 ? Math.max(0, 1 - (d - 1) / Math.max(foodDays, 1)) : 0;
+        var fuelLeft = days > 0 ? Math.max(0, 1 - (d - 1) / days) : 0;
+        var fuelNet = 0; // only the fuel inside the canisters is used up
+        P.lines.forEach(function (ln) { if (ln.synthetic) fuelNet += ln.g - (ln.item.g >= 600 ? 190 : ln.item.g >= 300 ? 130 : 100); });
+        P.daily.push({ day: d, g: P.base_g + P.water_g + (P.cons_g - fuelNet) + fuelNet * fuelLeft + P.food_g * left });
+      }
+    });
+    return res;
+  }
+
+  function personTarget(P, basis) {
+    if (basis === 'equal') return 1;
+    if (basis === 'max' && num(P.person.max_lb) > 0) return num(P.person.max_lb);
+    return num(P.person.body_lb) > 0 ? num(P.person.body_lb) : 1;
+  }
+
+  /* ---------- group balancing ---------- */
+  // Assign unlocked group items to minimize spread of (pack weight / target). Mutates trip.group carriers and trip.fuelCarriers.
+  function balance(state, trip, basis) {
+    basis = basis || (state.settings && state.settings.balance_basis) || 'body';
+    var pids = (trip.people || []).filter(function (pid) { return byId(state.people, pid); });
+    if (!pids.length) return;
+    trip.fuelCarriers = trip.fuelCarriers || {};
+    // clear unlocked carriers and compute weights without group gear
+    var probe = JSON.parse(JSON.stringify(trip));
+    probe.group = (trip.group || []).map(function (r) { return r.locked ? r : Object.assign({}, r, { carrier: null }); });
+    probe.fuelCarriers = {};
+    var R = computeTrip(state, probe);
+    var load = {}, tgt = {};
+    pids.forEach(function (pid) { load[pid] = R.people[pid].pack_g; tgt[pid] = personTarget(R.people[pid], basis); });
+    var free = R.group.filter(function (g) { return !g.locked || !g.carrier; });
+    free.sort(function (a, b) { return b.g - a.g; });
+    var assign = {};
+    free.forEach(function (g) {
+      var best = null, bestV = Infinity;
+      pids.forEach(function (pid) { var v = (load[pid] + g.g) / tgt[pid]; if (v < bestV - 1e-9) { bestV = v; best = pid; } });
+      assign[g.itemId] = best; load[best] += g.g;
+    });
+    // improve with single moves and swaps
+    function spread() { var vals = pids.map(function (p) { return load[p] / tgt[p]; }); return Math.max.apply(null, vals) - Math.min.apply(null, vals); }
+    for (var iter = 0; iter < 200; iter++) {
+      var cur = spread(), improved = false;
+      for (var i = 0; i < free.length && !improved; i++) {
+        var a = free[i], from = assign[a.itemId];
+        for (var j = 0; j < pids.length && !improved; j++) {
+          var to = pids[j]; if (to === from) continue;
+          load[from] -= a.g; load[to] += a.g;
+          if (spread() < cur - 1e-6) { assign[a.itemId] = to; improved = true; break; }
+          load[from] += a.g; load[to] -= a.g;
+          for (var k = 0; k < free.length; k++) {
+            var b = free[k]; if (assign[b.itemId] !== to) continue;
+            load[from] += b.g - a.g; load[to] += a.g - b.g;
+            if (spread() < cur - 1e-6) { assign[a.itemId] = to; assign[b.itemId] = from; improved = true; break; }
+            load[from] -= b.g - a.g; load[to] -= a.g - b.g;
+          }
+        }
+      }
+      if (!improved) break;
+    }
+    (trip.group || []).forEach(function (r) { if (!r.locked && assign[r.itemId] !== undefined) r.carrier = assign[r.itemId]; });
+    Object.keys(assign).forEach(function (k) { if (/^fuel\d+$/.test(k)) trip.fuelCarriers[k] = assign[k]; });
+  }
+
+  /* ---------- checks and suggestions ---------- */
+  function suggestions(state, trip, R) {
+    var out = [], S = state.settings || {}, units = S.units, items = state.items;
+    var pids = R.order;
+    function add(level, title, detail, who) { out.push({ level: level, title: title, detail: detail || '', who: who || '' }); }
+    var baseTarget = num(S.base_target_lb, 0) * G_PER_LB, pctMax = num(S.pct_body_max, 20);
+
+    R.warnings.forEach(function (w) { add('warn', w); });
+
+    pids.forEach(function (pid) {
+      var P = R.people[pid], name = P.name;
+      // body weight share
+      if (P.pctBody !== null && P.pctBody > pctMax) {
+        add('warn', name + "'s pack is " + Math.round(P.pctBody) + '% of body weight at the trailhead',
+          'Your target is ' + pctMax + '% or less. ' + fmtTotal(P.pack_g - P.body_g * pctMax / 100, units) + ' would need to come off or move to someone else.', name);
+      }
+      if (num(P.person.max_lb) > 0 && lb(P.pack_g) > num(P.person.max_lb)) {
+        add('warn', name + ' is over their comfortable carry', fmtTotal(P.pack_g, units) + ' against ' + P.person.max_lb + ' lb.', name);
+      }
+      if (baseTarget > 0 && P.base_g > baseTarget) {
+        add('info', name + "'s base weight is " + fmtTotal(P.base_g - baseTarget, units) + ' over the ' + S.base_target_lb + ' lb target',
+          P.groupShare_g > 0 ? 'That includes ' + fmtTotal(P.groupShare_g, units) + ' of group gear.' : '', name);
+      }
+      // volume
+      if (P.capacity_l <= 0) add('info', name + ' has no pack on the list', 'Add a pack from the gear library (give it a capacity in liters) to check volume.', name);
+      else if (P.fill > 1) add('warn', name + "'s gear needs about " + fmtL(P.needVol_l) + ' but the pack holds ' + fmtL(P.capacity_l),
+        'Move ' + fmtL(P.needVol_l - P.capacity_l) + ' of bulky gear to the outside, to another pack, or swap for something more compressible.', name);
+      else if (P.fill !== null && P.fill < 0.55 && P.capacity_l >= 45) add('info', name + "'s pack is only about " + Math.round(P.fill * 100) + '% full',
+        'A smaller pack (around ' + Math.ceil(P.needVol_l / 0.9 / 5) * 5 + ' L) would likely do, and smaller packs are usually lighter.', name);
+      // canister
+      if (trip.bear_canister !== false) {
+        if (P.canHolds_l <= 0) add('warn', name + ' has no bear canister on the list', 'Food is ' + fmtL(P.foodVol_l) + '. Most Sierra wilderness areas require a canister. Add one, or share one if the food fits.', name);
+        else if (P.foodOverflow_l > 0.05) {
+          var mine = items.filter(function (o) { return num(o.holds_l) >= P.foodVol_l * 1.03 && !o.retired; }).sort(function (a, b) { return num(a.g) - num(b.g); })[0];
+          var fit = CANISTER_GUIDE.filter(function (c) { return c.l >= P.foodVol_l * 1.03; })[0];
+          add('warn', name + "'s food (" + fmtL(P.foodVol_l) + ') overflows the canister by ' + fmtL(P.foodOverflow_l),
+            (mine ? 'Your ' + mine.name + ' (holds ' + fmtL(num(mine.holds_l)) + ') would fit it. ' : fit ? 'A ' + fit.name + ' (' + fmtL(fit.l) + ') would fit it. ' : '') + 'Or move some food to a partner with room in theirs, or repackage to cut volume.', name);
+        }
+      }
+      // ten essentials
+      var have = {};
+      P.lines.forEach(function (ln) { if (ln.item.ess) have[ln.item.ess] = true; });
+      R.group.forEach(function (g) { if (g.item.ess) have[g.item.ess] = true; });
+      var missing = Object.keys(ESSENTIALS).filter(function (k) { return !have[k] && k !== 'food'; });
+      if (missing.length) add('warn', name + ' is missing: ' + missing.map(function (k) { return ESSENTIALS[k]; }).join(', '), 'Ten essentials check. Group gear counts for everyone.', name);
+      // heavy outliers
+      P.lines.forEach(function (ln) {
+        if (ln.synthetic) return;
+        HEAVY_FLAGS.forEach(function (h) {
+          if (h.re.test(ln.item.name) && num(ln.item.g) > h.g && !(ln.item.capacity_l > 0)) {
+            add('idea', ln.item.name + ' (' + fmtItem(ln.item.g, units) + ') is heavy for a ' + h.label, 'Many weigh under ' + fmtItem(h.g, units) + '.', name);
+          }
+        });
+      });
+      // lighter alternative in the library (same "swap group")
+      P.lines.forEach(function (ln) {
+        var it = ln.item; if (!it.swap || ln.synthetic) return;
+        var alts = items.filter(function (o) {
+          if (o.id === it.id || o.swap !== it.swap || o.retired || !(num(o.g) < num(it.g) - 1)) return false;
+          if (num(it.holds_l) > 0 && num(o.holds_l) < P.foodVol_l) return false;          // food must still fit
+          if (num(it.capacity_l) > 0 && num(o.capacity_l) < P.needVol_l) return false;    // gear must still fit
+          return true;
+        });
+        alts.sort(function (a, b) { return num(a.g) - num(b.g); });
+        if (alts.length) add('idea', 'Swap ' + it.name + ' for ' + alts[0].name, 'Saves ' + fmtItem(num(it.g) - num(alts[0].g), units) + ' for ' + name + '. Both are in your library.' + (alts[0].notes ? ' Note: ' + alts[0].notes : ''), name);
+      });
+      // review history: never used
+      var hist = usageHistory(state, trip.id);
+      P.lines.forEach(function (ln) {
+        var h = hist[ln.item.id];
+        if (h && h.unused >= 2 && h.used === 0 && !ln.item.ess) add('idea', 'Leave ' + ln.item.name + ' home?', 'Marked "didn\'t use" on ' + h.unused + ' past trips. Saves ' + fmtItem(ln.g, units) + '.', name);
+      });
+    });
+
+    // duplicates of shareable items across people
+    var dup = {};
+    pids.forEach(function (pid) {
+      R.people[pid].lines.forEach(function (ln) {
+        if (ln.group || ln.synthetic || !ln.item.shareable) return;
+        var key = ln.item.share_as || ln.item.id;
+        (dup[key] = dup[key] || []).push({ pid: pid, ln: ln });
+      });
+    });
+    Object.keys(dup).forEach(function (k) {
+      var arr = dup[k];
+      var inGroup = R.group.some(function (g) { return (g.item.share_as || g.item.id) === k; });
+      if (arr.length >= 2 || (inGroup && arr.length >= 1)) {
+        var names = arr.map(function (a) { return R.people[a.pid].name; }).join(', ');
+        var save = arr.reduce(function (s, a) { return s + a.ln.g; }, 0) - (inGroup ? 0 : Math.min.apply(null, arr.map(function (a) { return a.ln.g; })));
+        var what = (arr[0].ln.item.share_as || arr[0].ln.item.name).toLowerCase();
+        add('idea', (inGroup ? names + (arr.length > 1 ? ' each carry a ' : ' carries a ') + what + ', and the group has one' : arr.length + ' people carry a ' + what),
+          'Sharing one' + (inGroup ? ' (the group one)' : '') + ' saves about ' + fmtItem(save, units) + ' across the group' + (inGroup ? '' : ' (' + names + ')') + '. Your call if you want a backup.', '');
+      }
+    });
+
+    // group balance
+    if (pids.length >= 2) {
+      var basis = S.balance_basis || 'body';
+      var ratio = pids.map(function (pid) { var P = R.people[pid]; return { pid: pid, v: P.pack_g / personTarget(P, basis) }; });
+      ratio.sort(function (a, b) { return b.v - a.v; });
+      var hi = R.people[ratio[0].pid], lo = R.people[ratio[ratio.length - 1].pid];
+      var spreadPct = basis === 'body' && hi.pctBody !== null && lo.pctBody !== null ? hi.pctBody - lo.pctBody : null;
+      var spreadLb = lb(hi.pack_g - lo.pack_g);
+      if ((spreadPct !== null && spreadPct > 3) || (basis === 'equal' && spreadLb > 2)) {
+        // best single move of a group item from hi to lo
+        var best = null;
+        R.group.forEach(function (g) {
+          if (g.carrier !== hi.id || g.locked) return;
+          var a = (hi.pack_g - g.g) / personTarget(hi, basis), b = (lo.pack_g + g.g) / personTarget(lo, basis);
+          var after = Math.abs(a - b), before = ratio[0].v - ratio[ratio.length - 1].v;
+          if (after < before && (!best || after < best.after)) best = { g: g, after: after };
+        });
+        add('idea', 'Loads are uneven: ' + hi.name + (spreadPct !== null ? ' ' + Math.round(hi.pctBody) + '% vs ' + lo.name + ' ' + Math.round(lo.pctBody) + '% of body weight' : ' carries ' + spreadLb.toFixed(1) + ' lb more than ' + lo.name),
+          best ? 'Move ' + best.g.item.name + ' (' + fmtItem(best.g.g, units) + ') from ' + hi.name + ' to ' + lo.name + ', or press "Balance group gear".' : 'Press "Balance group gear", or hand off some food (canister room permitting).', '');
+      }
+    }
+
+    // canister room sharing: someone overflowing while someone else has room
+    var over = pids.filter(function (p) { return R.people[p].foodOverflow_l > 0.05; });
+    var room = pids.filter(function (p) { return R.people[p].canHolds_l - R.people[p].foodVol_l > 0.3; });
+    if (over.length && room.length) {
+      var rp = R.people[room[0]];
+      add('idea', rp.name + ' has ' + fmtL(rp.canHolds_l - rp.foodVol_l) + ' of spare canister room', 'Enough to take some of ' + over.map(function (p) { return R.people[p].name; }).join(' and ') + "'s food.", '');
+    }
+
+    // fuel
+    if (R.fuel && R.fuel.need_g > 0) {
+      var stoves = 0; pids.forEach(function (pid) { R.people[pid].lines.forEach(function (ln) { if (/stove|jetboil|pocket rocket/i.test(ln.item.name)) stoves++; }); });
+      if (!stoves) add('warn', 'Fuel is planned but nobody is carrying a stove', '', '');
+    }
+
+    // water carry from route planner
+    if (trip.route && trip.route.max_water_gap_mi) {
+      var gap = trip.route.max_water_gap_mi;
+      var suggest = Math.max(1, Math.ceil(gap / 1.5 * 0.6 * 2) / 2);
+      add('info', 'Longest stretch between water on the imported route: ' + round(gap, 1) + ' mi', 'At cross-country pace that suggests carrying about ' + suggest + ' L leaving the last source. Check the route planner\'s water list for seasonal sources.', '');
+    }
+    var rank = { warn: 0, idea: 1, info: 2 };
+    out.sort(function (a, b) { return rank[a.level] - rank[b.level]; });
+    return out;
+  }
+
+  var CANISTER_GUIDE = [ // internal volumes, liters (from makers' stated cubic inches)
+    { name: 'BearVault BV425', l: 7.2 }, { name: 'BearVault BV475', l: 9.5 }, { name: 'Garcia', l: 10.1 },
+    { name: 'Bearikade Weekender', l: 10.7 }, { name: 'BearVault BV500', l: 11.5 }, { name: 'Bearikade Expedition', l: 14.7 }
+  ].sort(function (a, b) { return a.l - b.l; });
+
+  function usageHistory(state, exceptTripId) {
+    var h = {};
+    (state.trips || []).forEach(function (t) {
+      if (t.id === exceptTripId || !t.review) return;
+      Object.keys(t.review).forEach(function (iid) {
+        var v = t.review[iid]; var e = h[iid] || (h[iid] = { used: 0, unused: 0, wished: 0 });
+        if (v === 'used') e.used++; else if (v === 'unused') e.unused++; else if (v === 'wished') e.wished++;
+      });
+    });
+    return h;
+  }
+
+  /* ---------- category summary (LighterPack style) ---------- */
+  function categoryTotals(R) {
+    var cats = {};
+    R.order.forEach(function (pid) {
+      R.people[pid].lines.forEach(function (ln) {
+        var c = ln.item.cat || 'Other';
+        var e = cats[c] || (cats[c] = { g: 0, l: 0 });
+        if ((ln.item.kind || 'base') !== 'worn') { e.g += ln.g; e.l += ln.l; }
+      });
+    });
+    return cats;
+  }
+
+  /* ---------- imports ---------- */
+  // Route planner trip.json -> trip summary
+  function readRouteTrip(obj) {
+    if (!obj || !Array.isArray(obj.days)) throw new Error('This does not look like a route planner trip.json (no "days" list).');
+    var water = Array.isArray(obj.water) ? obj.water.map(function (w) { return num(w.mile); }).filter(isFinite).sort(function (a, b) { return a - b; }) : [];
+    var total = obj.totals ? num(obj.totals.miles) : obj.days.reduce(function (s, d) { return s + num(d.miles); }, 0);
+    var gap = 0, prev = 0;
+    water.forEach(function (m) { gap = Math.max(gap, m - prev); prev = m; });
+    if (water.length) gap = Math.max(gap, total - prev);
+    return {
+      title: obj.title || 'Imported route', days: obj.days.length,
+      miles: round(total, 1), gain_ft: obj.totals ? Math.round(num(obj.totals.gain_ft)) : null,
+      daily: obj.days.map(function (d) { return { day: d.day, miles: round(num(d.miles), 1), gain_ft: Math.round(num(d.gain_ft)), camp: d.camp && (d.camp.label || d.camp.name) || '' }; }),
+      max_water_gap_mi: water.length ? round(gap, 1) : null,
+      cruxes: (obj.cruxes || []).map(function (c) { return c.label || c.kind; }).filter(Boolean)
+    };
+  }
+
+  // Food planner JSON (format "backpacking-food-plan", see FORMATS.md) -> per-person food override
+  function readFoodPlan(obj, trip, state) {
+    if (!obj || (obj.format && obj.format !== 'backpacking-food-plan')) throw new Error('This file is not a food plan export (format should be "backpacking-food-plan").');
+    function grams(o) {
+      if (!o) return null;
+      if (o.total_g !== undefined) return num(o.total_g);
+      if (o.total_kg !== undefined) return num(o.total_kg) * 1000;
+      if (o.total_oz !== undefined) return num(o.total_oz) * G_PER_OZ;
+      if (o.total_lb !== undefined) return num(o.total_lb) * G_PER_LB;
+      return null;
+    }
+    function liters(o) { if (!o) return null; if (o.volume_l !== undefined) return num(o.volume_l); if (o.volume_in3 !== undefined) return num(o.volume_in3) * 0.0163871; return null; }
+    var pids = trip.people || [], out = {}, unmatched = [];
+    var list = Array.isArray(obj.people) ? obj.people : [];
+    if (list.length) {
+      list.forEach(function (fp, i) {
+        var pid = null;
+        pids.forEach(function (id) { var p = byId(state.people, id); if (p && fp.name && p.name.toLowerCase() === String(fp.name).toLowerCase()) pid = id; });
+        if (!pid && list.length === pids.length) pid = pids[i];
+        if (!pid) { unmatched.push(fp.name || ('#' + (i + 1))); return; }
+        out[pid] = { total_g: grams(fp), total_l: liters(fp) };
+      });
+    } else {
+      var g = grams(obj.group || obj), l = liters(obj.group || obj);
+      if (g === null && obj.per_person_per_day) {
+        var ppd = obj.per_person_per_day, d = num(obj.days, num(trip.food_days || trip.days));
+        pids.forEach(function (id) { out[id] = { total_g: grams(ppd) * d, total_l: liters(ppd) !== null ? liters(ppd) * d : null }; });
+      } else pids.forEach(function (id) { out[id] = { total_g: g / pids.length, total_l: l !== null ? l / pids.length : null }; });
+    }
+    Object.keys(out).forEach(function (k) { if (out[k].total_l === null) delete out[k].total_l; if (out[k].total_g === null || !isFinite(out[k].total_g)) delete out[k].total_g; });
+    return { overrides: out, days: obj.days ? num(obj.days) : null, fuel_g: obj.fuel_g_total !== undefined ? num(obj.fuel_g_total) : null, unmatched: unmatched, title: obj.title || '' };
+  }
+
+  // LighterPack CSV (Item Name,Category,desc,qty,weight,unit,url,price,worn,consumable)
+  function parseCSV(text) {
+    var rows = [], row = [], cur = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(cur); cur = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+      else cur += c;
+    }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (x) { return x.trim() !== ''; }); });
+  }
+  function readLighterPack(text) {
+    var rows = parseCSV(text); if (!rows.length) return [];
+    var h = rows[0].map(function (x) { return x.trim().toLowerCase(); });
+    function col(n) { return h.indexOf(n); }
+    var iN = col('item name'), iC = col('category'), iD = col('desc'), iQ = col('qty'), iW = col('weight'), iU = col('unit'), iWorn = col('worn'), iCons = col('consumable');
+    if (iN < 0 || iW < 0) throw new Error('Not a LighterPack CSV (needs "Item Name" and "weight" columns).');
+    return rows.slice(1).map(function (r) {
+      var unit = (r[iU] || 'oz').trim().toLowerCase();
+      var g = parseWeight((r[iW] || '0') + ' ' + (unit === 'lb' ? 'lb' : unit === 'kg' ? 'kg' : unit === 'g' ? 'g' : 'oz'));
+      var cat = (r[iC] || 'Other').trim();
+      return {
+        id: uid('i'), name: (r[iN] || '').trim(), cat: matchCat(cat), g: g || 0, l: guessVolume(cat, (r[iN] || '')), qty: Math.max(1, num(r[iQ], 1)),
+        kind: r[iWorn] && r[iWorn].trim() ? 'worn' : r[iCons] && r[iCons].trim() ? 'consumable' : 'base',
+        zone: guessZone(cat, r[iN] || ''), notes: (r[iD] || '').trim(), imported: 'LighterPack'
+      };
+    }).filter(function (it) { return it.name; });
+  }
+  function matchCat(c) {
+    var s = c.toLowerCase();
+    for (var i = 0; i < CATS.length; i++) if (CATS[i].toLowerCase() === s) return CATS[i];
+    if (/shelter|tent|tarp/.test(s)) return 'Shelter';
+    if (/sleep/.test(s)) return 'Sleep';
+    if (/kitchen|cook|food prep/.test(s)) return 'Kitchen';
+    if (/water/.test(s)) return 'Water';
+    if (/worn/.test(s)) return 'Clothing (worn)';
+    if (/cloth/.test(s)) return 'Clothing (packed)';
+    if (/nav|comm/.test(s)) return 'Navigation & comms';
+    if (/first|safety|med/.test(s)) return 'Safety & first aid';
+    if (/hyg|toilet/.test(s)) return 'Hygiene';
+    if (/elect|power/.test(s)) return 'Electronics';
+    if (/pack|bag/.test(s)) return 'Pack';
+    return 'Other';
+  }
+  function guessZone(cat, name) {
+    var s = (cat + ' ' + name).toLowerCase();
+    if (/canister|food|cook|stove|pot|reservoir|bladder|fuel/.test(s)) return 'core';
+    if (/sleeping bag|quilt|sleep/.test(s)) return 'bottom';
+    if (/pole|bottle|foam pad|z ?lite/.test(s)) return 'outside';
+    if (/map|compass|gps|phone|snack|sunscreen|headlamp|lip/.test(s)) return 'lid';
+    return 'top';
+  }
+  function guessVolume(cat, name) {
+    var s = (cat + ' ' + name).toLowerCase();
+    if (/quilt|sleeping bag/.test(s)) return 6; if (/tent|shelter/.test(s)) return 3.5; if (/pad/.test(s)) return 1.5;
+    if (/puffy|jacket|down/.test(s)) return 2.5; if (/canister/.test(s)) return 12; return 0.3;
+  }
+
+  /* ---------- exports ---------- */
+  function routeSettings(R, pid) {
+    var P = R.people[pid];
+    return {
+      base_weight_lb: round(lb(P.base_g), 1),
+      food_lb_per_day: round(lb(P.food_g_day), 2),
+      water_lb: round(lb(P.water_g), 1),
+      body_weight_lb: num(P.person.body_lb) || undefined
+    };
+  }
+
+  function toLighterPackCSV(state) {
+    var esc = function (v) { v = String(v === undefined || v === null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var lines = ['Item Name,Category,desc,qty,weight,unit,url,price,worn,consumable'];
+    state.items.forEach(function (it) {
+      lines.push([it.name, it.cat, it.notes || '', it.qty || 1, round(num(it.g) / G_PER_OZ, 2), 'oz', '', '', it.kind === 'worn' ? 'Worn' : '', it.kind === 'consumable' ? 'Consumable' : ''].map(esc).join(','));
+    });
+    return lines.join('\n');
+  }
+
+  return {
+    G_PER_OZ: G_PER_OZ, G_PER_LB: G_PER_LB, CATS: CATS, ZONES: ZONES, ESSENTIALS: ESSENTIALS, CANISTER_GUIDE: CANISTER_GUIDE,
+    uid: uid, num: num, round: round, byId: byId, lb: lb,
+    parseWeight: parseWeight, fmtItem: fmtItem, fmtTotal: fmtTotal, fmtL: fmtL,
+    computeTrip: computeTrip, balance: balance, suggestions: suggestions, categoryTotals: categoryTotals, fuelPlan: fuelPlan,
+    readRouteTrip: readRouteTrip, readFoodPlan: readFoodPlan, readLighterPack: readLighterPack, parseCSV: parseCSV,
+    routeSettings: routeSettings, toLighterPackCSV: toLighterPackCSV, guessZone: guessZone, itemG: itemG
+  };
+})();
+if (typeof module !== 'undefined') module.exports = GP;
+
+</script>
+<script>
+/* Sample data: a starter gear library and a 5-day, 3-person Emigrant Wilderness test trip.
+   Weights are typical published or common values, not Andrew's scale. Replace them as you weigh things. */
+var GP_SEED = (function () {
+  var OZ = 28.349523125;
+  function I(id, name, cat, g, l, o) {
+    var it = { id: id, name: name, cat: cat, g: g, l: l, kind: 'base', zone: 'top', qty: 1, notes: '' };
+    for (var k in o || {}) it[k] = o[k];
+    return it;
+  }
+  var items = [
+    // Pack
+    I('pack58', 'Pack, 58 L ultralight', 'Pack', 32 * OZ, 0, { capacity_l: 58, swap: 'pack' }),
+    I('pack50', 'Pack, 50 L', 'Pack', 36 * OZ, 0, { capacity_l: 50, swap: 'pack' }),
+    I('pack65', 'Pack, 65 L framed', 'Pack', 60 * OZ, 0, { capacity_l: 65, swap: 'pack' }),
+    I('liner', 'Pack liner (trash compactor bag)', 'Pack', 2 * OZ, 0.1, { zone: 'bottom' }),
+    // Shelter
+    I('tent3', 'Tent, 3-person: body and fly', 'Shelter', 44 * OZ, 3.5, { shareable: true, share_as: 'Tent', zone: 'top', ess: 'shelter' }),
+    I('tent3p', 'Tent, 3-person: poles and stakes', 'Shelter', 13.5 * OZ, 0.8, { zone: 'outside' }),
+    I('tent1', 'Shelter, 1-person trekking-pole tent', 'Shelter', 24 * OZ, 2.5, { shareable: true, share_as: 'Tent', ess: 'shelter' }),
+    I('bivy', 'Emergency bivy', 'Shelter', 3.8 * OZ, 0.3, { ess: 'shelter' }),
+    // Sleep
+    I('quilt', 'Quilt, 20°F down', 'Sleep', 24 * OZ, 6, { zone: 'bottom' }),
+    I('bag15', 'Sleeping bag, 15°F synthetic', 'Sleep', 52 * OZ, 11, { zone: 'bottom', swap: 'sleep' }),
+    I('pad', 'Sleeping pad, inflatable (R 4.5)', 'Sleep', 13 * OZ, 1.2, { zone: 'bottom', swap: 'pad' }),
+    I('padold', 'Sleeping pad, inflatable (older, R 3)', 'Sleep', 24 * OZ, 2.0, { zone: 'bottom', swap: 'pad' }),
+    I('pillow', 'Inflatable pillow', 'Sleep', 2.1 * OZ, 0.3, { zone: 'bottom' }),
+    // Kitchen
+    I('jetboil', 'JetBoil stove and 1 L cup', 'Kitchen', 13.1 * OZ, 1.0, { zone: 'core', shareable: true, share_as: 'Stove' }),
+    I('stove2', 'Canister stove and 750 mL pot', 'Kitchen', 7 * OZ, 0.8, { zone: 'core', shareable: true, share_as: 'Stove' }),
+    I('spoon', 'Long-handled spoon', 'Kitchen', 0.5 * OZ, 0.05, { zone: 'core' }),
+    I('lighter', 'Mini lighter', 'Kitchen', 0.4 * OZ, 0.02, { zone: 'lid', ess: 'fire' }),
+    // Water
+    I('camelbak', 'CamelBak 3 L reservoir', 'Water', 6 * OZ, 0.2, { zone: 'core' }),
+    I('bottle', 'Water bottle, 1 L', 'Water', 1.3 * OZ, 0.1, { zone: 'outside' }),
+    I('gravity', 'Gravity filter, 4 L', 'Water', 11.5 * OZ, 0.8, { zone: 'top', ess: 'water', shareable: true, share_as: 'Water filter' }),
+    I('squeeze', 'Squeeze filter', 'Water', 3 * OZ, 0.3, { zone: 'top', ess: 'water', shareable: true, share_as: 'Water filter' }),
+    I('aqua', 'Potable Aqua iodine tablets (backup)', 'Water', 1 * OZ, 0.05, { zone: 'lid', ess: 'water' }),
+    // Clothing, packed
+    I('rainj', 'Rain jacket', 'Clothing (packed)', 8 * OZ, 1.0, { ess: 'clothes' }),
+    I('rainp', 'Rain pants', 'Clothing (packed)', 6 * OZ, 0.7),
+    I('puffy', 'Down jacket (puffy)', 'Clothing (packed)', 10.5 * OZ, 2.5, { ess: 'clothes' }),
+    I('fleece', 'Grid fleece hoody', 'Clothing (packed)', 10 * OZ, 1.5),
+    I('sleepbot', 'Base layer bottoms (sleep)', 'Clothing (packed)', 6.5 * OZ, 0.6, { zone: 'bottom' }),
+    I('hat', 'Warm hat', 'Clothing (packed)', 1.5 * OZ, 0.2),
+    I('gloves', 'Liner gloves', 'Clothing (packed)', 1.4 * OZ, 0.15),
+    I('socks2', 'Spare socks', 'Clothing (packed)', 2.5 * OZ, 0.2, { zone: 'bottom' }),
+    // Clothing, worn
+    I('sunhoody', 'Sun hoody', 'Clothing (worn)', 6.5 * OZ, 0, { kind: 'worn' }),
+    I('pants', 'Hiking pants', 'Clothing (worn)', 10 * OZ, 0, { kind: 'worn' }),
+    I('shoes', 'Trail runners (pair)', 'Clothing (worn)', 22 * OZ, 0, { kind: 'worn' }),
+    I('socks', 'Hiking socks', 'Clothing (worn)', 2.5 * OZ, 0, { kind: 'worn' }),
+    I('sunhat', 'Sun hat', 'Clothing (worn)', 3 * OZ, 0, { kind: 'worn', ess: 'sun' }),
+    I('glasses', 'Sunglasses', 'Clothing (worn)', 1 * OZ, 0, { kind: 'worn', ess: 'sun' }),
+    I('poles', 'Trekking poles (pair)', 'Clothing (worn)', 16 * OZ, 0, { kind: 'worn' }),
+    // Navigation and comms
+    I('montana', 'Garmin Montana 700 GPS', 'Navigation & comms', 14.1 * OZ, 0.4, { zone: 'lid', ess: 'nav' }),
+    I('map', 'Paper map and compass', 'Navigation & comms', 2 * OZ, 0.1, { zone: 'lid', ess: 'nav' }),
+    I('inreach', 'Satellite messenger', 'Navigation & comms', 3.5 * OZ, 0.1, { zone: 'lid', shareable: true, share_as: 'Satellite messenger' }),
+    I('phone', 'Phone', 'Navigation & comms', 7 * OZ, 0.1, { zone: 'lid' }),
+    // Safety
+    I('fakgroup', 'First aid kit, group (WFA level)', 'Safety & first aid', 12 * OZ, 0.8, { ess: 'firstaid', shareable: true, share_as: 'Group first aid kit' }),
+    I('fakme', 'Personal first aid (meds, blister care)', 'Safety & first aid', 2 * OZ, 0.15, { ess: 'firstaid' }),
+    I('sunscreen', 'Sunscreen and lip balm', 'Safety & first aid', 2 * OZ, 0.1, { zone: 'lid', ess: 'sun' }),
+    I('headlamp', 'Headlamp', 'Safety & first aid', 1.8 * OZ, 0.1, { zone: 'lid', ess: 'light' }),
+    I('knife', 'Small knife', 'Tools & repair', 0.7 * OZ, 0.02, { ess: 'knife' }),
+    I('repair', 'Repair kit (tape, patches, cord)', 'Tools & repair', 1.5 * OZ, 0.1, { ess: 'knife', shareable: true, share_as: 'Repair kit' }),
+    // Hygiene
+    I('trowel', 'Trowel', 'Hygiene', 0.6 * OZ, 0.05, { shareable: true, share_as: 'Trowel' }),
+    I('toilet', 'Toilet kit (paper, wipes, sanitizer)', 'Hygiene', 3 * OZ, 0.3),
+    I('teeth', 'Toothbrush and paste', 'Hygiene', 1 * OZ, 0.05),
+    // Electronics
+    I('battery', 'Battery bank, 10,000 mAh', 'Electronics', 6.3 * OZ, 0.15, { zone: 'top' }),
+    I('aa', 'Spare AA lithium batteries (GPS)', 'Electronics', 2 * OZ, 0.05, { zone: 'lid' }),
+    I('cables', 'Charging cables', 'Electronics', 1 * OZ, 0.05),
+    // Food storage
+    I('bv500', 'Bear canister, BearVault BV500', 'Food storage', 41 * OZ, 12.4, { zone: 'core', holds_l: 11.5, swap: 'canister' }),
+    I('bv425', 'Bear canister, BearVault BV425', 'Food storage', 34 * OZ, 8.6, { zone: 'core', holds_l: 7.2, swap: 'canister' }),
+    // Personal
+    I('headnet', 'Bug head net', 'Personal', 1 * OZ, 0.1, { zone: 'lid' }),
+    I('sitpad', 'Foam sit pad', 'Personal', 2 * OZ, 0.5, { zone: 'outside' })
+  ];
+  items.forEach(function (it) { it.g = Math.round(it.g * 10) / 10; });
+
+  var people = [
+    { id: 'andrew', name: 'Andrew', body_lb: 170, max_lb: 40, food_g_day: 794, food_l_day: 1.9, water_l: 2, water_inside: true,
+      notes: 'Body weight is a placeholder. Change it on the People tab.' },
+    { id: 'hiker2', name: 'Hiker 2', body_lb: 140, max_lb: 33, food_g_day: 680, food_l_day: 1.7, water_l: 2, water_inside: false },
+    { id: 'hiker3', name: 'Hiker 3', body_lb: 190, max_lb: 45, food_g_day: 900, food_l_day: 2.0, water_l: 2, water_inside: false }
+  ];
+
+  function rows(ids) { return ids.map(function (id) { var q = 1, m = /^(.*)\*(\d+)$/.exec(id); if (m) { id = m[1]; q = +m[2]; } return { itemId: id, qty: q }; }); }
+  var worn = ['sunhoody', 'pants', 'shoes', 'socks', 'sunhat', 'glasses', 'poles'];
+  var everyone = ['liner', 'quilt', 'spoon', 'lighter', 'rainj', 'puffy', 'fleece', 'hat', 'gloves', 'socks2', 'map', 'phone', 'fakme',
+    'sunscreen', 'headlamp', 'knife', 'toilet', 'teeth'].concat(worn);
+
+  var templates = [
+    { id: 'tpl_sierra', name: 'Sierra summer cross-country',
+      personal: ['pack58', 'pad', 'pillow', 'camelbak', 'bottle', 'aqua', 'rainp', 'sleepbot', 'montana', 'battery', 'aa', 'cables', 'bv500', 'headnet', 'sitpad'].concat(everyone),
+      group: ['tent3', 'tent3p', 'jetboil', 'gravity', 'inreach', 'fakgroup', 'repair', 'trowel'] },
+    { id: 'tpl_shoulder', name: 'Shoulder season (add warmth)',
+      personal: ['pack58', 'pad', 'pillow', 'bag15', 'camelbak', 'bottle', 'aqua', 'rainp', 'sleepbot', 'montana', 'battery', 'aa', 'cables', 'bv500', 'sitpad'].concat(everyone.filter(function (x) { return x !== 'quilt'; })),
+      group: ['tent3', 'tent3p', 'jetboil', 'gravity', 'inreach', 'fakgroup', 'repair', 'trowel'] },
+    { id: 'tpl_overnight', name: 'Overnighter, solo',
+      personal: ['pack50', 'tent1', 'pad', 'stove2', 'bottle*2', 'squeeze', 'montana', 'bv425', 'repair', 'trowel', 'fakgroup'].concat(everyone),
+      group: [] }
+  ];
+
+  var trip = {
+    id: 'trip_emigrant', name: 'Emigrant XC sample: 5 days, 3 people', days: 5, food_days: 5, trip_type: 'Sierra summer cross-country',
+    people: ['andrew', 'hiker2', 'hiker3'], bear_canister: true,
+    fuel: { g_per_person_day: 20 },
+    personal: {
+      andrew: rows(['pack58', 'pad', 'pillow', 'camelbak', 'bottle', 'aqua', 'rainp', 'sleepbot', 'montana', 'battery', 'aa', 'cables', 'bv500', 'headnet', 'sitpad'].concat(everyone)),
+      hiker2: rows(['pack50', 'pad', 'bottle*2', 'stove2', 'bv500'].concat(everyone)),
+      hiker3: rows(['pack65', 'padold', 'pillow', 'bottle*2', 'squeeze', 'rainp', 'sleepbot', 'battery', 'bv425'].concat(everyone))
+    },
+    group: rows(['tent3', 'tent3p', 'jetboil', 'gravity', 'inreach', 'fakgroup', 'repair', 'trowel']).map(function (r) { r.carrier = null; return r; }),
+    water: {}, waterInside: {}, checked: {}, review: {}, notes: 'Test trip. Hiker 2 and Hiker 3 are made-up partners so the group tools have something to work on.'
+  };
+
+  return {
+    version: 1,
+    settings: { units: 'imperial', base_target_lb: 15, pct_body_max: 20, pack_efficiency: 0.85, balance_basis: 'body',
+      food_g_day: 794, food_l_day: 1.9, water_l: 2, fuel_g_per_person_day: 20 },
+    items: items, people: people, templates: templates, trips: [trip], currentTrip: trip.id
+  };
+})();
+if (typeof module !== 'undefined') module.exports = GP_SEED;
+
+</script>
+<script>
+/* Gear planner UI. Plain JavaScript, no libraries, works from a file on disk. */
+(function () {
+  'use strict';
+  const KEY = 'gearPlanner.v1';
+  let S, tab = 'trip', gearFilter = { q: '', cat: '' }, toastTimer = null;
+
+  /* ---------- state ---------- */
+  const clone = o => JSON.parse(JSON.stringify(o));
+  function load() {
+    try { const raw = localStorage.getItem(KEY); if (raw) { S = JSON.parse(raw); migrate(); return; } } catch (e) { console.warn(e); }
+    S = clone(GP_SEED); S.trips.forEach(t => GP.balance(S, t, S.settings.balance_basis));
+  }
+  function migrate() {
+    const d = clone(GP_SEED);
+    S.settings = Object.assign({}, d.settings, S.settings || {});
+    ['items', 'people', 'templates', 'trips'].forEach(k => { if (!Array.isArray(S[k])) S[k] = []; });
+    if (!S.trips.length) S.trips.push(newTrip('My first trip'));
+    if (!GP.byId(S.trips, S.currentTrip)) S.currentTrip = S.trips[0].id;
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); }
+    catch (e) { toast('Could not save in this browser. Use Data > Save backup file now.', true); }
+  }
+  function commit() { save(); render(); }
+  const T = () => GP.byId(S.trips, S.currentTrip) || S.trips[0];
+  const units = () => S.settings.units;
+  const defUnit = () => units() === 'metric' ? 'g' : 'oz';
+  const fi = g => GP.fmtItem(g, units());
+  const ft = g => GP.fmtTotal(g, units());
+  const item = id => GP.byId(S.items, id);
+  const person = id => GP.byId(S.people, id);
+
+  function newTrip(name, from) {
+    const t = {
+      id: GP.uid('trip_'), name: name || 'New trip', days: 3, food_days: 3, people: from ? from.people.slice() : S.people.map(p => p.id),
+      bear_canister: true, fuel: { g_per_person_day: S.settings.fuel_g_per_person_day || 20 }, personal: {}, group: [],
+      water: {}, waterInside: {}, checked: {}, review: {}, notes: ''
+    };
+    t.people.forEach(pid => { t.personal[pid] = []; });
+    return t;
+  }
+
+  /* ---------- tiny DOM helper ---------- */
+  function el(tag, props, ...kids) {
+    const e = document.createElement(tag); let value;
+    for (const k in props || {}) {
+      const v = props[k];
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') e.className = v;
+      else if (k === 'value') value = v;
+      else if (k === 'style') e.setAttribute('style', v);
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else if (k === 'checked' || k === 'selected' || k === 'disabled') e[k] = !!v;
+      else e.setAttribute(k, v === true ? '' : v);
+    }
+    kids.flat(9).forEach(c => { if (c === null || c === undefined || c === false) return; e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+    if (value !== undefined) e.value = value;
+    return e;
+  }
+  const opt = (v, label, sel) => el('option', { value: v, selected: sel }, label);
+  function toast(msg, bad) {
+    const t = document.getElementById('toast'); t.textContent = msg; t.className = 'toast show' + (bad ? ' bad' : '');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = 'toast'; }, bad ? 7000 : 3500);
+  }
+  function download(name, text, type) {
+    const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: type || 'application/json' })), download: name });
+    document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function pickFile(accept, cb) {
+    const inp = el('input', { type: 'file', accept: accept, style: 'display:none', onchange: () => {
+      const f = inp.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => { try { cb(String(r.result), f.name); } catch (e) { toast(e.message, true); } inp.remove(); }; r.readAsText(f);
+    } });
+    document.body.append(inp); inp.click();
+  }
+  const safeName = s => String(s).replace(/[^\w.-]+/g, '-').replace(/-+/g, '-').slice(0, 60);
+  const today = () => new Date().toISOString().slice(0, 10);
+
+  /* ---------- shell ---------- */
+  const TABS = [['trip', 'Trip'], ['gear', 'Gear library'], ['people', 'People'], ['check', 'Checklist'], ['review', 'After the trip'], ['data', 'Data and settings'], ['help', 'Help']];
+  function render() {
+    const nav = document.getElementById('tabs'); nav.innerHTML = '';
+    TABS.forEach(([k, label]) => nav.append(el('button', { class: 'tab' + (tab === k ? ' on' : ''), onclick: () => { tab = k; render(); window.scrollTo(0, 0); } }, label)));
+    const main = document.getElementById('main'); const y = window.scrollY; main.innerHTML = '';
+    ({ trip: viewTrip, gear: viewGear, people: viewPeople, check: viewChecklist, review: viewReview, data: viewData, help: viewHelp })[tab](main);
+    window.scrollTo(0, y);
+    const lb = S.lastBackup ? 'Last backup file: ' + S.lastBackup : 'No backup file saved yet';
+    document.getElementById('foot').textContent = 'Saved in this browser automatically. ' + lb + '.';
+  }
+
+  /* ---------- Trip ---------- */
+  function viewTrip(main) {
+    const t = T();
+    t.people = t.people.filter(pid => person(pid));
+    t.personal = t.personal || {}; t.people.forEach(pid => { t.personal[pid] = t.personal[pid] || []; });
+    const R = GP.computeTrip(S, t);
+    const sug = GP.suggestions(S, t, R);
+
+    // trip picker
+    main.append(el('div', { class: 'bar' },
+      el('label', {}, 'Trip ', el('select', { onchange: e => { S.currentTrip = e.target.value; commit(); } }, S.trips.map(x => opt(x.id, x.name, x.id === t.id)))),
+      el('button', { onclick: () => { const n = prompt('Name for the new trip:', 'New trip'); if (n === null) return; const nt = newTrip(n, t); S.trips.push(nt); S.currentTrip = nt.id; commit(); toast('New trip made. Add gear with a template or item by item.'); } }, 'New trip'),
+      el('button', { onclick: () => { const c = clone(t); c.id = GP.uid('trip_'); c.name = t.name + ' (copy)'; c.checked = {}; c.review = {}; S.trips.push(c); S.currentTrip = c.id; commit(); } }, 'Copy this trip'),
+      el('button', { class: 'quiet', onclick: () => { if (S.trips.length < 2) return toast('This is your only trip.', true); if (!confirm('Delete the trip "' + t.name + '"? Your gear library is not affected.')) return; S.trips = S.trips.filter(x => x !== t); S.currentTrip = S.trips[0].id; commit(); } }, 'Delete trip')
+    ));
+
+    // trip settings
+    const setCard = el('section', { class: 'card' },
+      el('h2', {}, 'Trip details'),
+      el('div', { class: 'grid4' },
+        field('Name', el('input', { value: t.name, onchange: e => { t.name = e.target.value; commit(); } })),
+        field('Days on trail', el('input', { type: 'number', min: 0, step: 0.5, value: t.days, onchange: e => { const old = t.days; t.days = GP.num(e.target.value); if (GP.num(t.food_days) === GP.num(old)) t.food_days = t.days; commit(); } })),
+        field('Days of food', el('input', { type: 'number', min: 0, step: 0.5, value: t.food_days, title: 'Often a little less than days on trail (first breakfast at home, last dinner in town).', onchange: e => { t.food_days = GP.num(e.target.value); commit(); } })),
+        field('Fuel per person per day (g)', el('input', { type: 'number', min: 0, step: 1, value: t.fuel && t.fuel.total_g !== undefined ? '' : (t.fuel || {}).g_per_person_day, placeholder: t.fuel && t.fuel.total_g !== undefined ? 'from food plan' : '', title: 'About 15 to 25 g for boil-only meals with a canister stove in summer. 0 for no stove.', onchange: e => { t.fuel = { g_per_person_day: GP.num(e.target.value) }; commit(); } }))
+      ),
+      el('div', { class: 'row wrap' },
+        el('span', { class: 'lbl' }, 'Who is going:'),
+        S.people.map(p => el('label', { class: 'chip' }, el('input', { type: 'checkbox', checked: t.people.includes(p.id), onchange: e => {
+          if (e.target.checked) { t.people.push(p.id); t.personal[p.id] = t.personal[p.id] || []; }
+          else { t.people = t.people.filter(x => x !== p.id); (t.group || []).forEach(g => { if (g.carrier === p.id) g.carrier = null; }); }
+          commit();
+        } }), ' ', p.name)),
+        el('label', { class: 'chip' }, el('input', { type: 'checkbox', checked: t.bear_canister !== false, onchange: e => { t.bear_canister = e.target.checked; commit(); } }), ' Bear canister required')
+      ),
+      el('div', { class: 'row wrap' },
+        el('button', { onclick: () => pickFile('.json', txt => { const r = GP.readRouteTrip(JSON.parse(txt)); t.route = r; const keep = GP.num(t.food_days) === GP.num(t.days); t.days = r.days; if (keep) t.food_days = r.days; commit(); toast('Route "' + r.title + '" imported: ' + r.days + ' days, ' + r.miles + ' miles.'); }) }, 'Import route from the route planner'),
+        el('button', { onclick: () => pickFile('.json', txt => {
+          const r = GP.readFoodPlan(JSON.parse(txt), t, S);
+          t.foodOverride = r.overrides; if (r.days) t.food_days = r.days;
+          if (r.fuel_g !== null) t.fuel = Object.assign({}, t.fuel, { total_g: r.fuel_g });
+          t.foodSource = (r.title || 'Food plan') + ', imported ' + today();
+          commit(); toast('Food plan imported' + (r.unmatched.length ? '. No match for: ' + r.unmatched.join(', ') : '.'));
+        }) }, 'Import food plan'),
+        t.foodOverride ? el('button', { class: 'quiet', onclick: () => { delete t.foodOverride; delete t.foodSource; if (t.fuel) delete t.fuel.total_g; commit(); } }, 'Stop using the food plan') : null,
+        t.route ? el('button', { class: 'quiet', onclick: () => { delete t.route; commit(); } }, 'Remove route') : null
+      ),
+      t.route ? el('p', { class: 'note' }, 'Route: ', el('b', {}, t.route.title), ', ' + t.route.miles + ' mi' + (t.route.gain_ft ? ', +' + t.route.gain_ft.toLocaleString() + ' ft' : '') + ', ' + t.route.days + ' days (' +
+        t.route.daily.map(d => 'day ' + d.day + ' ' + d.miles + ' mi').join(', ') + ').' + (t.route.max_water_gap_mi ? ' Longest gap between water: ' + t.route.max_water_gap_mi + ' mi.' : '')) : null,
+      t.foodSource ? el('p', { class: 'note' }, 'Food weights and volumes come from ', el('b', {}, t.foodSource), '. Otherwise they come from each person\'s daily rates on the People tab.') : null,
+      field('Trip notes', el('textarea', { rows: 2, value: t.notes || '', onchange: e => { t.notes = e.target.value; save(); } }))
+    );
+    main.append(setCard);
+
+    if (!t.people.length) { main.append(el('section', { class: 'card' }, el('p', {}, 'Tick who is going to start the trip.'))); return; }
+
+    // summary cards
+    main.append(el('section', { class: 'card' }, el('h2', {}, 'Pack weights and space'),
+      el('div', { class: 'people' }, R.order.map(pid => personCard(R.people[pid], R))),
+      el('p', { class: 'note' }, 'Pack weight = everything in or on the pack leaving the trailhead (base weight + food + water + fuel). Worn items are counted only in skin-out weight. ' +
+        'Volume needed assumes you can use about ' + Math.round(S.settings.pack_efficiency * 100) + '% of a pack\'s stated liters; change that under Data and settings.')
+    ));
+
+    // suggestions
+    main.append(el('section', { class: 'card' }, el('h2', {}, 'Suggestions'),
+      sug.length ? el('ul', { class: 'sugs' }, sug.map(s => el('li', { class: s.level }, el('span', { class: 'tag' }, s.level === 'warn' ? 'Check' : s.level === 'idea' ? 'Idea' : 'Note'), el('div', {}, el('b', {}, s.title), s.detail ? el('div', { class: 'sub' }, s.detail) : null))))
+        : el('p', {}, 'Nothing to flag. Nice and tidy.')));
+
+    // group gear
+    main.append(groupCard(t, R));
+
+    // per-person gear
+    R.order.forEach(pid => main.append(personGearCard(t, R.people[pid], R)));
+
+    // categories
+    const cats = GP.categoryTotals(R); const maxC = Math.max(1, ...Object.values(cats).map(c => c.g));
+    const totalPacked = Object.values(cats).reduce((s, c) => s + c.g, 0);
+    main.append(el('section', { class: 'card' }, el('h2', {}, 'Where the gear weight goes (whole group, packed gear only)'),
+      el('div', { class: 'catbars' }, Object.keys(cats).sort((a, b) => cats[b].g - cats[a].g).map(c => el('div', { class: 'catrow' },
+        el('span', { class: 'cname' }, c), el('span', { class: 'cbar' }, el('i', { style: 'width:' + (cats[c].g / maxC * 100).toFixed(1) + '%' })),
+        el('span', { class: 'cval' }, ft(cats[c].g) + ' · ' + Math.round(cats[c].g / totalPacked * 100) + '%')))),
+      el('p', { class: 'note' }, 'Food, water and fuel are not included here.')));
+  }
+
+  function field(label, input) { return el('label', { class: 'field' }, el('span', {}, label), input); }
+
+  function meter(frac, label, cls) {
+    const pct = Math.max(0, Math.min(1.2, frac || 0));
+    const tone = frac > 1 ? 'over' : frac > 0.9 ? 'tight' : 'ok';
+    return el('div', { class: 'meter ' + (cls || '') }, el('div', { class: 'mtrack' }, el('i', { class: tone, style: 'width:' + (Math.min(pct, 1) * 100).toFixed(1) + '%' })), el('div', { class: 'mlabel' }, label));
+  }
+
+  function personCard(P, R) {
+    const pct = P.pctBody, max = S.settings.pct_body_max;
+    const tone = pct === null ? '' : pct > max ? 'over' : pct > max - 2 ? 'tight' : 'ok';
+    const maxDay = Math.max(...P.daily.map(d => d.g), 1);
+    return el('div', { class: 'pcard' },
+      el('div', { class: 'pname' }, P.name),
+      el('div', { class: 'big' }, ft(P.pack_g)), el('div', { class: 'sub' }, 'pack weight at the trailhead'),
+      pct !== null ? el('div', { class: 'badge ' + tone }, Math.round(pct) + '% of body weight') : el('div', { class: 'badge' }, 'Add body weight on the People tab'),
+      el('table', { class: 'mini' },
+        el('tr', {}, el('td', {}, 'Base weight'), el('td', {}, ft(P.base_g))),
+        el('tr', {}, el('td', {}, 'Food (' + GP.round(R.food_days, 1) + ' days)'), el('td', {}, ft(P.food_g))),
+        el('tr', {}, el('td', {}, 'Water (' + GP.round(P.water_l, 1) + ' L)'), el('td', {}, ft(P.water_g))),
+        P.cons_g > 0 ? el('tr', {}, el('td', {}, 'Fuel and other consumables'), el('td', {}, ft(P.cons_g))) : null,
+        el('tr', { class: 'dim' }, el('td', {}, 'Worn and carried'), el('td', {}, ft(P.worn_g))),
+        el('tr', { class: 'dim' }, el('td', {}, 'Skin-out total'), el('td', {}, ft(P.skinout_g))),
+        P.groupShare_g > 0 ? el('tr', { class: 'dim' }, el('td', {}, 'Includes group gear'), el('td', {}, ft(P.groupShare_g))) : null
+      ),
+      P.capacity_l > 0 ? meter(P.fill, 'Pack space: about ' + GP.fmtL(P.needVol_l) + ' of ' + GP.fmtL(P.capacity_l) + ' (' + Math.round(P.fill * 100) + '%)') : el('div', { class: 'sub warn' }, 'No pack with a capacity on the list'),
+      P.canHolds_l > 0 ? meter(P.foodVol_l / P.canHolds_l, 'Canister: ' + GP.fmtL(P.foodVol_l) + ' of food in ' + GP.fmtL(P.canHolds_l)) : null,
+      P.outsideVol_l > 0.05 ? el('div', { class: 'sub' }, 'Outside the bag: ' + GP.fmtL(P.outsideVol_l) + ' (bottles, poles, pads)') : null,
+      el('div', { class: 'daily', title: 'Pack weight each morning as food and fuel get eaten' },
+        P.daily.map(d => el('div', { class: 'dcol' }, el('i', { style: 'height:' + (d.g / maxDay * 100).toFixed(0) + '%' }), el('span', {}, 'D' + d.day), el('em', {}, GP.round(units() === 'metric' ? d.g / 1000 : GP.lb(d.g), 1))))),
+      el('div', { class: 'sub' }, 'Pack weight each morning, ' + (units() === 'metric' ? 'kg' : 'lb'))
+    );
+  }
+
+  function groupCard(t, R) {
+    t.group = t.group || [];
+    const pids = R.order;
+    const rows = R.group.map(g => {
+      const isFuel = g.synthetic;
+      const row = isFuel ? null : t.group.find(r => r.itemId === g.itemId);
+      return el('tr', {},
+        el('td', {}, g.item.name + (g.qty > 1 ? ' x' + g.qty : '')),
+        el('td', { class: 'num' }, fi(g.g)),
+        el('td', {}, el('select', { onchange: e => { const v = e.target.value || null; if (isFuel) { t.fuelCarriers = t.fuelCarriers || {}; t.fuelCarriers[g.itemId] = v; } else { row.carrier = v; row.locked = !!v; } commit(); } },
+          opt('', 'Nobody yet', !g.carrier), pids.map(pid => opt(pid, R.people[pid].name, g.carrier === pid)))),
+        el('td', {}, isFuel ? el('span', { class: 'sub' }, 'auto') : el('label', { title: 'Locked items stay with this person when you balance' }, el('input', { type: 'checkbox', checked: !!(row && row.locked), onchange: e => { row.locked = e.target.checked; commit(); } }), ' keep')),
+        el('td', {}, isFuel ? '' : el('button', { class: 'x', title: 'Remove from group gear', onclick: () => { t.group = t.group.filter(r => r !== row); commit(); } }, '×'))
+      );
+    });
+    const groupIds = new Set(t.group.map(r => r.itemId));
+    return el('section', { class: 'card' },
+      el('h2', {}, 'Group gear'),
+      el('p', { class: 'note' }, 'One of each for the whole group. Pick a carrier, or let Balance spread it out. Fuel canisters are worked out from the fuel rate' + (R.fuel && R.fuel.need_g ? ': ' + Math.round(R.fuel.need_g) + ' g needed, ' + R.fuel.cans.map(c => c.name).join(' + ') : '') + '.'),
+      el('div', { class: 'bar' },
+        el('button', { class: 'primary', onclick: () => { GP.balance(S, t, S.settings.balance_basis); commit(); toast('Group gear balanced. Items marked "keep" stayed put.'); } }, 'Balance group gear'),
+        el('label', {}, ' so that everyone carries ', el('select', { onchange: e => { S.settings.balance_basis = e.target.value; commit(); } },
+          opt('body', 'the same % of body weight', S.settings.balance_basis === 'body'), opt('equal', 'the same weight', S.settings.balance_basis === 'equal'), opt('max', 'the same share of their comfortable max', S.settings.balance_basis === 'max'))),
+        el('button', { class: 'quiet', onclick: () => { t.group.forEach(r => { r.locked = false; }); commit(); } }, 'Unlock all')
+      ),
+      el('table', { class: 'list' }, el('tr', {}, el('th', {}, 'Item'), el('th', {}, 'Weight'), el('th', {}, 'Carried by'), el('th', {}, ''), el('th', {}, '')), rows),
+      addItemRow(id => { if (groupIds.has(id)) return toast('Already in the group gear.', true); t.group.push({ itemId: id, qty: 1, carrier: null }); commit(); }, it => it.shareable, 'Add group item')
+    );
+  }
+
+  function itemSelect(filterFn) {
+    const sel = el('select', {}, opt('', 'Choose an item...'));
+    GP.CATS.forEach(cat => {
+      const list = S.items.filter(it => (it.cat || 'Other') === cat && !it.retired).sort((a, b) => a.name.localeCompare(b.name));
+      if (!list.length) return;
+      const og = el('optgroup', { label: cat });
+      list.forEach(it => og.append(opt(it.id, it.name + ' · ' + fi(it.g) + (filterFn && filterFn(it) ? ' · shareable' : ''))));
+      sel.append(og);
+    });
+    const other = S.items.filter(it => !GP.CATS.includes(it.cat || 'Other') && !it.retired);
+    if (other.length) { const og = el('optgroup', { label: 'Other' }); other.forEach(it => og.append(opt(it.id, it.name + ' · ' + fi(it.g)))); sel.append(og); }
+    return sel;
+  }
+  function addItemRow(onAdd, filterFn, label) {
+    const sel = itemSelect(filterFn);
+    return el('div', { class: 'row wrap addrow' }, sel, el('button', { onclick: () => { if (sel.value) onAdd(sel.value); } }, label || 'Add'),
+      el('button', { class: 'quiet', onclick: () => { tab = 'gear'; render(); toast('Add the new item to your library, then come back to the Trip tab.'); } }, 'New item...'));
+  }
+
+  function personGearCard(t, P, R) {
+    const pid = P.id, list = t.personal[pid];
+    const byCat = {};
+    list.forEach((row, idx) => { const it = item(row.itemId); if (!it) return; (byCat[it.cat || 'Other'] = byCat[it.cat || 'Other'] || []).push({ row, it, idx }); });
+    const cats = Object.keys(byCat).sort((a, b) => GP.CATS.indexOf(a) - GP.CATS.indexOf(b));
+    const tplSel = el('select', {}, opt('', 'Add a whole kit list...'), S.templates.map(tp => opt(tp.id, tp.name)));
+    const groupLines = P.lines.filter(l => l.group);
+    const zones = Object.keys(GP.ZONES).filter(z => P.zones[z]);
+    return el('section', { class: 'card' },
+      el('details', { open: R.order.length <= 3 },
+        el('summary', {}, el('h2', { class: 'inline' }, P.name + "'s gear"), el('span', { class: 'sub' }, ' ' + list.length + ' items · base ' + ft(P.base_g) + ' · pack ' + ft(P.pack_g))),
+        el('div', { class: 'row wrap' },
+          field('Water carried (L)', el('input', { type: 'number', min: 0, step: 0.25, value: (t.water || {})[pid] !== undefined ? t.water[pid] : '', placeholder: String(P.person.water_l || S.settings.water_l), onchange: e => { t.water = t.water || {}; if (e.target.value === '') delete t.water[pid]; else t.water[pid] = GP.num(e.target.value); commit(); } })),
+          el('label', { class: 'chip' }, el('input', { type: 'checkbox', checked: P.waterInside, onchange: e => { t.waterInside = t.waterInside || {}; t.waterInside[pid] = e.target.checked; commit(); } }), ' Water rides inside the pack (reservoir)'),
+          el('span', { class: 'sub' }, 'Food: ' + ft(P.food_g) + ', ' + GP.fmtL(P.foodVol_l) + (t.foodOverride && t.foodOverride[pid] ? ' (food plan)' : ' (' + fi(P.food_g_day) + ' a day, People tab)'))
+        ),
+        el('div', { class: 'cols' },
+          el('div', {},
+            cats.length ? cats.map(cat => el('div', { class: 'catblock' }, el('h3', {}, cat),
+              byCat[cat].map(({ row, it }) => el('div', { class: 'irow' + (it.kind === 'worn' ? ' worn' : '') },
+                el('span', { class: 'iname' }, it.name, it.kind === 'worn' ? el('em', {}, ' worn') : null, it.ess ? el('em', { title: 'Ten essentials: ' + GP.ESSENTIALS[it.ess] }, ' ★') : null),
+                el('input', { class: 'qty', type: 'number', min: 1, step: 1, value: row.qty || 1, title: 'How many', onchange: e => { row.qty = Math.max(1, GP.num(e.target.value, 1)); commit(); } }),
+                el('span', { class: 'num' }, fi(GP.num(it.g) * (row.qty || 1))),
+                el('button', { class: 'x', title: 'Take off this list', onclick: () => { t.personal[pid] = list.filter(r => r !== row); commit(); } }, '×'))))) : el('p', { class: 'sub' }, 'Nothing on the list yet. Add a kit list or items below.'),
+            groupLines.length ? el('div', { class: 'catblock' }, el('h3', {}, 'Group gear ' + P.name + ' carries'), groupLines.map(l => el('div', { class: 'irow' }, el('span', { class: 'iname' }, l.item.name), el('span', {}), el('span', { class: 'num' }, fi(l.g)), el('span', {})))) : null,
+            addItemRow(id => { const ex = list.find(r => r.itemId === id); if (ex) ex.qty = (ex.qty || 1) + 1; else list.push({ itemId: id, qty: 1 }); commit(); }),
+            el('div', { class: 'row wrap' }, tplSel,
+              el('button', { onclick: () => {
+                const tp = GP.byId(S.templates, tplSel.value); if (!tp) return;
+                let added = 0;
+                tp.personal.forEach(id => { const m = /^(.*)\*(\d+)$/.exec(id); const iid = m ? m[1] : id, q = m ? +m[2] : 1; if (!item(iid) || list.find(r => r.itemId === iid)) return; list.push({ itemId: iid, qty: q }); added++; });
+                let gAdded = 0; t.group = t.group || [];
+                (tp.group || []).forEach(id => { if (!item(id) || t.group.find(r => r.itemId === id)) return; t.group.push({ itemId: id, qty: 1, carrier: null }); gAdded++; });
+                commit(); toast('Added ' + added + ' items' + (gAdded ? ' and ' + gAdded + ' group items' : '') + ' from "' + tp.name + '".');
+              } }, 'Add kit'),
+              el('button', { class: 'quiet', onclick: () => {
+                const n = prompt('Save ' + P.name + "'s list (and this trip's group gear) as a kit list named:", t.trip_type || 'My kit'); if (!n) return;
+                S.templates.push({ id: GP.uid('tpl_'), name: n, personal: list.map(r => r.itemId + ((r.qty || 1) > 1 ? '*' + r.qty : '')), group: (t.group || []).map(r => r.itemId) });
+                commit(); toast('Saved kit list "' + n + '".');
+              } }, 'Save as kit list'),
+              list.length ? el('button', { class: 'quiet', onclick: () => { if (confirm('Clear ' + P.name + "'s list for this trip?")) { t.personal[pid] = []; commit(); } } }, 'Clear list') : null)
+          ),
+          el('div', {},
+            el('h3', {}, 'How to load ' + P.name + "'s pack"),
+            zones.map(z => el('div', { class: 'zone z-' + z },
+              el('div', { class: 'zhead' }, el('b', {}, GP.ZONES[z].name), el('span', {}, ft(P.zones[z].g) + (z !== 'worn' && P.zones[z].l > 0.05 ? ' · ' + GP.fmtL(P.zones[z].l) : ''))),
+              el('div', { class: 'sub' }, GP.ZONES[z].tip),
+              el('div', { class: 'znames' }, P.zones[z].names.join(', '))))
+          )
+        )
+      )
+    );
+  }
+
+  /* ---------- Gear library ---------- */
+  function viewGear(main) {
+    const used = {};
+    S.trips.forEach(t => { Object.values(t.personal || {}).forEach(l => l.forEach(r => { used[r.itemId] = (used[r.itemId] || 0) + 1; })); (t.group || []).forEach(r => { used[r.itemId] = (used[r.itemId] || 0) + 1; }); });
+    const q = gearFilter.q.toLowerCase();
+    const list = S.items.filter(it => (!gearFilter.cat || it.cat === gearFilter.cat) && (!q || (it.name + ' ' + (it.notes || '')).toLowerCase().includes(q)))
+      .sort((a, b) => (GP.CATS.indexOf(a.cat) - GP.CATS.indexOf(b.cat)) || a.name.localeCompare(b.name));
+    const totalG = S.items.filter(it => !it.retired).length;
+    main.append(el('section', { class: 'card' },
+      el('h2', {}, 'Gear library (' + totalG + ' items)'),
+      el('p', { class: 'note' }, 'Everything you own, entered once and reused on every trip. Type weights as "14.1 oz", "400 g" or "1 lb 2 oz"; a bare number means ' + defUnit() + '. ' +
+        'The starting weights are typical values, not yours, so weigh your gear and replace them. Changes save as you leave each box.'),
+      el('div', { class: 'bar' },
+        el('input', { type: 'search', placeholder: 'Search', value: gearFilter.q, oninput: e => { gearFilter.q = e.target.value; const c = e.target.selectionStart; render(); const s = document.querySelector('input[type=search]'); s.focus(); s.setSelectionRange(c, c); } }),
+        el('select', { onchange: e => { gearFilter.cat = e.target.value; render(); } }, opt('', 'All categories', !gearFilter.cat), GP.CATS.map(c => opt(c, c, gearFilter.cat === c))),
+        el('button', { class: 'primary', onclick: () => { const it = { id: GP.uid('i'), name: 'New item', cat: gearFilter.cat || 'Other', g: 0, l: 0.1, kind: 'base', zone: 'top', qty: 1, notes: '' }; S.items.unshift(it); gearFilter.q = ''; commit(); const f = document.querySelector('.gear tbody input'); if (f) { f.focus(); f.select(); } } }, 'Add item')
+      ),
+      el('div', { class: 'scroll' }, el('table', { class: 'gear' },
+        el('thead', {}, el('tr', {}, ['Item', 'Category', 'Weight', 'Volume (L)', 'Type', 'Spot in pack', 'Ten essentials', 'Group gear', 'Swap group', 'Pack holds (L)', 'Canister holds (L)', 'Notes', 'Trips', ''].map(hd => el('th', {}, hd)))),
+        el('tbody', {}, list.map(it => gearRow(it, used[it.id] || 0)))
+      )),
+      el('details', { class: 'note' }, el('summary', {}, 'What the columns do'),
+        el('ul', {},
+          el('li', {}, el('b', {}, 'Volume: '), 'rough packed size in liters. A 1 L water bottle is 1 L; a stuffed 20°F quilt is about 5 to 7 L. It only needs to be roughly right.'),
+          el('li', {}, el('b', {}, 'Type: '), 'packed gear counts toward base weight; worn counts only toward skin-out; consumable counts toward pack weight but not base weight.'),
+          el('li', {}, el('b', {}, 'Spot in pack: '), 'where it usually rides. Drives the "How to load" view. "Outside" items do not take pack space.'),
+          el('li', {}, el('b', {}, 'Group gear: '), 'tick for things one person can carry for everyone. "Share as" names the kind (Stove, Water filter) so the planner can spot two people bringing one each.'),
+          el('li', {}, el('b', {}, 'Swap group: '), 'give two items the same word (pad, canister, pack) and the planner will suggest the lighter one when it still works.'),
+          el('li', {}, el('b', {}, 'Pack holds / Canister holds: '), 'fill in only for packs (stated liters) and bear canisters (inside volume).'),
+          el('li', {}, el('b', {}, 'Retire: '), 'hides gear you no longer use from the pick lists without deleting its history.')))
+    ));
+  }
+
+  function gearRow(it, nUsed) {
+    const set = (k, v) => { it[k] = v; commit(); };
+    const txt = (k, w) => el('input', { value: it[k] || '', style: w ? 'width:' + w : null, onchange: e => set(k, e.target.value.trim()) });
+    const numIn = (k, step) => el('input', { type: 'number', min: 0, step: step || 0.1, value: it[k] || '', class: 'n', onchange: e => set(k, e.target.value === '' ? 0 : GP.num(e.target.value)) });
+    return el('tr', { class: it.retired ? 'retired' : '' },
+      el('td', {}, el('input', { value: it.name, class: 'wide', onchange: e => set('name', e.target.value.trim() || 'Unnamed') })),
+      el('td', {}, el('select', { onchange: e => set('cat', e.target.value) }, GP.CATS.map(c => opt(c, c, it.cat === c)), GP.CATS.includes(it.cat) ? null : opt(it.cat, it.cat, true))),
+      el('td', {}, el('input', { value: fi(it.g), class: 'w', onchange: e => { const g = GP.parseWeight(e.target.value, defUnit()); if (g === null) { toast('Could not read that weight. Try "14.1 oz" or "400 g".', true); render(); return; } set('g', Math.round(g * 10) / 10); } })),
+      el('td', {}, numIn('l', 0.1)),
+      el('td', {}, el('select', { onchange: e => set('kind', e.target.value) }, opt('base', 'Packed', !it.kind || it.kind === 'base'), opt('worn', 'Worn', it.kind === 'worn'), opt('consumable', 'Consumable', it.kind === 'consumable'))),
+      el('td', {}, el('select', { onchange: e => set('zone', e.target.value) }, ['lid', 'top', 'core', 'bottom', 'outside'].map(z => opt(z, { lid: 'Lid/pockets', top: 'Top', core: 'Middle, by back', bottom: 'Bottom', outside: 'Outside' }[z], (it.zone || 'top') === z)))),
+      el('td', {}, el('select', { onchange: e => set('ess', e.target.value || undefined) }, opt('', '-', !it.ess), Object.keys(GP.ESSENTIALS).map(k => opt(k, GP.ESSENTIALS[k], it.ess === k)))),
+      el('td', { class: 'nowrap' }, el('input', { type: 'checkbox', checked: !!it.shareable, onchange: e => set('shareable', e.target.checked) }), it.shareable ? el('input', { value: it.share_as || '', placeholder: 'share as', style: 'width:7em', onchange: e => set('share_as', e.target.value.trim()) }) : null),
+      el('td', {}, txt('swap', '6em')),
+      el('td', {}, numIn('capacity_l', 1)),
+      el('td', {}, numIn('holds_l', 0.1)),
+      el('td', {}, txt('notes', '12em')),
+      el('td', { class: 'num' }, nUsed || ''),
+      el('td', { class: 'nowrap' },
+        el('button', { class: 'quiet small', title: it.retired ? 'Show in pick lists again' : 'Hide from pick lists', onclick: () => set('retired', !it.retired) }, it.retired ? 'Unretire' : 'Retire'),
+        el('button', { class: 'x', title: 'Delete', onclick: () => {
+          if (nUsed && !confirm(it.name + ' is on ' + nUsed + ' trip list(s). Delete it from the library and those lists?')) return;
+          if (!nUsed && !confirm('Delete ' + it.name + '?')) return;
+          S.items = S.items.filter(x => x !== it);
+          S.trips.forEach(t => { Object.keys(t.personal || {}).forEach(k => { t.personal[k] = t.personal[k].filter(r => r.itemId !== it.id); }); t.group = (t.group || []).filter(r => r.itemId !== it.id); });
+          commit();
+        } }, '×'))
+    );
+  }
+
+  /* ---------- People ---------- */
+  function viewPeople(main) {
+    main.append(el('section', { class: 'card' }, el('h2', {}, 'People'),
+      el('p', { class: 'note' }, 'Everyone you plan trips with. Body weight is only used for the % of body weight check and for balancing group gear; it stays in this browser.'),
+      el('div', { class: 'people' }, S.people.map(p => {
+        const set = (k, v) => { p[k] = v; commit(); };
+        return el('div', { class: 'pcard edit' },
+          field('Name', el('input', { value: p.name, onchange: e => set('name', e.target.value.trim() || 'Someone') })),
+          field('Body weight (lb)', el('input', { type: 'number', min: 0, value: p.body_lb || '', onchange: e => set('body_lb', GP.num(e.target.value)) })),
+          field('Comfortable max pack weight (lb)', el('input', { type: 'number', min: 0, value: p.max_lb || '', onchange: e => set('max_lb', GP.num(e.target.value)) })),
+          field('Food per day', el('input', { value: fi(p.food_g_day || S.settings.food_g_day), onchange: e => { const g = GP.parseWeight(e.target.value, defUnit()); if (g === null) return toast('Could not read that weight.', true); set('food_g_day', g); } })),
+          field('Food volume per day (L)', el('input', { type: 'number', min: 0, step: 0.1, value: p.food_l_day || S.settings.food_l_day, title: 'About 1.6 to 2.2 L for a typical day of repackaged backpacking food.', onchange: e => set('food_l_day', GP.num(e.target.value)) })),
+          field('Water usually carried (L)', el('input', { type: 'number', min: 0, step: 0.25, value: p.water_l || S.settings.water_l, onchange: e => set('water_l', GP.num(e.target.value)) })),
+          el('label', { class: 'chip' }, el('input', { type: 'checkbox', checked: !!p.water_inside, onchange: e => set('water_inside', e.target.checked) }), ' Uses a reservoir inside the pack'),
+          field('Notes', el('input', { value: p.notes || '', onchange: e => set('notes', e.target.value) })),
+          el('button', { class: 'quiet', onclick: () => {
+            if (!confirm('Remove ' + p.name + '? Their lists on trips go too.')) return;
+            S.people = S.people.filter(x => x !== p);
+            S.trips.forEach(t => { t.people = t.people.filter(x => x !== p.id); delete (t.personal || {})[p.id]; (t.group || []).forEach(g => { if (g.carrier === p.id) g.carrier = null; }); });
+            commit();
+          } }, 'Remove person'));
+      })),
+      el('button', { class: 'primary', onclick: () => { S.people.push({ id: GP.uid('p'), name: 'New person', body_lb: 0, max_lb: 0, food_g_day: S.settings.food_g_day, food_l_day: S.settings.food_l_day, water_l: S.settings.water_l }); commit(); } }, 'Add person')
+    ));
+  }
+
+  /* ---------- Checklist ---------- */
+  function viewChecklist(main) {
+    const t = T(); const R = GP.computeTrip(S, t); t.checked = t.checked || {};
+    const total = [], done = [];
+    const box = (key, label, extra) => { total.push(key); if (t.checked[key]) done.push(key); return el('label', { class: 'citem' + (t.checked[key] ? ' done' : '') }, el('input', { type: 'checkbox', checked: !!t.checked[key], onchange: e => { if (e.target.checked) t.checked[key] = true; else delete t.checked[key]; commit(); } }), ' ', label, extra ? el('span', { class: 'sub' }, ' ' + extra) : null); };
+    const sections = R.order.map(pid => {
+      const P = R.people[pid]; const byCat = {};
+      P.lines.forEach(l => { const c = l.group ? 'Group gear' : (l.item.cat || 'Other'); (byCat[c] = byCat[c] || []).push(l); });
+      const cats = Object.keys(byCat).sort((a, b) => (a === 'Group gear') - (b === 'Group gear') || GP.CATS.indexOf(a) - GP.CATS.indexOf(b));
+      return el('div', { class: 'clist' }, el('h2', {}, P.name, el('span', { class: 'sub' }, ' · pack ' + ft(P.pack_g))),
+        cats.map(c => el('div', { class: 'catblock' }, el('h3', {}, c), byCat[c].map(l => box(pid + ':' + l.item.id, l.item.name + (l.qty > 1 ? ' x' + l.qty : ''), fi(l.g))))),
+        el('div', { class: 'catblock' }, el('h3', {}, 'Consumables'),
+          box(pid + ':food', 'Food for ' + GP.round(R.food_days, 1) + ' days', ft(P.food_g) + ', ' + GP.fmtL(P.foodVol_l)),
+          box(pid + ':water', 'Water: ' + GP.round(P.water_l, 1) + ' L', ft(P.water_g))));
+    });
+    main.append(el('section', { class: 'card noprint-pad' },
+      el('div', { class: 'bar noprint' }, el('h2', { class: 'inline' }, 'Packing checklist: ' + t.name),
+        el('button', { class: 'primary', onclick: () => window.print() }, 'Print'),
+        el('button', { class: 'quiet', onclick: () => { if (confirm('Untick everything?')) { t.checked = {}; commit(); } } }, 'Untick all')),
+      el('h1', { class: 'printonly' }, t.name + ' · ' + t.days + ' days'),
+      el('div', { class: 'checkgrid' }, sections)
+    ));
+    const prog = el('p', { class: 'note noprint' }, done.length + ' of ' + total.length + ' packed.');
+    main.firstChild.insertBefore(prog, main.firstChild.children[1]);
+  }
+
+  /* ---------- After the trip ---------- */
+  function viewReview(main) {
+    const t = T(); const R = GP.computeTrip(S, t); t.review = t.review || {};
+    const seen = new Map();
+    R.order.forEach(pid => R.people[pid].lines.forEach(l => { if (!l.synthetic && !seen.has(l.item.id)) seen.set(l.item.id, l.item); }));
+    const items = [...seen.values()].sort((a, b) => (GP.CATS.indexOf(a.cat) - GP.CATS.indexOf(b.cat)) || a.name.localeCompare(b.name));
+    const choice = (it, v, label) => el('label', { class: 'chip' + (t.review[it.id] === v ? ' on' : '') }, el('input', { type: 'radio', name: 'rv' + it.id, checked: t.review[it.id] === v, onchange: () => { t.review[it.id] = v; commit(); } }), ' ' + label);
+    main.append(el('section', { class: 'card' }, el('h2', {}, 'After the trip: ' + t.name),
+      el('p', { class: 'note' }, 'Mark what got used. After two trips where something sat unused, the planner suggests leaving it home (it never suggests dropping a ten-essentials item).'),
+      el('table', { class: 'list' }, items.map(it => el('tr', {}, el('td', {}, it.name), el('td', { class: 'num' }, fi(it.g)),
+        el('td', {}, choice(it, 'used', 'Used'), choice(it, 'unused', "Didn't use"), choice(it, 'wished', 'Wanted a better one'),
+          t.review[it.id] ? el('button', { class: 'x', title: 'Clear', onclick: () => { delete t.review[it.id]; commit(); } }, '×') : null)))),
+      field('Wish I had brought / notes for next time', el('textarea', { rows: 3, value: t.reviewNotes || '', onchange: e => { t.reviewNotes = e.target.value; save(); } }))
+    ));
+  }
+
+  /* ---------- Data and settings ---------- */
+  function viewData(main) {
+    const st = S.settings, t = T();
+    const set = (k, v) => { st[k] = v; commit(); };
+    main.append(el('section', { class: 'card' }, el('h2', {}, 'Settings'),
+      el('div', { class: 'grid4' },
+        field('Units', el('select', { onchange: e => set('units', e.target.value) }, opt('imperial', 'Ounces and pounds', st.units !== 'metric'), opt('metric', 'Grams and kilograms', st.units === 'metric'))),
+        field('Base weight target (lb)', el('input', { type: 'number', min: 0, step: 0.5, value: st.base_target_lb, onchange: e => set('base_target_lb', GP.num(e.target.value)) })),
+        field('Pack weight limit (% of body weight)', el('input', { type: 'number', min: 5, max: 40, value: st.pct_body_max, onchange: e => set('pct_body_max', GP.num(e.target.value, 20)) })),
+        field('Usable share of pack liters', el('input', { type: 'number', min: 0.5, max: 1, step: 0.05, value: st.pack_efficiency, title: 'Gear never packs perfectly. 0.85 means you can use about 85% of the stated liters.', onchange: e => set('pack_efficiency', Math.min(1, Math.max(0.5, GP.num(e.target.value, 0.85)))) })),
+        field('Default fuel per person per day (g)', el('input', { type: 'number', min: 0, value: st.fuel_g_per_person_day, onchange: e => set('fuel_g_per_person_day', GP.num(e.target.value)) }))
+      )));
+
+    main.append(el('section', { class: 'card' }, el('h2', {}, 'Backups'),
+      el('p', { class: 'note' }, 'Everything is saved in this browser on this computer. Browser cleanup can erase it, so save a backup file now and then (keep it in this folder).'),
+      el('div', { class: 'bar' },
+        el('button', { class: 'primary', onclick: () => { S.lastBackup = today(); save(); download('gear-planner-backup-' + today() + '.json', JSON.stringify(S, null, 1)); render(); } }, 'Save backup file'),
+        el('button', { onclick: () => pickFile('.json', txt => { const d = JSON.parse(txt); if (!d.items || !d.trips) throw new Error('That is not a gear planner backup.'); if (!confirm('Replace everything here with this backup?')) return; S = d; migrate(); commit(); toast('Backup loaded.'); }) }, 'Load backup file'),
+        el('button', { class: 'quiet', onclick: () => { if (!confirm('Start over with the sample data? Save a backup first if you want to keep your entries.')) return; S = clone(GP_SEED); S.trips.forEach(t => GP.balance(S, t, S.settings.balance_basis)); commit(); toast('Sample data restored.'); } }, 'Start over with sample data')
+      )));
+
+    main.append(el('section', { class: 'card' }, el('h2', {}, 'Gear lists from other tools'),
+      el('p', { class: 'note' }, 'LighterPack: on lighterpack.com use "Export to CSV", then import the file here. Items are added to your library (duplicates by name are skipped).'),
+      el('div', { class: 'bar' },
+        el('button', { onclick: () => pickFile('.csv,text/csv', txt => {
+          const got = GP.readLighterPack(txt); const names = new Set(S.items.map(i => i.name.toLowerCase()));
+          const fresh = got.filter(i => !names.has(i.name.toLowerCase())); S.items.push(...fresh); commit();
+          toast('Added ' + fresh.length + ' items' + (got.length - fresh.length ? ' (' + (got.length - fresh.length) + ' already there)' : '') + '. Check their volumes on the Gear tab.');
+        }) }, 'Import LighterPack CSV'),
+        el('button', { onclick: () => download('gear-library-' + today() + '.csv', GP.toLighterPackCSV(S), 'text/csv') }, 'Export library as CSV')
+      )));
+
+    const R = GP.computeTrip(S, t);
+    main.append(el('section', { class: 'card' }, el('h2', {}, 'Send weights to the Sierra route planner'),
+      el('p', { class: 'note' }, 'The route planner paces each day by pack weight. These four numbers come from "' + t.name + '". Save the file into the trip folder and ask desktop Claude to use it as that trip\'s settings, or copy the numbers by hand.'),
+      R.order.map(pid => { const js = JSON.stringify(GP.routeSettings(R, pid), null, 2); return el('div', { class: 'row wrap' }, el('b', {}, R.people[pid].name), el('code', {}, js.replace(/\s+/g, ' ')),
+        el('button', { class: 'small', onclick: () => download('route-settings-' + safeName(R.people[pid].name) + '.json', js) }, 'Save file')); })
+    ));
+  }
+
+  /* ---------- Help ---------- */
+  function viewHelp(main) {
+    main.append(el('section', { class: 'card prose' }, el('h2', {}, 'How to use the gear planner'),
+      el('ol', {},
+        el('li', {}, el('b', {}, 'Gear library: '), 'enter each piece of gear once, with its weight and a rough volume. The sample items are typical weights; replace them with your scale\'s numbers.'),
+        el('li', {}, el('b', {}, 'People: '), 'add who you hike with, their body weight, food per day and how much water they usually carry.'),
+        el('li', {}, el('b', {}, 'Trip: '), 'set days, tick who is going, then build each person\'s list from a kit list ("Add kit") or item by item. Shared items go under Group gear.'),
+        el('li', {}, el('b', {}, 'Balance group gear: '), 'spreads tent, stove, filter, fuel and the like so everyone carries a similar share. Tick "keep" on anything that has to stay with a person.'),
+        el('li', {}, el('b', {}, 'Read the suggestions: '), 'overloaded packs, food that won\'t fit the canister, a missing ten essential, two people bringing the same stove, a lighter swap already in your library, and gear you keep not using.'),
+        el('li', {}, el('b', {}, 'Checklist: '), 'print it or tick items off on screen while packing.'),
+        el('li', {}, el('b', {}, 'After the trip: '), 'mark what you used. It feeds the "leave it home?" suggestions.')),
+      el('h3', {}, 'Working with your other planners'),
+      el('ul', {},
+        el('li', {}, el('b', {}, 'Route planner: '), 'on the Trip tab, "Import route" reads a route planner trip.json and sets the days, and reports the longest gap between water. Under Data, "Send weights to the route planner" writes base weight, food per day, water and body weight in the route planner\'s own setting names.'),
+        el('li', {}, el('b', {}, 'Food planner: '), '"Import food plan" reads a food plan file (format described in FORMATS.md) and uses its real food weights and volumes for each person.')),
+      el('h3', {}, 'Numbers it uses'),
+      el('ul', {},
+        el('li', {}, 'Pack weight = base weight + food + water + fuel. Worn and carried items (shoes, poles, the clothes you hike in) are only in skin-out weight.'),
+        el('li', {}, 'Food and fuel go down evenly each day; water stays the same because you refill.'),
+        el('li', {}, 'Food goes in the bear canister first; whatever doesn\'t fit takes pack space and is flagged.'),
+        el('li', {}, 'Fuel canisters are picked to cover people × days × grams per person-day with the least weight.'),
+        el('li', {}, 'Default food is 1.75 lb and 1.9 L per person per day; change it per person.'))
+    ));
+  }
+
+  /* ---------- start ---------- */
+  window.addEventListener('DOMContentLoaded', () => { load(); render(); });
+  window.GP_APP = { get state() { return S; }, render: render, setTab: k => { tab = k; render(); } };
+})();
+
+</script>
+</body>
+</html>

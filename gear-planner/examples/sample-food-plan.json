@@ -1,0 +1,12 @@
+{
+  "format": "backpacking-food-plan",
+  "version": 1,
+  "title": "Sample Emigrant menu (made-up numbers for testing)",
+  "days": 5,
+  "people": [
+    { "name": "Andrew", "total_lb": 8.2, "volume_l": 9.0 },
+    { "name": "Hiker 2", "total_g": 3300, "volume_l": 8.1 },
+    { "name": "Hiker 3", "total_oz": 160, "volume_l": 10.6 }
+  ],
+  "fuel_g_total": 280
+}
