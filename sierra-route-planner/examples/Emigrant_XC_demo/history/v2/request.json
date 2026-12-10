@@ -1,0 +1,16 @@
+{
+ "area": "emigrant",
+ "start": "Emigrant Meadow Lake",
+ "via": [
+  "Lewis Lakes",
+  "Buck Lakes",
+  "Karls Lake",
+  "Pingree Lake",
+  "Big Lake"
+ ],
+ "end": "Hyatt Lake",
+ "loop": false,
+ "name": "Emigrant XC demo",
+ "gps_prefix": null,
+ "alternatives": 2
+}

@@ -1,0 +1,399 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="sierra-route-planner" xmlns="http://www.topografix.com/GPX/1/1" xmlns:gpxx="http://www.garmin.com/xmlschemas/GpxExtensions/v3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd http://www.garmin.com/xmlschemas/GpxExtensions/v3 http://www8.garmin.com/xmlschemas/GpxExtensionsv3.xsd">
+<metadata><name>Emigrant XC demo</name><desc>Emigrant XC demo: one track per day, waypoints prefixed EXD.</desc><time>2026-12-08T04:37:58Z</time></metadata>
+<wpt lat="38.201448" lon="-119.646436"><ele>2866.4</ele><name>EXD Start</name><cmt>Emigrant XC demo: start, Emigrant Meadow Lake.</cmt><desc>Emigrant XC demo: start, Emigrant Meadow Lake.</desc><sym>Trail Head</sym></wpt>
+<wpt lat="38.120946" lon="-119.835309"><ele>2257.5</ele><name>EXD Exit</name><cmt>Emigrant XC demo: exit, Hyatt Lake.</cmt><desc>Emigrant XC demo: exit, Hyatt Lake.</desc><sym>Trail Head</sym></wpt>
+<wpt lat="38.210377" lon="-119.711166"><ele>2949.8</ele><name>EXD D1 Camp</name><cmt>Day 1 camp. 0.1 mi SE of Black Hawk Lake. Water 315 ft (Black Hawk Lake).</cmt><desc>Day 1 camp. 0.1 mi SE of Black Hawk Lake. Water 315 ft (Black Hawk Lake).</desc><sym>Campground</sym></wpt>
+<wpt lat="38.204798" lon="-119.671564"><name>EXD D1 Lunch</name><cmt>Day 1 lunch and water stop, mile 1.9. Water 464 ft (Mosquito Lake).</cmt><desc>Day 1 lunch and water stop, mile 1.9. Water 464 ft (Mosquito Lake).</desc><sym>Picnic Area</sym></wpt>
+<wpt lat="38.161950" lon="-119.742065"><ele>2540.6</ele><name>EXD D2 Camp</name><cmt>Day 2 camp. 0.1 mi W of Buck Lakes. Water 203 ft (unnamed water).</cmt><desc>Day 2 camp. 0.1 mi W of Buck Lakes. Water 203 ft (unnamed water).</desc><sym>Campground</sym></wpt>
+<wpt lat="38.205131" lon="-119.733409"><name>EXD D2 Lunch</name><cmt>Day 2 lunch and water stop, mile 7.2. Water 764 ft (unnamed water).</cmt><desc>Day 2 lunch and water stop, mile 7.2. Water 764 ft (unnamed water).</desc><sym>Picnic Area</sym></wpt>
+<wpt lat="38.144475" lon="-119.761091"><ele>2534.5</ele><name>EXD D3 Camp</name><cmt>Day 3 camp. 0.1 mi SE of Karls Lake. Water 209 ft (unnamed water).</cmt><desc>Day 3 camp. 0.1 mi SE of Karls Lake. Water 209 ft (unnamed water).</desc><sym>Campground</sym></wpt>
+<wpt lat="38.134725" lon="-119.801791"><ele>2471.2</ele><name>EXD D4 Camp</name><cmt>Day 4 camp. 0.2 mi W of Pingree Lake. Water 209 ft (unnamed water).</cmt><desc>Day 4 camp. 0.2 mi W of Pingree Lake. Water 209 ft (unnamed water).</desc><sym>Campground</sym></wpt>
+<wpt lat="38.206551" lon="-119.665804"><ele>2984.0</ele><name>EXD Crux mi 1.6</name><cmt>0.5 mi NE of Mosquito Lake. 9,790 ft. Max map slope 20 deg: class 1 terrain on the map. Verify.</cmt><desc>0.5 mi NE of Mosquito Lake. 9,790 ft. Max map slope 20 deg: class 1 terrain on the map. Verify.</desc><sym>Summit</sym></wpt>
+<wpt lat="38.208466" lon="-119.706127"><ele>3054.1</ele><name>EXD Crux mi 4.2</name><cmt>0.2 mi NE of Black Hawk Mountain. 10,020 ft. Max map slope 27 deg: class 2 likely. Verify.</cmt><desc>0.2 mi NE of Black Hawk Mountain. 10,020 ft. Max map slope 27 deg: class 2 likely. Verify.</desc><sym>Summit</sym></wpt>
+<wpt lat="38.220223" lon="-119.729520"><ele>2849.7</ele><name>EXD Crux mi 5.9</name><cmt>0.1 mi NW of Lewis Lakes. 9,349 ft. Max map slope 35 deg: steep class 2, maybe 3: check. Verify.</cmt><desc>0.1 mi NW of Lewis Lakes. 9,349 ft. Max map slope 35 deg: steep class 2, maybe 3: check. Verify.</desc><sym>Summit</sym></wpt>
+<wpt lat="38.213801" lon="-119.726710"><ele>3014.7</ele><name>EXD Crux mi 6.5</name><cmt>0.4 mi S of Lewis Lakes. 9,891 ft. Max map slope 23 deg: class 1 terrain on the map. Verify.</cmt><desc>0.4 mi S of Lewis Lakes. 9,891 ft. Max map slope 23 deg: class 1 terrain on the map. Verify.</desc><sym>Summit</sym></wpt>
+<wpt lat="38.156937" lon="-119.748382"><ele>2609.4</ele><name>EXD Crux mi 11.7</name><cmt>0.5 mi SW of Buck Lakes. 8,561 ft. Max map slope 14 deg: class 1 terrain on the map. Verify.</cmt><desc>0.5 mi SW of Buck Lakes. 8,561 ft. Max map slope 14 deg: class 1 terrain on the map. Verify.</desc><sym>Summit</sym></wpt>
+<wpt lat="38.120346" lon="-119.826561"><ele>2333.6</ele><name>EXD Crux mi 18.8</name><cmt>0.5 mi E of Hyatt Lake. 7,656 ft. Max map slope 16 deg: class 1 terrain on the map. Verify.</cmt><desc>0.5 mi E of Hyatt Lake. 7,656 ft. Max map slope 16 deg: class 1 terrain on the map. Verify.</desc><sym>Summit</sym></wpt>
+<wpt lat="38.200530" lon="-119.651198"><name>EXD H2O mi 0.6</name><cmt>Perennial water: North Fork Cherry Creek.</cmt><desc>Perennial water: North Fork Cherry Creek.</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.203030" lon="-119.654200"><name>EXD H2O mi 0.9</name><cmt>Perennial water: unnamed water.</cmt><desc>Perennial water: unnamed water.</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.202984" lon="-119.674067"><name>EXD H2O mi 2.1</name><cmt>Perennial water: Mosquito Lake.</cmt><desc>Perennial water: Mosquito Lake.</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.206272" lon="-119.683950"><name>EXD H2O mi 2.9</name><cmt>Perennial water: unnamed water.</cmt><desc>Perennial water: unnamed water.</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.211306" lon="-119.711885"><name>EXD H2O mi 4.6</name><cmt>Perennial water: Black Hawk Lake.</cmt><desc>Perennial water: Black Hawk Lake.</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.217519" lon="-119.723765"><name>EXD H2O mi 5.4</name><cmt>Perennial water: Lewis Lakes.</cmt><desc>Perennial water: Lewis Lakes.</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.218189" lon="-119.729786"><name>EXD H2O mi 6.1</name><cmt>Perennial water: Lewis Lakes.</cmt><desc>Perennial water: Lewis Lakes.</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.173027" lon="-119.742309"><name>EXD H2O mi 9.6</name><cmt>Perennial water: unnamed water.</cmt><desc>Perennial water: unnamed water.</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.165027" lon="-119.749199"><name>EXD H2O mi 10.4</name><cmt>Perennial water: unnamed water.</cmt><desc>Perennial water: unnamed water.</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.163033" lon="-119.747755"><name>EXD H2O mi 10.6</name><cmt>Perennial water: unnamed water.</cmt><desc>Perennial water: unnamed water.</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.162633" lon="-119.741749"><name>EXD H2O mi 11.0</name><cmt>Perennial water: unnamed water.</cmt><desc>Perennial water: unnamed water.</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.154032" lon="-119.757002"><name>EXD H2O mi 12.2</name><cmt>Perennial water: unnamed water.</cmt><desc>Perennial water: unnamed water.</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.152921" lon="-119.763977"><name>EXD H2O mi 12.6</name><cmt>Perennial water: Buck Meadow Creek.</cmt><desc>Perennial water: Buck Meadow Creek.</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.140908" lon="-119.763353"><name>EXD H2O mi 13.9</name><cmt>Perennial water: unnamed water.</cmt><desc>Perennial water: unnamed water.</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.132552" lon="-119.796575"><name>EXD H2O mi 15.8</name><cmt>Perennial water: unnamed water.</cmt><desc>Perennial water: unnamed water.</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.124242" lon="-119.799337"><name>EXD H2O mi 17.1</name><cmt>Perennial water: Big Lake.</cmt><desc>Perennial water: Big Lake.</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.120542" lon="-119.829648"><name>EXD H2O mi 19.0</name><cmt>Perennial water: unnamed water.</cmt><desc>Perennial water: unnamed water.</desc><sym>Drinking Water</sym></wpt>
+<wpt lat="38.120946" lon="-119.835309"><name>EXD H2O mi 19.3</name><cmt>Perennial water: Hyatt Lake.</cmt><desc>Perennial water: Hyatt Lake.</desc><sym>Drinking Water</sym></wpt>
+<trk><name>Emigrant XC demo D1</name><cmt>Day 1: 4.5 mi, +1,222 ft / -810 ft, about 3.7 h moving.</cmt><desc>Day 1: 4.5 mi, +1,222 ft / -810 ft, about 3.7 h moving.</desc><extensions><gpxx:TrackExtension><gpxx:DisplayColor>Red</gpxx:DisplayColor></gpxx:TrackExtension></extensions><trkseg>
+<trkpt lat="38.201448" lon="-119.646436"><ele>2866.4</ele></trkpt>
+<trkpt lat="38.201062" lon="-119.645565"><ele>2866.9</ele></trkpt>
+<trkpt lat="38.200522" lon="-119.645546"><ele>2867.2</ele></trkpt>
+<trkpt lat="38.200256" lon="-119.645365"><ele>2867.1</ele></trkpt>
+<trkpt lat="38.200121" lon="-119.645360"><ele>2867.1</ele></trkpt>
+<trkpt lat="38.199978" lon="-119.645697"><ele>2867.2</ele></trkpt>
+<trkpt lat="38.199704" lon="-119.645859"><ele>2867.1</ele></trkpt>
+<trkpt lat="38.198624" lon="-119.645819"><ele>2867.5</ele></trkpt>
+<trkpt lat="38.197914" lon="-119.647335"><ele>2870.3</ele></trkpt>
+<trkpt lat="38.198033" lon="-119.648025"><ele>2867.8</ele></trkpt>
+<trkpt lat="38.198161" lon="-119.648372"><ele>2866.9</ele></trkpt>
+<trkpt lat="38.198959" lon="-119.648914"><ele>2868.3</ele></trkpt>
+<trkpt lat="38.199754" lon="-119.649628"><ele>2873.5</ele></trkpt>
+<trkpt lat="38.200275" lon="-119.650504"><ele>2871.2</ele></trkpt>
+<trkpt lat="38.200657" lon="-119.651545"><ele>2868.1</ele></trkpt>
+<trkpt lat="38.201444" lon="-119.652601"><ele>2877.1</ele></trkpt>
+<trkpt lat="38.202243" lon="-119.653144"><ele>2880.6</ele></trkpt>
+<trkpt lat="38.203030" lon="-119.654200"><ele>2867.3</ele></trkpt>
+<trkpt lat="38.203288" lon="-119.654724"><ele>2865.9</ele></trkpt>
+<trkpt lat="38.203416" lon="-119.655071"><ele>2866.2</ele></trkpt>
+<trkpt lat="38.203404" lon="-119.655584"><ele>2866.6</ele></trkpt>
+<trkpt lat="38.204168" lon="-119.657667"><ele>2867.1</ele></trkpt>
+<trkpt lat="38.205479" lon="-119.659428"><ele>2884.7</ele></trkpt>
+<trkpt lat="38.206116" lon="-119.661164"><ele>2903.5</ele></trkpt>
+<trkpt lat="38.206085" lon="-119.662533"><ele>2930.2</ele></trkpt>
+<trkpt lat="38.206594" lon="-119.663922"><ele>2952.1</ele></trkpt>
+<trkpt lat="38.206551" lon="-119.665804"><ele>2984.0</ele></trkpt>
+<trkpt lat="38.206806" lon="-119.666499"><ele>2980.1</ele></trkpt>
+<trkpt lat="38.206377" lon="-119.667511"><ele>2966.4</ele></trkpt>
+<trkpt lat="38.206362" lon="-119.668196"><ele>2953.1</ele></trkpt>
+<trkpt lat="38.206072" lon="-119.669041"><ele>2939.3</ele></trkpt>
+<trkpt lat="38.205215" lon="-119.671065"><ele>2921.7</ele></trkpt>
+<trkpt lat="38.203270" lon="-119.673392"><ele>2918.7</ele></trkpt>
+<trkpt lat="38.202552" lon="-119.675250"><ele>2918.8</ele></trkpt>
+<trkpt lat="38.202278" lon="-119.675411"><ele>2919.3</ele></trkpt>
+<trkpt lat="38.201861" lon="-119.675910"><ele>2922.4</ele></trkpt>
+<trkpt lat="38.201147" lon="-119.677596"><ele>2929.4</ele></trkpt>
+<trkpt lat="38.201131" lon="-119.678281"><ele>2929.2</ele></trkpt>
+<trkpt lat="38.201382" lon="-119.679146"><ele>2922.5</ele></trkpt>
+<trkpt lat="38.201910" lon="-119.679680"><ele>2907.8</ele></trkpt>
+<trkpt lat="38.201906" lon="-119.679851"><ele>2901.8</ele></trkpt>
+<trkpt lat="38.202971" lon="-119.680575"><ele>2879.7</ele></trkpt>
+<trkpt lat="38.203233" lon="-119.680927"><ele>2870.8</ele></trkpt>
+<trkpt lat="38.203487" lon="-119.681622"><ele>2863.3</ele></trkpt>
+<trkpt lat="38.203885" lon="-119.681979"><ele>2856.6</ele></trkpt>
+<trkpt lat="38.204012" lon="-119.682326"><ele>2854.0</ele></trkpt>
+<trkpt lat="38.204544" lon="-119.682688"><ele>2850.0</ele></trkpt>
+<trkpt lat="38.205084" lon="-119.682708"><ele>2849.1</ele></trkpt>
+<trkpt lat="38.205883" lon="-119.683251"><ele>2847.6</ele></trkpt>
+<trkpt lat="38.206272" lon="-119.683950"><ele>2847.4</ele></trkpt>
+<trkpt lat="38.206527" lon="-119.684645"><ele>2846.2</ele></trkpt>
+<trkpt lat="38.206507" lon="-119.685501"><ele>2845.0</ele></trkpt>
+<trkpt lat="38.206364" lon="-119.685838"><ele>2846.0</ele></trkpt>
+<trkpt lat="38.206317" lon="-119.687892"><ele>2874.6</ele></trkpt>
+<trkpt lat="38.206174" lon="-119.688229"><ele>2878.9</ele></trkpt>
+<trkpt lat="38.206151" lon="-119.689256"><ele>2903.4</ele></trkpt>
+<trkpt lat="38.206278" lon="-119.689603"><ele>2905.0</ele></trkpt>
+<trkpt lat="38.206247" lon="-119.690972"><ele>2921.0</ele></trkpt>
+<trkpt lat="38.205961" lon="-119.691647"><ele>2919.2</ele></trkpt>
+<trkpt lat="38.205409" lon="-119.692140"><ele>2917.3</ele></trkpt>
+<trkpt lat="38.204980" lon="-119.693152"><ele>2921.8</ele></trkpt>
+<trkpt lat="38.204910" lon="-119.696233"><ele>2940.6</ele></trkpt>
+<trkpt lat="38.206054" lon="-119.699358"><ele>2989.4</ele></trkpt>
+<trkpt lat="38.206177" lon="-119.699876"><ele>2995.4</ele></trkpt>
+<trkpt lat="38.206162" lon="-119.700561"><ele>2993.0</ele></trkpt>
+<trkpt lat="38.206416" lon="-119.701256"><ele>2992.3</ele></trkpt>
+<trkpt lat="38.206801" lon="-119.702126"><ele>2997.2</ele></trkpt>
+<trkpt lat="38.207063" lon="-119.702478"><ele>3002.1</ele></trkpt>
+<trkpt lat="38.207318" lon="-119.703173"><ele>3005.1</ele></trkpt>
+<trkpt lat="38.207580" lon="-119.703525"><ele>3011.2</ele></trkpt>
+<trkpt lat="38.207834" lon="-119.704220"><ele>3022.9</ele></trkpt>
+<trkpt lat="38.207826" lon="-119.704562"><ele>3038.6</ele></trkpt>
+<trkpt lat="38.208208" lon="-119.705604"><ele>3052.0</ele></trkpt>
+<trkpt lat="38.208859" lon="-119.706656"><ele>3048.5</ele></trkpt>
+<trkpt lat="38.209245" lon="-119.707527"><ele>3033.3</ele></trkpt>
+<trkpt lat="38.209511" lon="-119.707708"><ele>3028.4</ele></trkpt>
+<trkpt lat="38.209765" lon="-119.708402"><ele>3019.7</ele></trkpt>
+<trkpt lat="38.210027" lon="-119.708755"><ele>3011.5</ele></trkpt>
+<trkpt lat="38.210023" lon="-119.708926"><ele>3008.0</ele></trkpt>
+<trkpt lat="38.210417" lon="-119.709454"><ele>2996.3</ele></trkpt>
+<trkpt lat="38.210413" lon="-119.709625"><ele>2992.2</ele></trkpt>
+</trkseg></trk>
+<trk><name>Emigrant XC demo D2</name><cmt>Day 2: 6.6 mi, +1,054 ft / -2,548 ft, about 5.4 h moving.</cmt><desc>Day 2: 6.6 mi, +1,054 ft / -2,548 ft, about 5.4 h moving.</desc><extensions><gpxx:TrackExtension><gpxx:DisplayColor>Blue</gpxx:DisplayColor></gpxx:TrackExtension></extensions><trkseg>
+<trkpt lat="38.210413" lon="-119.709625"><ele>2992.2</ele></trkpt>
+<trkpt lat="38.210806" lon="-119.710154"><ele>2978.2</ele></trkpt>
+<trkpt lat="38.210925" lon="-119.710843"><ele>2962.1</ele></trkpt>
+<trkpt lat="38.211183" lon="-119.711367"><ele>2952.4</ele></trkpt>
+<trkpt lat="38.211561" lon="-119.712580"><ele>2950.2</ele></trkpt>
+<trkpt lat="38.212478" lon="-119.713813"><ele>2935.7</ele></trkpt>
+<trkpt lat="38.213535" lon="-119.714880"><ele>2924.5</ele></trkpt>
+<trkpt lat="38.213801" lon="-119.715061"><ele>2919.3</ele></trkpt>
+<trkpt lat="38.214075" lon="-119.714900"><ele>2913.5</ele></trkpt>
+<trkpt lat="38.214480" lon="-119.714915"><ele>2892.8</ele></trkpt>
+<trkpt lat="38.214607" lon="-119.715263"><ele>2886.0</ele></trkpt>
+<trkpt lat="38.214595" lon="-119.715776"><ele>2867.8</ele></trkpt>
+<trkpt lat="38.214726" lon="-119.715952"><ele>2862.2</ele></trkpt>
+<trkpt lat="38.214977" lon="-119.716818"><ele>2841.8</ele></trkpt>
+<trkpt lat="38.216029" lon="-119.718057"><ele>2813.4</ele></trkpt>
+<trkpt lat="38.216283" lon="-119.718751"><ele>2807.9</ele></trkpt>
+<trkpt lat="38.216271" lon="-119.719265"><ele>2801.4</ele></trkpt>
+<trkpt lat="38.216399" lon="-119.719612"><ele>2799.8</ele></trkpt>
+<trkpt lat="38.216375" lon="-119.720639"><ele>2800.7</ele></trkpt>
+<trkpt lat="38.216752" lon="-119.721852"><ele>2792.0</ele></trkpt>
+<trkpt lat="38.217519" lon="-119.723765"><ele>2774.2</ele></trkpt>
+<trkpt lat="38.217499" lon="-119.724621"><ele>2774.7</ele></trkpt>
+<trkpt lat="38.217753" lon="-119.725316"><ele>2776.5</ele></trkpt>
+<trkpt lat="38.217745" lon="-119.725658"><ele>2776.1</ele></trkpt>
+<trkpt lat="38.217872" lon="-119.726005"><ele>2775.8</ele></trkpt>
+<trkpt lat="38.217860" lon="-119.726519"><ele>2777.0</ele></trkpt>
+<trkpt lat="38.217987" lon="-119.726866"><ele>2778.0</ele></trkpt>
+<trkpt lat="38.218519" lon="-119.727229"><ele>2779.4</ele></trkpt>
+<trkpt lat="38.218777" lon="-119.727752"><ele>2778.5</ele></trkpt>
+<trkpt lat="38.219306" lon="-119.728286"><ele>2777.1</ele></trkpt>
+<trkpt lat="38.219846" lon="-119.728306"><ele>2775.6</ele></trkpt>
+<trkpt lat="38.220112" lon="-119.728487"><ele>2775.4</ele></trkpt>
+<trkpt lat="38.220652" lon="-119.728508"><ele>2786.1</ele></trkpt>
+<trkpt lat="38.220918" lon="-119.728689"><ele>2795.5</ele></trkpt>
+<trkpt lat="38.220771" lon="-119.729197"><ele>2821.5</ele></trkpt>
+<trkpt lat="38.219266" lon="-119.729998"><ele>2893.5</ele></trkpt>
+<trkpt lat="38.218456" lon="-119.729967"><ele>2928.5</ele></trkpt>
+<trkpt lat="38.218189" lon="-119.729786"><ele>2931.9</ele></trkpt>
+<trkpt lat="38.217931" lon="-119.729263"><ele>2935.1</ele></trkpt>
+<trkpt lat="38.217407" lon="-119.728558"><ele>2945.3</ele></trkpt>
+<trkpt lat="38.217280" lon="-119.728210"><ele>2949.1</ele></trkpt>
+<trkpt lat="38.216625" lon="-119.727329"><ele>2958.2</ele></trkpt>
+<trkpt lat="38.216359" lon="-119.727148"><ele>2960.9</ele></trkpt>
+<trkpt lat="38.216089" lon="-119.727138"><ele>2973.4</ele></trkpt>
+<trkpt lat="38.215556" lon="-119.726775"><ele>2986.0</ele></trkpt>
+<trkpt lat="38.213801" lon="-119.726710"><ele>3014.7</ele></trkpt>
+<trkpt lat="38.213527" lon="-119.726871"><ele>3013.6</ele></trkpt>
+<trkpt lat="38.213126" lon="-119.726685"><ele>3009.2</ele></trkpt>
+<trkpt lat="38.212046" lon="-119.726644"><ele>2992.5</ele></trkpt>
+<trkpt lat="38.210127" lon="-119.727772"><ele>2992.1</ele></trkpt>
+<trkpt lat="38.209710" lon="-119.728270"><ele>2998.4</ele></trkpt>
+<trkpt lat="38.208888" lon="-119.728753"><ele>2998.3</ele></trkpt>
+<trkpt lat="38.208336" lon="-119.729247"><ele>2995.9</ele></trkpt>
+<trkpt lat="38.207494" lon="-119.730585"><ele>2992.3</ele></trkpt>
+<trkpt lat="38.206640" lon="-119.732438"><ele>2971.3</ele></trkpt>
+<trkpt lat="38.204856" lon="-119.733570"><ele>2954.5</ele></trkpt>
+<trkpt lat="38.204050" lon="-119.733368"><ele>2930.4</ele></trkpt>
+<trkpt lat="38.203252" lon="-119.732825"><ele>2917.7</ele></trkpt>
+<trkpt lat="38.201497" lon="-119.732759"><ele>2896.4</ele></trkpt>
+<trkpt lat="38.201230" lon="-119.732578"><ele>2895.1</ele></trkpt>
+<trkpt lat="38.198935" lon="-119.732492"><ele>2884.5</ele></trkpt>
+<trkpt lat="38.198669" lon="-119.732311"><ele>2882.7</ele></trkpt>
+<trkpt lat="38.193267" lon="-119.732109"><ele>2833.3</ele></trkpt>
+<trkpt lat="38.193001" lon="-119.731927"><ele>2834.8</ele></trkpt>
+<trkpt lat="38.191246" lon="-119.731862"><ele>2823.1</ele></trkpt>
+<trkpt lat="38.190980" lon="-119.731681"><ele>2823.0</ele></trkpt>
+<trkpt lat="38.190301" lon="-119.731827"><ele>2823.0</ele></trkpt>
+<trkpt lat="38.189343" lon="-119.732304"><ele>2821.0</ele></trkpt>
+<trkpt lat="38.188108" lon="-119.733114"><ele>2828.6</ele></trkpt>
+<trkpt lat="38.187020" lon="-119.733416"><ele>2829.9</ele></trkpt>
+<trkpt lat="38.184692" lon="-119.734699"><ele>2815.5</ele></trkpt>
+<trkpt lat="38.184140" lon="-119.735192"><ele>2811.0</ele></trkpt>
+<trkpt lat="38.183572" lon="-119.736369"><ele>2814.5</ele></trkpt>
+<trkpt lat="38.182611" lon="-119.737018"><ele>2815.3</ele></trkpt>
+<trkpt lat="38.182341" lon="-119.737008"><ele>2814.6</ele></trkpt>
+<trkpt lat="38.181245" lon="-119.737652"><ele>2816.6</ele></trkpt>
+<trkpt lat="38.180562" lon="-119.737969"><ele>2816.7</ele></trkpt>
+<trkpt lat="38.180292" lon="-119.737959"><ele>2812.3</ele></trkpt>
+<trkpt lat="38.179743" lon="-119.738281"><ele>2805.2</ele></trkpt>
+<trkpt lat="38.177448" lon="-119.738195"><ele>2774.7</ele></trkpt>
+<trkpt lat="38.176491" lon="-119.738673"><ele>2773.3</ele></trkpt>
+<trkpt lat="38.176221" lon="-119.738663"><ele>2774.5</ele></trkpt>
+<trkpt lat="38.174985" lon="-119.739472"><ele>2780.6</ele></trkpt>
+<trkpt lat="38.174151" lon="-119.740468"><ele>2782.3</ele></trkpt>
+<trkpt lat="38.174008" lon="-119.740805"><ele>2782.5</ele></trkpt>
+<trkpt lat="38.173456" lon="-119.741298"><ele>2788.4</ele></trkpt>
+<trkpt lat="38.172594" lon="-119.743492"><ele>2792.9</ele></trkpt>
+<trkpt lat="38.172177" lon="-119.743990"><ele>2794.1</ele></trkpt>
+<trkpt lat="38.172034" lon="-119.744327"><ele>2794.9</ele></trkpt>
+<trkpt lat="38.171199" lon="-119.745322"><ele>2805.1</ele></trkpt>
+<trkpt lat="38.170905" lon="-119.746339"><ele>2800.4</ele></trkpt>
+<trkpt lat="38.170476" lon="-119.747350"><ele>2789.6</ele></trkpt>
+<trkpt lat="38.169928" lon="-119.747672"><ele>2780.3</ele></trkpt>
+<trkpt lat="38.169511" lon="-119.748169"><ele>2768.3</ele></trkpt>
+<trkpt lat="38.168963" lon="-119.748491"><ele>2757.9</ele></trkpt>
+<trkpt lat="38.168554" lon="-119.748647"><ele>2745.6</ele></trkpt>
+<trkpt lat="38.168153" lon="-119.748461"><ele>2737.6</ele></trkpt>
+<trkpt lat="38.168141" lon="-119.748974"><ele>2725.0</ele></trkpt>
+<trkpt lat="38.168002" lon="-119.749140"><ele>2720.8</ele></trkpt>
+<trkpt lat="38.167449" lon="-119.749633"><ele>2707.0</ele></trkpt>
+<trkpt lat="38.166627" lon="-119.750115"><ele>2695.5</ele></trkpt>
+<trkpt lat="38.166087" lon="-119.750095"><ele>2688.6</ele></trkpt>
+<trkpt lat="38.165023" lon="-119.749370"><ele>2680.8</ele></trkpt>
+<trkpt lat="38.164900" lon="-119.748852"><ele>2677.0</ele></trkpt>
+<trkpt lat="38.164368" lon="-119.748490"><ele>2672.5</ele></trkpt>
+<trkpt lat="38.164098" lon="-119.748480"><ele>2668.1</ele></trkpt>
+<trkpt lat="38.162902" lon="-119.747579"><ele>2645.8</ele></trkpt>
+<trkpt lat="38.162652" lon="-119.746713"><ele>2635.1</ele></trkpt>
+<trkpt lat="38.162795" lon="-119.746376"><ele>2632.2</ele></trkpt>
+<trkpt lat="38.162664" lon="-119.746200"><ele>2628.6</ele></trkpt>
+<trkpt lat="38.162803" lon="-119.746034"><ele>2624.6</ele></trkpt>
+<trkpt lat="38.162827" lon="-119.745008"><ele>2608.7</ele></trkpt>
+<trkpt lat="38.163252" lon="-119.744168"><ele>2596.5</ele></trkpt>
+<trkpt lat="38.163530" lon="-119.743836"><ele>2587.3</ele></trkpt>
+<trkpt lat="38.163534" lon="-119.743665"><ele>2582.0</ele></trkpt>
+<trkpt lat="38.163030" lon="-119.742106"><ele>2546.6</ele></trkpt>
+<trkpt lat="38.162633" lon="-119.741749"><ele>2540.6</ele></trkpt>
+<trkpt lat="38.162379" lon="-119.741054"><ele>2538.9</ele></trkpt>
+<trkpt lat="38.161990" lon="-119.740355"><ele>2536.8</ele></trkpt>
+</trkseg></trk>
+<trk><name>Emigrant XC demo D3</name><cmt>Day 3: 2.5 mi, +424 ft / -427 ft, about 1.9 h moving.</cmt><desc>Day 3: 2.5 mi, +424 ft / -427 ft, about 1.9 h moving.</desc><extensions><gpxx:TrackExtension><gpxx:DisplayColor>DarkGreen</gpxx:DisplayColor></gpxx:TrackExtension></extensions><trkseg>
+<trkpt lat="38.161990" lon="-119.740355"><ele>2536.8</ele></trkpt>
+<trkpt lat="38.161982" lon="-119.740697"><ele>2536.8</ele></trkpt>
+<trkpt lat="38.161414" lon="-119.741874"><ele>2538.6</ele></trkpt>
+<trkpt lat="38.160310" lon="-119.742860"><ele>2533.8</ele></trkpt>
+<trkpt lat="38.160024" lon="-119.743534"><ele>2536.6</ele></trkpt>
+<trkpt lat="38.160016" lon="-119.743876"><ele>2546.1</ele></trkpt>
+<trkpt lat="38.159873" lon="-119.744213"><ele>2551.5</ele></trkpt>
+<trkpt lat="38.159316" lon="-119.744877"><ele>2565.5</ele></trkpt>
+<trkpt lat="38.159042" lon="-119.745037"><ele>2567.6</ele></trkpt>
+<trkpt lat="38.157652" lon="-119.746697"><ele>2597.1</ele></trkpt>
+<trkpt lat="38.156508" lon="-119.749393"><ele>2605.4</ele></trkpt>
+<trkpt lat="38.156504" lon="-119.749564"><ele>2602.1</ele></trkpt>
+<trkpt lat="38.155363" lon="-119.752088"><ele>2573.8</ele></trkpt>
+<trkpt lat="38.155347" lon="-119.752772"><ele>2564.9</ele></trkpt>
+<trkpt lat="38.154632" lon="-119.754457"><ele>2558.5</ele></trkpt>
+<trkpt lat="38.154342" lon="-119.755302"><ele>2557.0</ele></trkpt>
+<trkpt lat="38.154334" lon="-119.755644"><ele>2556.6</ele></trkpt>
+<trkpt lat="38.154048" lon="-119.756318"><ele>2554.5</ele></trkpt>
+<trkpt lat="38.154011" lon="-119.757857"><ele>2540.3</ele></trkpt>
+<trkpt lat="38.153725" lon="-119.758531"><ele>2536.4</ele></trkpt>
+<trkpt lat="38.153689" lon="-119.760070"><ele>2529.2</ele></trkpt>
+<trkpt lat="38.153943" lon="-119.760764"><ele>2528.2</ele></trkpt>
+<trkpt lat="38.153915" lon="-119.761961"><ele>2538.1</ele></trkpt>
+<trkpt lat="38.153625" lon="-119.762806"><ele>2536.0</ele></trkpt>
+<trkpt lat="38.153613" lon="-119.763319"><ele>2533.5</ele></trkpt>
+<trkpt lat="38.153470" lon="-119.763656"><ele>2531.7</ele></trkpt>
+<trkpt lat="38.152512" lon="-119.764133"><ele>2528.2</ele></trkpt>
+<trkpt lat="38.151837" lon="-119.764108"><ele>2534.6</ele></trkpt>
+<trkpt lat="38.151289" lon="-119.764429"><ele>2547.1</ele></trkpt>
+<trkpt lat="38.150884" lon="-119.764414"><ele>2559.7</ele></trkpt>
+<trkpt lat="38.149951" lon="-119.763865"><ele>2558.0</ele></trkpt>
+<trkpt lat="38.149689" lon="-119.763513"><ele>2557.0</ele></trkpt>
+<trkpt lat="38.149308" lon="-119.762472"><ele>2556.6</ele></trkpt>
+<trkpt lat="38.149316" lon="-119.762130"><ele>2556.6</ele></trkpt>
+<trkpt lat="38.148681" lon="-119.760394"><ele>2539.2</ele></trkpt>
+<trkpt lat="38.147887" lon="-119.759680"><ele>2532.0</ele></trkpt>
+<trkpt lat="38.147617" lon="-119.759670"><ele>2532.3</ele></trkpt>
+<trkpt lat="38.147343" lon="-119.759830"><ele>2532.7</ele></trkpt>
+<trkpt lat="38.146627" lon="-119.761515"><ele>2532.6</ele></trkpt>
+<trkpt lat="38.146353" lon="-119.761676"><ele>2532.7</ele></trkpt>
+<trkpt lat="38.145273" lon="-119.761635"><ele>2535.5</ele></trkpt>
+<trkpt lat="38.144864" lon="-119.761791"><ele>2536.0</ele></trkpt>
+<trkpt lat="38.144721" lon="-119.762127"><ele>2535.7</ele></trkpt>
+<trkpt lat="38.144713" lon="-119.762469"><ele>2533.2</ele></trkpt>
+<trkpt lat="38.145380" lon="-119.762837"><ele>2532.3</ele></trkpt>
+<trkpt lat="38.145785" lon="-119.762852"><ele>2532.3</ele></trkpt>
+<trkpt lat="38.145380" lon="-119.762837"><ele>2532.3</ele></trkpt>
+<trkpt lat="38.144848" lon="-119.762475"><ele>2532.8</ele></trkpt>
+<trkpt lat="38.144307" lon="-119.762454"><ele>2536.2</ele></trkpt>
+<trkpt lat="38.144041" lon="-119.762273"><ele>2536.1</ele></trkpt>
+</trkseg></trk>
+<trk><name>Emigrant XC demo D4</name><cmt>Day 4: 2.6 mi, +288 ft / -491 ft, about 1.9 h moving.</cmt><desc>Day 4: 2.6 mi, +288 ft / -491 ft, about 1.9 h moving.</desc><extensions><gpxx:TrackExtension><gpxx:DisplayColor>Magenta</gpxx:DisplayColor></gpxx:TrackExtension></extensions><trkseg>
+<trkpt lat="38.144041" lon="-119.762273"><ele>2536.1</ele></trkpt>
+<trkpt lat="38.143771" lon="-119.762263"><ele>2535.1</ele></trkpt>
+<trkpt lat="38.142969" lon="-119.761890"><ele>2533.8</ele></trkpt>
+<trkpt lat="38.142294" lon="-119.761865"><ele>2532.2</ele></trkpt>
+<trkpt lat="38.142020" lon="-119.762026"><ele>2533.7</ele></trkpt>
+<trkpt lat="38.141603" lon="-119.762523"><ele>2537.3</ele></trkpt>
+<trkpt lat="38.141055" lon="-119.762845"><ele>2534.9</ele></trkpt>
+<trkpt lat="38.140912" lon="-119.763182"><ele>2533.3</ele></trkpt>
+<trkpt lat="38.140758" lon="-119.769679"><ele>2534.3</ele></trkpt>
+<trkpt lat="38.140615" lon="-119.770016"><ele>2534.2</ele></trkpt>
+<trkpt lat="38.140599" lon="-119.770699"><ele>2532.4</ele></trkpt>
+<trkpt lat="38.137303" lon="-119.778617"><ele>2578.9</ele></trkpt>
+<trkpt lat="38.137295" lon="-119.778959"><ele>2580.5</ele></trkpt>
+<trkpt lat="38.137152" lon="-119.779296"><ele>2580.8</ele></trkpt>
+<trkpt lat="38.137128" lon="-119.780322"><ele>2581.1</ele></trkpt>
+<trkpt lat="38.136985" lon="-119.780659"><ele>2581.1</ele></trkpt>
+<trkpt lat="38.136948" lon="-119.782197"><ele>2578.3</ele></trkpt>
+<trkpt lat="38.136805" lon="-119.782534"><ele>2577.5</ele></trkpt>
+<trkpt lat="38.136781" lon="-119.783560"><ele>2564.7</ele></trkpt>
+<trkpt lat="38.135636" lon="-119.786254"><ele>2526.6</ele></trkpt>
+<trkpt lat="38.134940" lon="-119.787083"><ele>2503.0</ele></trkpt>
+<trkpt lat="38.134654" lon="-119.787757"><ele>2491.8</ele></trkpt>
+<trkpt lat="38.134785" lon="-119.787933"><ele>2486.9</ele></trkpt>
+<trkpt lat="38.133624" lon="-119.791311"><ele>2484.9</ele></trkpt>
+<trkpt lat="38.133611" lon="-119.791824"><ele>2490.1</ele></trkpt>
+<trkpt lat="38.133468" lon="-119.792161"><ele>2491.7</ele></trkpt>
+<trkpt lat="38.133456" lon="-119.792674"><ele>2495.8</ele></trkpt>
+<trkpt lat="38.133161" lon="-119.793689"><ele>2495.7</ele></trkpt>
+<trkpt lat="38.133149" lon="-119.794202"><ele>2490.5</ele></trkpt>
+<trkpt lat="38.132573" lon="-119.795720"><ele>2481.9</ele></trkpt>
+<trkpt lat="38.132544" lon="-119.796916"><ele>2474.4</ele></trkpt>
+<trkpt lat="38.131963" lon="-119.798605"><ele>2473.5</ele></trkpt>
+<trkpt lat="38.131939" lon="-119.799631"><ele>2476.1</ele></trkpt>
+<trkpt lat="38.132192" lon="-119.800325"><ele>2475.6</ele></trkpt>
+<trkpt lat="38.132859" lon="-119.800693"><ele>2474.8</ele></trkpt>
+<trkpt lat="38.133817" lon="-119.800216"><ele>2476.4</ele></trkpt>
+<trkpt lat="38.134087" lon="-119.800226"><ele>2474.7</ele></trkpt>
+<trkpt lat="38.134361" lon="-119.800066"><ele>2474.2</ele></trkpt>
+</trkseg></trk>
+<trk><name>Emigrant XC demo D5</name><cmt>Day 5: 3.1 mi, +417 ft / -1,128 ft, about 2.3 h moving.</cmt><desc>Day 5: 3.1 mi, +417 ft / -1,128 ft, about 2.3 h moving.</desc><extensions><gpxx:TrackExtension><gpxx:DisplayColor>DarkYellow</gpxx:DisplayColor></gpxx:TrackExtension></extensions><trkseg>
+<trkpt lat="38.134361" lon="-119.800066"><ele>2474.2</ele></trkpt>
+<trkpt lat="38.134504" lon="-119.799729"><ele>2473.9</ele></trkpt>
+<trkpt lat="38.134361" lon="-119.800066"><ele>2473.6</ele></trkpt>
+<trkpt lat="38.134091" lon="-119.800056"><ele>2475.1</ele></trkpt>
+<trkpt lat="38.132859" lon="-119.800693"><ele>2474.5</ele></trkpt>
+<trkpt lat="38.132061" lon="-119.800149"><ele>2478.7</ele></trkpt>
+<trkpt lat="38.131669" lon="-119.799621"><ele>2487.2</ele></trkpt>
+<trkpt lat="38.131161" lon="-119.798232"><ele>2494.9</ele></trkpt>
+<trkpt lat="38.130895" lon="-119.798051"><ele>2494.1</ele></trkpt>
+<trkpt lat="38.130502" lon="-119.797523"><ele>2483.5</ele></trkpt>
+<trkpt lat="38.130101" lon="-119.797336"><ele>2473.6</ele></trkpt>
+<trkpt lat="38.129692" lon="-119.797492"><ele>2465.0</ele></trkpt>
+<trkpt lat="38.129422" lon="-119.797482"><ele>2455.9</ele></trkpt>
+<trkpt lat="38.129156" lon="-119.797300"><ele>2451.9</ele></trkpt>
+<trkpt lat="38.128882" lon="-119.797461"><ele>2447.0</ele></trkpt>
+<trkpt lat="38.128886" lon="-119.797290"><ele>2441.2</ele></trkpt>
+<trkpt lat="38.128199" lon="-119.797777"><ele>2425.6</ele></trkpt>
+<trkpt lat="38.128068" lon="-119.797601"><ele>2420.2</ele></trkpt>
+<trkpt lat="38.127785" lon="-119.798104"><ele>2409.9</ele></trkpt>
+<trkpt lat="38.127511" lon="-119.798264"><ele>2405.2</ele></trkpt>
+<trkpt lat="38.127241" lon="-119.798254"><ele>2394.1</ele></trkpt>
+<trkpt lat="38.127098" lon="-119.798591"><ele>2388.7</ele></trkpt>
+<trkpt lat="38.126685" lon="-119.798917"><ele>2375.2</ele></trkpt>
+<trkpt lat="38.126153" lon="-119.798554"><ele>2364.5</ele></trkpt>
+<trkpt lat="38.124647" lon="-119.799352"><ele>2352.9</ele></trkpt>
+<trkpt lat="38.123972" lon="-119.799327"><ele>2351.8</ele></trkpt>
+<trkpt lat="38.123698" lon="-119.799487"><ele>2352.0</ele></trkpt>
+<trkpt lat="38.123023" lon="-119.799461"><ele>2351.6</ele></trkpt>
+<trkpt lat="38.122757" lon="-119.799280"><ele>2351.6</ele></trkpt>
+<trkpt lat="38.122724" lon="-119.800648"><ele>2338.1</ele></trkpt>
+<trkpt lat="38.122434" lon="-119.801492"><ele>2325.5</ele></trkpt>
+<trkpt lat="38.122421" lon="-119.802005"><ele>2316.3</ele></trkpt>
+<trkpt lat="38.121849" lon="-119.803351"><ele>2300.3</ele></trkpt>
+<trkpt lat="38.121751" lon="-119.807454"><ele>2282.6</ele></trkpt>
+<trkpt lat="38.121877" lon="-119.807801"><ele>2283.7</ele></trkpt>
+<trkpt lat="38.121857" lon="-119.808655"><ele>2293.2</ele></trkpt>
+<trkpt lat="38.122107" lon="-119.809520"><ele>2291.6</ele></trkpt>
+<trkpt lat="38.122098" lon="-119.809862"><ele>2289.8</ele></trkpt>
+<trkpt lat="38.122344" lon="-119.810898"><ele>2284.0</ele></trkpt>
+<trkpt lat="38.123105" lon="-119.812980"><ele>2260.0</ele></trkpt>
+<trkpt lat="38.123085" lon="-119.813835"><ele>2249.9</ele></trkpt>
+<trkpt lat="38.123334" lon="-119.814700"><ele>2246.0</ele></trkpt>
+<trkpt lat="38.123293" lon="-119.816409"><ele>2250.0</ele></trkpt>
+<trkpt lat="38.123007" lon="-119.817082"><ele>2251.8</ele></trkpt>
+<trkpt lat="38.122998" lon="-119.817424"><ele>2253.2</ele></trkpt>
+<trkpt lat="38.122565" lon="-119.818605"><ele>2257.6</ele></trkpt>
+<trkpt lat="38.122524" lon="-119.820314"><ele>2280.4</ele></trkpt>
+<trkpt lat="38.121946" lon="-119.821832"><ele>2300.2</ele></trkpt>
+<trkpt lat="38.121251" lon="-119.822661"><ele>2307.1</ele></trkpt>
+<trkpt lat="38.121108" lon="-119.822997"><ele>2309.8</ele></trkpt>
+<trkpt lat="38.120674" lon="-119.824178"><ele>2323.3</ele></trkpt>
+<trkpt lat="38.120657" lon="-119.824862"><ele>2328.3</ele></trkpt>
+<trkpt lat="38.120371" lon="-119.825535"><ele>2329.9</ele></trkpt>
+<trkpt lat="38.120346" lon="-119.826561"><ele>2333.6</ele></trkpt>
+<trkpt lat="38.120203" lon="-119.826897"><ele>2333.6</ele></trkpt>
+<trkpt lat="38.120195" lon="-119.827239"><ele>2331.4</ele></trkpt>
+<trkpt lat="38.120321" lon="-119.827586"><ele>2329.8</ele></trkpt>
+<trkpt lat="38.120301" lon="-119.828441"><ele>2322.5</ele></trkpt>
+<trkpt lat="38.120554" lon="-119.829135"><ele>2318.8</ele></trkpt>
+<trkpt lat="38.120493" lon="-119.831699"><ele>2298.7</ele></trkpt>
+<trkpt lat="38.120619" lon="-119.832046"><ele>2294.4</ele></trkpt>
+<trkpt lat="38.120578" lon="-119.833755"><ele>2267.6</ele></trkpt>
+<trkpt lat="38.120832" lon="-119.834449"><ele>2263.6</ele></trkpt>
+<trkpt lat="38.120819" lon="-119.834962"><ele>2258.8</ele></trkpt>
+<trkpt lat="38.120946" lon="-119.835309"><ele>2257.5</ele></trkpt>
+</trkseg></trk>
+</gpx>

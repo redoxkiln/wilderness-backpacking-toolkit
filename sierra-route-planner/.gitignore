@@ -1,0 +1,15 @@
+# Python packages and caches
+.venv/
+__pycache__/
+*.pyc
+
+# Built map areas (USGS downloads, routing grid, tiles): rebuild with build_area.py
+areas/*/
+
+# Your own trip plans
+trips/
+
+# Big generated pictures and maps in the examples: rebuild with tests/run_demos.py
+examples/**/map.html
+examples/**/overview.png
+examples/**/lib/

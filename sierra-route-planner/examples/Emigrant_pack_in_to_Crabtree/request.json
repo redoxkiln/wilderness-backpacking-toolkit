@@ -1,0 +1,13 @@
+{
+ "area": "emigrant",
+ "start": null,
+ "via": [
+  "Buck Lakes",
+  "Boundary Lake"
+ ],
+ "end": "Crabtree Camp",
+ "loop": false,
+ "name": "Emigrant pack-in to Crabtree",
+ "gps_prefix": null,
+ "alternatives": 2
+}

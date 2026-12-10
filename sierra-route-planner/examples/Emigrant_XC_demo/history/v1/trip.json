@@ -1,0 +1,518 @@
+{
+ "title": "Emigrant XC demo",
+ "area": "emigrant",
+ "stops": [
+  "Emigrant Meadow Lake",
+  "Lewis Lakes",
+  "Buck Lakes",
+  "Karls Lake",
+  "Pingree Lake",
+  "Big Lake",
+  "Hyatt Lake"
+ ],
+ "request": {
+  "area": "emigrant",
+  "start": "Emigrant Meadow Lake",
+  "via": [
+   "Lewis Lakes",
+   "Buck Lakes",
+   "Karls Lake",
+   "Pingree Lake",
+   "Big Lake"
+  ],
+  "end": "Hyatt Lake",
+  "loop": false,
+  "name": "Emigrant XC demo",
+  "gps_prefix": null,
+  "alternatives": 2
+ },
+ "day_offset": 0,
+ "days": [
+  {
+   "day": 1,
+   "walk_day": 1,
+   "start_i": 0,
+   "end_i": 380,
+   "miles": 5.443737,
+   "gain_ft": 1057.7117377304698,
+   "loss_ft": 1356.1537968828131,
+   "hours": 3.375698,
+   "budget_h": 3.114815,
+   "pack_lb": 24.525,
+   "acclim": 1.0,
+   "fatigue": 1.0,
+   "shape": 1.0,
+   "pinned_hours": false,
+   "pinned_camp": false,
+   "off_trail_pct": 26.771654,
+   "high_ft": 9748.432301164063,
+   "flat_equiv_mi": 8.439246,
+   "camp": {
+    "lon": -119.72324164585582,
+    "lat": 38.21726037164892,
+    "score": 1.0,
+    "elev_ft": 9102.97265625,
+    "water_ft": 208.79137902557372,
+    "water_name": "Lewis Lakes",
+    "label": "0.3 mi SE of Lewis Lakes",
+    "land": "Stanislaus National Forest / Emigrant Wilderness"
+   },
+   "lunch": {
+    "i": 188,
+    "lon": -119.68199092381778,
+    "lat": 38.218210768180136,
+    "water_ft": 202.9087371826172,
+    "water_name": "Summit Creek",
+    "mile": 2.762670169568574
+   },
+   "date": "2027-07-20",
+   "sun": {
+    "date": "2027-07-20",
+    "sunrise": "5:50 AM",
+    "sunset": "8:19 PM",
+    "civil_dusk": "8:49 PM",
+    "daylight_h": 14.48,
+    "tz": "PDT"
+   }
+  },
+  {
+   "day": 2,
+   "walk_day": 2,
+   "start_i": 380,
+   "end_i": 673,
+   "miles": 3.95275,
+   "gain_ft": 684.5514311289074,
+   "loss_ft": 1453.05920542383,
+   "hours": 3.221447,
+   "budget_h": 3.13998,
+   "pack_lb": 22.775,
+   "acclim": 1.0,
+   "fatigue": 1.0,
+   "shape": 1.0,
+   "pinned_hours": false,
+   "pinned_camp": false,
+   "off_trail_pct": 91.836735,
+   "high_ft": 9748.507273484376,
+   "flat_equiv_mi": 8.053617,
+   "camp": {
+    "lon": -119.72916329393718,
+    "lat": 38.17400907310905,
+    "score": 0.8987261652946472,
+    "elev_ft": 8340.498046875,
+    "water_ft": 347.9856317092895,
+    "water_name": "Buck Meadow Creek",
+    "label": "1.0 mi NE of Buck Lakes",
+    "land": "Stanislaus National Forest / Emigrant Wilderness"
+   },
+   "lunch": {
+    "i": 509,
+    "lon": -119.72927090455529,
+    "lat": 38.19982074309679,
+    "water_ft": 464.270751953125,
+    "water_name": "unnamed water",
+    "mile": 7.299408539816031
+   },
+   "date": "2027-07-21",
+   "sun": {
+    "date": "2027-07-21",
+    "sunrise": "5:51 AM",
+    "sunset": "8:19 PM",
+    "civil_dusk": "8:49 PM",
+    "daylight_h": 14.46,
+    "tz": "PDT"
+   }
+  },
+  {
+   "day": 3,
+   "walk_day": 3,
+   "start_i": 673,
+   "end_i": 1024,
+   "miles": 5.208064,
+   "gain_ft": 379.5489735546845,
+   "loss_ft": 533.8128528554646,
+   "hours": 3.159026,
+   "budget_h": 3.070327,
+   "pack_lb": 21.025,
+   "acclim": 1.0,
+   "fatigue": 0.97,
+   "shape": 1.0,
+   "pinned_hours": false,
+   "pinned_camp": false,
+   "off_trail_pct": 63.352273,
+   "high_ft": 8418.279641873047,
+   "flat_equiv_mi": 7.897565,
+   "camp": {
+    "lon": -119.79326365718151,
+    "lat": 38.13546918551141,
+    "score": 1.0,
+    "elev_ft": 8187.990234375,
+    "water_ft": 940.2053613232422,
+    "water_name": "Pingree Lake",
+    "label": "0.3 mi E of Pingree Lake",
+    "land": "Stanislaus National Forest / Emigrant Wilderness"
+   },
+   "lunch": {
+    "i": 853,
+    "lon": -119.75282984743531,
+    "lat": 38.14777726587359,
+    "water_ft": 110.04271697998047,
+    "water_name": "unnamed water",
+    "mile": 12.015773620747883
+   },
+   "date": "2027-07-22",
+   "sun": {
+    "date": "2027-07-22",
+    "sunrise": "5:52 AM",
+    "sunset": "8:18 PM",
+    "civil_dusk": "8:48 PM",
+    "daylight_h": 14.43,
+    "tz": "PDT"
+   }
+  },
+  {
+   "day": 4,
+   "walk_day": 4,
+   "start_i": 1024,
+   "end_i": 1305,
+   "miles": 3.68341,
+   "gain_ft": 299.32058095702973,
+   "loss_ft": 1076.2734745039056,
+   "hours": 2.568243,
+   "budget_h": 2.999292,
+   "pack_lb": 19.275,
+   "acclim": 1.0,
+   "fatigue": 0.94,
+   "shape": 1.0,
+   "pinned_hours": false,
+   "pinned_camp": false,
+   "off_trail_pct": 100.0,
+   "high_ft": 8246.308357816406,
+   "flat_equiv_mi": 6.420607,
+   "date": "2027-07-23",
+   "sun": {
+    "date": "2027-07-23",
+    "sunrise": "5:53 AM",
+    "sunset": "8:17 PM",
+    "civil_dusk": "8:47 PM",
+    "daylight_h": 14.4,
+    "tz": "PDT"
+   }
+  }
+ ],
+ "water": [
+  {
+   "i": 0,
+   "mile": 0.0,
+   "lon": -119.6464355699044,
+   "lat": 38.20144821135499,
+   "name": "Emigrant Meadow Lake"
+  },
+  {
+   "i": 15,
+   "mile": 0.24349621769023386,
+   "lon": -119.64516917652773,
+   "lat": 38.20431501807497,
+   "name": "unnamed water"
+  },
+  {
+   "i": 34,
+   "mile": 0.5704193902728213,
+   "lon": -119.64905181742279,
+   "lat": 38.20747112160893,
+   "name": "unnamed water"
+  },
+  {
+   "i": 55,
+   "mile": 0.9505462651014732,
+   "lon": -119.65513526080206,
+   "lat": 38.209901529389704,
+   "name": "unnamed water"
+  },
+  {
+   "i": 133,
+   "mile": 2.0386803087003433,
+   "lon": -119.67013574733635,
+   "lat": 38.21726483588945,
+   "name": "Summit Creek"
+  },
+  {
+   "i": 249,
+   "mile": 3.7192569757592833,
+   "lon": -119.69755065863215,
+   "lat": 38.22204372753789,
+   "name": "Summit Creek"
+  },
+  {
+   "i": 288,
+   "mile": 4.259493922625426,
+   "lon": -119.70584813153945,
+   "lat": 38.2194198665118,
+   "name": "Summit Creek"
+  },
+  {
+   "i": 375,
+   "mile": 5.385613439362973,
+   "lon": -119.72393636454632,
+   "lat": 38.21751454600689,
+   "name": "Lewis Lakes"
+  },
+  {
+   "i": 647,
+   "mile": 8.931272572536745,
+   "lon": -119.72517865679879,
+   "lat": 38.17734535193951,
+   "name": "Buck Meadow Creek"
+  },
+  {
+   "i": 760,
+   "mile": 10.61477318095611,
+   "lon": -119.73982170100352,
+   "lat": 38.16146179395426,
+   "name": "Buck Meadow Creek"
+  },
+  {
+   "i": 825,
+   "mile": 11.612564225693653,
+   "lon": -119.74677032415528,
+   "lat": 38.150487138395604,
+   "name": "unnamed water"
+  },
+  {
+   "i": 843,
+   "mile": 11.864963664447371,
+   "lon": -119.75029030266025,
+   "lat": 38.14851256650474,
+   "name": "Wood Lake"
+  },
+  {
+   "i": 854,
+   "mile": 12.025094188631444,
+   "lon": -119.75300084148125,
+   "lat": 38.147773255164665,
+   "name": "unnamed water"
+  },
+  {
+   "i": 889,
+   "mile": 12.577931730175486,
+   "lon": -119.76212746251746,
+   "lat": 38.14472062193125,
+   "name": "Karls Lake"
+  },
+  {
+   "i": 934,
+   "mile": 13.19713379532896,
+   "lon": -119.76925263661977,
+   "lat": 38.14306605015995,
+   "name": "Leighton Lake"
+  },
+  {
+   "i": 970,
+   "mile": 13.786255582755103,
+   "lon": -119.77869424676176,
+   "lat": 38.13932894952483,
+   "name": "Kole Lake"
+  },
+  {
+   "i": 1051,
+   "mile": 14.967677018722366,
+   "lon": -119.79776018439337,
+   "lat": 38.1367136127648,
+   "name": "Pingree Lake"
+  },
+  {
+   "i": 1137,
+   "mile": 16.134297572402314,
+   "lon": -119.79946650716226,
+   "lat": 38.12315774451435,
+   "name": "Big Lake"
+  },
+  {
+   "i": 1281,
+   "mile": 17.97210117937794,
+   "lon": -119.82986017906057,
+   "lat": 38.12161808369483,
+   "name": "unnamed water"
+  },
+  {
+   "i": 1305,
+   "mile": 18.287961652527237,
+   "lon": -119.83530875606698,
+   "lat": 38.12094600649226,
+   "name": "Hyatt Lake"
+  }
+ ],
+ "cruxes": [
+  {
+   "kind": "pass",
+   "i": 99,
+   "mile": 1.6025892173307243,
+   "lon": -119.66520007691979,
+   "lat": 38.21345761491524,
+   "elev_ft": 9748.432301164063,
+   "max_slope": 26.847904205322266,
+   "on_trail": true,
+   "guess": "trail",
+   "label": "Brown Bear Pass"
+  },
+  {
+   "kind": "pass",
+   "i": 343,
+   "mile": 4.949043739787089,
+   "lon": -119.71711501350197,
+   "lat": 38.2183485119654,
+   "elev_ft": 9442.729300947265,
+   "max_slope": 26.463945388793945,
+   "on_trail": false,
+   "guess": "class 2 likely",
+   "label": "0.6 mi NW of Black Hawk Lake"
+  },
+  {
+   "kind": "steep",
+   "i": 427,
+   "mile": 6.135323907032847,
+   "lon": -119.72332214725112,
+   "lat": 38.21482575999151,
+   "elev_ft": 9505.997929427735,
+   "max_slope": 37.159786224365234,
+   "on_trail": false,
+   "guess": "steep class 2, maybe 3: check",
+   "length_ft": 208.46791894950397,
+   "label": "0.4 mi SE of Lewis Lakes"
+  },
+  {
+   "kind": "pass",
+   "i": 465,
+   "mile": 6.635783470707618,
+   "lon": -119.72686063755387,
+   "lat": 38.2086617017853,
+   "elev_ft": 9748.507273484376,
+   "max_slope": 20.42926025390625,
+   "on_trail": false,
+   "guess": "class 1 terrain on the map",
+   "label": "0.7 mi S of Lewis Lakes"
+  }
+ ],
+ "warnings": [],
+ "detours": [
+  {
+   "name": "Coyote Lake",
+   "cls": "Lake",
+   "extra_h": 0.6821034966574775,
+   "lon": -119.7751024,
+   "lat": 38.1480716
+  },
+  {
+   "name": "Red Can Lake",
+   "cls": "Lake",
+   "extra_h": 0.719607400364346,
+   "lon": -119.7535604,
+   "lat": 38.1433869
+  },
+  {
+   "name": "Black Hawk Lake",
+   "cls": "Lake",
+   "extra_h": 0.9952159468332926,
+   "lon": -119.7127179,
+   "lat": 38.2109855
+  },
+  {
+   "name": "Emigrant Pass",
+   "cls": "Gap",
+   "extra_h": 1.138824995888604,
+   "lon": -119.6315605,
+   "lat": 38.2001936
+  },
+  {
+   "name": "Cow Meadow Lake",
+   "cls": "Lake",
+   "extra_h": 1.2240233053101435,
+   "lon": -119.7357606,
+   "lat": 38.1432467
+  },
+  {
+   "name": "Mosquito Lake",
+   "cls": "Lake",
+   "extra_h": 1.3577397020657858,
+   "lon": -119.673158,
+   "lat": 38.2025197
+  },
+  {
+   "name": "Five Acre Lake",
+   "cls": "Lake",
+   "extra_h": 1.4288752195570205,
+   "lon": -119.7673217,
+   "lat": 38.1351511
+  },
+  {
+   "name": "Yellowhammer Lake",
+   "cls": "Lake",
+   "extra_h": 1.4763523986604479,
+   "lon": -119.784708,
+   "lat": 38.118977
+  },
+  {
+   "name": "Deer Lake",
+   "cls": "Lake",
+   "extra_h": 1.4984497666358947,
+   "lon": -119.7627834,
+   "lat": 38.1644993
+  },
+  {
+   "name": "High Emigrant Lake",
+   "cls": "Lake",
+   "extra_h": 1.5153159239557055,
+   "lon": -119.6314976,
+   "lat": 38.2093268
+  },
+  {
+   "name": "Sardella Lake",
+   "cls": "Lake",
+   "extra_h": 1.7564900271097819,
+   "lon": -119.7349725,
+   "lat": 38.2226787
+  },
+  {
+   "name": "Rosasco Lake",
+   "cls": "Lake",
+   "extra_h": 1.837845549053616,
+   "lon": -119.8185981,
+   "lat": 38.1410329
+  }
+ ],
+ "totals": {
+  "miles": 18.287962,
+  "gain_ft": 2421.1327233710917,
+  "hours": 12.324414,
+  "off_trail_pct": 66.998469
+ },
+ "land_segments": [
+  {
+   "start_mile": 0.0,
+   "end_mile": 18.287961652527237,
+   "manager": "Stanislaus National Forest",
+   "agency": "Forest Service",
+   "wilderness": "Emigrant Wilderness",
+   "label": "Stanislaus National Forest / Emigrant Wilderness"
+  }
+ ],
+ "crossings": [],
+ "entry_trailhead": null,
+ "exit_trailhead": null,
+ "permits": {
+  "issuer": "Stanislaus National Forest (USDA Forest Service), Summit (Sugar Pine) Ranger District",
+  "areas": [
+   "Emigrant Wilderness"
+  ],
+  "retrieved": "2026-12-08"
+ },
+ "pack_in": null,
+ "shuttle": null,
+ "tracks_overlap": [],
+ "track_roles": {},
+ "weather": {
+  "fetched": null,
+  "days": []
+ },
+ "shape": "Day shape: auto. Based on pack weight (shorter early, longer as food is eaten), altitude on days 1-2, 3% less per day after day 2 for tiredness (up to 12%).",
+ "effort_scale": 0.788154
+}
