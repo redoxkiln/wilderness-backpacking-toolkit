@@ -683,7 +683,7 @@ if (typeof module !== 'undefined') module.exports = GP;
 </script>
 <script>
 /* Sample data: a starter gear library and a 5-day, 3-person Emigrant Wilderness test trip.
-   Weights are typical published or common values, not Andrew's scale. Replace them as you weigh things. */
+   Weights are typical published or common values, not weighed on a scale. Replace them as you weigh things. */
 var GP_SEED = (function () {
   var OZ = 28.349523125;
   function I(id, name, cat, g, l, o) {
@@ -766,7 +766,7 @@ var GP_SEED = (function () {
   items.forEach(function (it) { it.g = Math.round(it.g * 10) / 10; });
 
   var people = [
-    { id: 'andrew', name: 'Andrew', body_lb: 170, max_lb: 40, food_g_day: 794, food_l_day: 1.9, water_l: 2, water_inside: true,
+    { id: 'hiker1', name: 'Hiker 1', body_lb: 165, max_lb: 40, food_g_day: 794, food_l_day: 1.9, water_l: 2, water_inside: true,
       notes: 'Body weight is a placeholder. Change it on the People tab.' },
     { id: 'hiker2', name: 'Hiker 2', body_lb: 140, max_lb: 33, food_g_day: 680, food_l_day: 1.7, water_l: 2, water_inside: false },
     { id: 'hiker3', name: 'Hiker 3', body_lb: 190, max_lb: 45, food_g_day: 900, food_l_day: 2.0, water_l: 2, water_inside: false }
@@ -791,10 +791,10 @@ var GP_SEED = (function () {
 
   var trip = {
     id: 'trip_emigrant', name: 'Emigrant XC sample: 5 days, 3 people', days: 5, food_days: 5, trip_type: 'Sierra summer cross-country',
-    people: ['andrew', 'hiker2', 'hiker3'], bear_canister: true,
+    people: ['hiker1', 'hiker2', 'hiker3'], bear_canister: true,
     fuel: { g_per_person_day: 20 },
     personal: {
-      andrew: rows(['pack58', 'pad', 'pillow', 'camelbak', 'bottle', 'aqua', 'rainp', 'sleepbot', 'montana', 'battery', 'aa', 'cables', 'bv500', 'headnet', 'sitpad'].concat(everyone)),
+      hiker1: rows(['pack58', 'pad', 'pillow', 'camelbak', 'bottle', 'aqua', 'rainp', 'sleepbot', 'montana', 'battery', 'aa', 'cables', 'bv500', 'headnet', 'sitpad'].concat(everyone)),
       hiker2: rows(['pack50', 'pad', 'bottle*2', 'stove2', 'bv500'].concat(everyone)),
       hiker3: rows(['pack65', 'padold', 'pillow', 'bottle*2', 'squeeze', 'rainp', 'sleepbot', 'battery', 'bv425'].concat(everyone))
     },

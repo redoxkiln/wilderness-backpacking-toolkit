@@ -41,7 +41,7 @@ required; everything else is optional.
   "title": "Emigrant menu",
   "days": 5,
   "people": [
-    { "name": "Andrew",  "total_lb": 8.2, "volume_l": 9.0 },
+    { "name": "Hiker 1", "total_lb": 8.2, "volume_l": 9.0 },
     { "name": "Hiker 2", "total_g": 3300, "volume_l": 8.1 }
   ],
   "fuel_g_total": 280
