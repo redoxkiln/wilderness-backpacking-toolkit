@@ -6,18 +6,24 @@ checklist below. Write the findings at the bottom, newest first, and keep earlie
 
 ## Checklist (judge each page at phone, sideways and desktop)
 
-1. **First screen.** Without scrolling, can you tell what the page is for and what to do first? Is the
+Andrew's priorities (2026-12-12): the tools are **desktop-first**. A phone only has to be usable
+(nothing cut off, everything pressable, readable without zooming), not polished. And the interface
+must be **easy to follow** for someone who has never seen it.
+
+1. **Easy to follow.** Could a first-time visitor tell where to start, what each tab is for, and what to
+   do next? Are buttons named in plain words? Is it clear whether their work is saved, and where?
+2. **First screen.** Without scrolling, can you tell what the page is for and what to do first? Is the
    most useful thing (a tool, a result) on the first screen, or below a wall of text?
-2. **Space.** Do headers, toolbars and tabs leave most of the screen for content? Sticky bars should be
+3. **Space.** Do headers, toolbars and tabs leave most of the screen for content? Sticky bars should be
    small (under about 15% of a phone screen).
-3. **Fits the screen.** Does anything stick out past the edge of the card or the screen? Tables that
+4. **Fits the screen.** Does anything stick out past the edge of the card or the screen? Tables that
    squeeze into tall, narrow columns count too.
-4. **Readable.** Is body text comfortable on a phone without zooming? Are grey hint texts dark enough?
-5. **Even spacing and alignment.** Do cards, buttons and fields line up? Is spacing even, with no
+5. **Readable.** Is body text comfortable on a phone without zooming? Are grey hint texts dark enough?
+6. **Even spacing and alignment.** Do cards, buttons and fields line up? Is spacing even, with no
    cramped or empty patches?
-6. **One clear main action.** Does the main button stand out from the rest, or do they all look the same?
-7. **Consistent look.** Do the three tools look like one family (same header, buttons, cards, colors)?
-8. **Polish.** Leftover test text, odd wrapping (one word on its own line), stray borders, half-cut words,
+7. **One clear main action.** Does the main button stand out from the rest, or do they all look the same?
+8. **Consistent look.** Do the three tools look like one family (same header, buttons, cards, colors)?
+9. **Polish.** Leftover test text, odd wrapping (one word on its own line), stray borders, half-cut words,
    broken images.
 
 Mark each page x size as **Good**, **OK** (small things) or **Needs work**, and list the top fixes.
@@ -33,7 +39,7 @@ sizes. Gear planner: Trip tab on a phone only.
 |---|---|---|---|
 | Start page | OK | Good | Good |
 | Food planner: Plan | Needs work | Good | Good |
-| Food planner: Trip and days | Needs work | OK | OK |
+| Food planner: Trip and days | Needs work | OK | Needs work |
 | Food planner: People | OK | Good | Good |
 | Food planner: Foods and meals | OK | OK | Good |
 | Food planner: Settings | Good | Good | Good |
@@ -48,29 +54,31 @@ sizes. Gear planner: Trip tab on a phone only.
   **Save to my computer**, and the gold note under the route planner stands out without shouting.
 - Form fields on the phone (Trip name, Start date, dropdowns) are big and easy to tap.
 
-### Top fixes, most important first
+### Top fixes, ordered for desktop first and easy to follow (revised 2026-12-12)
 
-1. **Food planner, phone, Trip and days:** the Days table is much wider than the screen (about 1,640 px
-   on a 390 px phone). The High point column and everything after it run past the card's right edge,
-   and the whole page gets wider. Show each day as a small card on phones, or let only the table
-   scroll sideways inside its card.
-2. **Food planner, phone, Plan:** the summary table is squeezed into narrow columns, so "18,025 (16,778
-   for the days + 1,248 extra)" wraps onto six lines and each person's row is about a third of the
-   screen tall. Put the detail in brackets on its own line under the number, or show one card per person.
-3. **Food planner, phone, header:** five equal buttons (New trip, Open saved plan, Save plan file, Load
-   sample, Print) take two rows and stay pinned at the top, using about 18% of the screen on every tab.
-   They all look the same, so nothing says "start here". On phones, keep the title plus one "Menu"
-   button, and make **Load sample** stand out for first-time visitors.
-4. **Food planner, phone, People:** the "add a breakfast" dropdown is wider than its card and runs off
-   the right edge of the screen.
-5. **Start page, phone:** the whole first screen is the "How this page works" box, so a newcomer sees no
-   tool until they scroll. Move the four steps below the tools, or shorten them to one line with a
-   "How it works" link. The small screenshots of each tool are too small to read on a phone. That's fine
-   as decoration, but a cropped close-up would say more.
-6. **Food planner, everywhere:** grey hint text ("(16,778 for the days ...)", "Volumes are estimates
-   ...") is light. The accessibility check flags it for low contrast. Darken it slightly.
-7. **Food planner, desktop:** the content stops about 100 px short of the right edge while the header runs
-   the full width, so the page looks slightly off-centre. Center the content column, or let it fill the width.
+Desktop and "easy to follow" come first. Phone fixes follow, and they only aim to make a phone usable.
+
+1. **Food planner, desktop, Trip and days:** the Days table runs past the right edge of its card and
+   the screen, even on a 1280 px laptop (it is about 1,640 px wide). The "Dinner for everyone" column is
+   cut off. Narrow the breakfast and dinner dropdowns, or let the table scroll inside its card.
+2. **Food planner, easy to follow: nothing says the work is saved.** It saves automatically in the
+   browser, but the page never says so, and it fails silently in a private window. Add a short "Saved
+   in this browser" line near the trip name, and a warning when saving fails (the gear planner already does this).
+3. **Food planner, easy to follow: no clear place to start.** The five header buttons all look the
+   same, and a first visit opens on a finished sample plan with no "this is a sample, here's how to start
+   your own" note. Add a one-line banner on the sample ("This is a sample trip. Press New trip to plan
+   your own, or change anything here"), and make the next step stand out.
+4. **Start page, easy to follow:** "Save to my computer" doesn't say that the saved copy keeps its own,
+   separate data. Trips typed on the website won't appear in the saved copy, and the other way round.
+   Add one sentence, plus a line telling people to use the tool's **Save plan file** or
+   **Save backup file** to move a trip between them.
+5. **Food planner, desktop:** grey hint text ("(16,778 for the days ...)", "Volumes are estimates ...")
+   is light and fails the contrast check. Darken it slightly. Some table inputs have no label for screen readers.
+6. **Food planner, desktop:** the content stops about 100 px short of the right edge while the header
+   runs full width, so it looks slightly off-centre.
+7. **Phone (usable, not polished):** the Days table (fix 1 covers it) and the People tab's "add a
+   breakfast" dropdown run off the screen. The pinned header with five buttons takes about a fifth of the
+   screen. On the start page, the instructions fill the first screen, so you have to scroll to find a tool.
 
 ### Gear planner (quick look only)
 

@@ -34,6 +34,11 @@ const SIZES = Object.fromEntries(Object.entries(SIZES_ALL).filter(([k]) => !proc
 const PAGE_TIMEOUT = +(process.env.PAGE_TIMEOUT || 240000);
 const MAX_ACTIONS_PER_TAB = +(process.env.MAX_ACTIONS || 60);
 const MAX_OPTIONS = 12;
+// The tools are desktop-first but must still be usable on a phone (Andrew, 2026-12-12).
+// PROFILE=desktop-first (default): phones must be usable (taps >= 32 px, text >= 13 px).
+// PROFILE=strict: the playbook's full phone rules (taps >= 44 px, controls/body text >= 15 px).
+const STRICT = process.env.PROFILE === 'strict';
+const PHONE_RULES = STRICT ? { tap: 44, text: 15, minor: 13 } : { tap: 32, text: 13, minor: 12 };
 
 // Known-good strings that look like bad readouts. Add here rather than loosening the regex.
 const ALLOW = [/null and void/i];
@@ -73,7 +78,7 @@ function serve() {
 }
 
 // ---------- in-page checks (run inside the browser) ----------
-function inPageChecks({ phone, allow, screenW }) {
+function inPageChecks({ phone, allow, screenW, rules }) {
   // On a phone, content wider than the screen widens the layout viewport (innerWidth), so compare
   // with the real screen width instead.
   const vw = screenW, vh = innerHeight * (screenW / innerWidth);
@@ -116,7 +121,7 @@ function inPageChecks({ phone, allow, screenW }) {
     if (el.type === 'file' && el.closest('label')) continue; // the label is the target
     let r = el.getBoundingClientRect();
     if ((el.type === 'checkbox' || el.type === 'radio') && el.closest('label')) r = el.closest('label').getBoundingClientRect();
-    if (r.width < 44 || r.height < 44) out.tap.push(label(el) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+    if (r.width < rules.tap || r.height < rules.tap) out.tap.push(label(el) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
   }
 
   // Text size
@@ -127,12 +132,12 @@ function inPageChecks({ phone, allow, screenW }) {
     if (/SCRIPT|STYLE|OPTION/.test(p.tagName)) continue;
     const fs = parseFloat(getComputedStyle(p).fontSize);
     const isControl = !!p.closest('button, select, input, label, a, th, td, p, li');
-    const min = phone ? (isControl ? 15 : 13) : 13;
+    const min = phone ? (isControl ? rules.text : rules.minor) : 13;
     if (fs < min) out.text.push(Math.round(fs * 10) / 10 + 'px: "' + n.nodeValue.trim().replace(/\s+/g, ' ').slice(0, 30) + '"');
   }
   for (const el of interactive) if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') {
     const fs = parseFloat(getComputedStyle(el).fontSize);
-    if (fs < (phone ? 15 : 13)) out.text.push(Math.round(fs * 10) / 10 + 'px: ' + label(el));
+    if (fs < (phone ? rules.text : 13)) out.text.push(Math.round(fs * 10) / 10 + 'px: ' + label(el));
   }
 
   // Clipped labels
@@ -283,7 +288,7 @@ async function runOne(browser, pg, sizeName, axeSource) {
   });
 
   const check = async (tag) => {
-    const res = await page.evaluate(inPageChecks, { phone, allow: ALLOW.map(r => r.source), screenW: size.viewport.width }).catch(e => ({ err: e.message }));
+    const res = await page.evaluate(inPageChecks, { phone, allow: ALLOW.map(r => r.source), screenW: size.viewport.width, rules: PHONE_RULES }).catch(e => ({ err: e.message }));
     if (res.err) return R.notes.push('check failed at ' + tag + ': ' + res.err);
     res.readouts.forEach(x => fail('readouts', x, tag));
     if (res.hscroll) fail('hscroll', res.hscroll, tag);
@@ -455,7 +460,7 @@ function plain(k, n) {
   return {
     errors: 'the page threw script errors', requests: 'a file the page needs is missing', readouts: 'a number shows as NaN/undefined/null',
     panels: 'a pop-up panel would not close every way', covered: 'a control is hidden under something else', traps: 'a big area can trap scrolling on a phone',
-    visual: 'a picture or image is blank, missing or tiny', hscroll: 'the page scrolls sideways', tap: 'buttons or boxes are smaller than a fingertip (44 px)',
+    visual: 'a picture or image is blank, missing or tiny', hscroll: 'the page scrolls sideways', tap: 'buttons or boxes are smaller than a fingertip (' + PHONE_RULES.tap + ' px)',
     text: 'some text is too small to read comfortably', overlap: 'some text overlaps or is cut off', a11y: 'accessibility problems (labels, contrast)',
     stored: 'saved data with no way to clear it', speed: 'something was slow or froze',
   }[k];
@@ -463,7 +468,8 @@ function plain(k, n) {
 function writeReport(results, prev) {
   const rows = [];
   const top = [];
-  for (const r of results) for (const [k, list] of Object.entries(r.fails)) top.push({ sev: SEV[k], k, page: r.page, size: r.size, n: list.length, first: list[0] });
+  const sevOf = (k, size) => (!STRICT && size !== 'desktop' && SEV[k] === 'Medium') ? 'Low' : SEV[k];
+  for (const r of results) for (const [k, list] of Object.entries(r.fails)) top.push({ sev: sevOf(k, r.size), k, page: r.page, size: r.size, n: list.length, first: list[0] });
   top.sort((a, b) => SEV_RANK[a.sev] - SEV_RANK[b.sev] || b.n - a.n);
   const key = x => x.page + '|' + x.size + '|' + x.k;
   const prevKeys = new Set((prev && prev.results || []).flatMap(r => Object.keys(r.fails).map(k => r.page + '|' + r.size + '|' + k)));
@@ -472,7 +478,7 @@ function writeReport(results, prev) {
 
   let md = '# Smoke check report\n\n';
   md += `Run ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC against ${results[0] ? new URL(results[0].url).origin : ''}. `;
-  md += `${results.length} page x size runs, ${results.reduce((a, r) => a + r.actions, 0)} control actions. `;
+  md += `Profile: ${STRICT ? 'strict (full phone rules)' : 'desktop-first (desktop is primary; phones must be usable)'}. ${results.length} page x size runs, ${results.reduce((a, r) => a + r.actions, 0)} control actions. `;
   md += highs ? `**${highs} High failures.**\n\n` : '**No High failures.**\n\n';
   if (prev) {
     const added = [...nowKeys].filter(k => !prevKeys.has(k)), fixed = [...prevKeys].filter(k => !nowKeys.has(k));
@@ -485,7 +491,7 @@ function writeReport(results, prev) {
   if (!top.length) md += 'None.\n';
   md += '\n## Pass/fail sheet\n\n| Page | Size | ' + CHECKS.map(c => c[1]).join(' | ') + ' |\n|---|---|' + CHECKS.map(() => '---').join('|') + '|\n';
   for (const r of results) md += `| ${r.page} | ${r.size} | ` + CHECKS.map(([k]) => r.fails[k] ? '❌ ' + r.fails[k].length : '✅').join(' | ') + ' |\n';
-  md += '\nHigh: script errors, missing files, bad readouts, panels, hidden controls, scroll traps, main picture. Medium: the rest except speed (Low). Numbers are how many distinct findings.\n';
+  md += '\nHigh: script errors, missing files, bad readouts, panels, hidden controls, scroll traps, main picture (any size). Medium: the rest on desktop' + (STRICT ? ' and phones' : '; on phones these count as Low') + '. Speed is Low. Numbers are how many distinct findings.\n';
   md += '\n## Details\n\n';
   for (const r of results) {
     md += `### ${r.page} · ${r.size}\n\nTabs visited: ${r.tabs.join(', ') || '(none)'}. Load ${r.loadMs} ms` + (r.mainActionMs != null ? `, sample ${r.mainActionMs} ms` : '') + `. Screenshots: ${r.shots.slice(0, 3).map(s => '`screens/' + s + '`').join(', ')}${r.shots.length > 3 ? ' and ' + (r.shots.length - 3) + ' more' : ''}.\n\n`;

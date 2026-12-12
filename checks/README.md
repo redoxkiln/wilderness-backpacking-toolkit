@@ -24,6 +24,10 @@ npx playwright install chromium
 node smoke.js
 ```
 
+The tools are desktop-first. By default, phone problems count as Low unless something is broken, and
+phones are held to "usable" rules (taps at least 32 px, text at least 13 px). `PROFILE=strict` applies
+the playbook's full phone rules (44 px taps, 15 px text) instead.
+
 Options: `SIZES=phone,desktop`, `PAGES=food` (any part of a page name), `ONLY_LOAD=1` (just load
 each page, quick), `BASE=https://redoxkiln.github.io/wilderness-backpacking-toolkit/` (test the live site).
 
