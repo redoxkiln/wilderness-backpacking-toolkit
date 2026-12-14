@@ -19,3 +19,9 @@ and works offline. See each folder's README for how to start it.
   Reads days from a route planner `trip.json`. Open `food-planner/food-planner.html`.
 
 More tools will each get their own folder here.
+
+## Quality checks
+
+[`docs/app-quality-checks.md`](docs/app-quality-checks.md) is the checklist for testing these tools.
+The automatic smoke checks are in [`checks/`](checks/), and the latest results are in
+[`checks/report.md`](checks/report.md).
