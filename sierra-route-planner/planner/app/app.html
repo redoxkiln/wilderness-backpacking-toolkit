@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Route planner: my trips</title>
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/app/basemaps.css">
+<link rel="stylesheet" href="/app/app.css">
+</head>
+<body>
+<header>
+  <h1>Route planner</h1>
+  <span class="pace" id="pace"></span>
+  <span class="spacer"></span>
+  <button id="importBtn" title="Read GPX files from folders on this computer (they are only read, never changed)">Import GPX</button>
+</header>
+<div class="layout nodetail" id="layout">
+  <aside id="list">
+    <div class="filters">
+      <input type="search" id="q" placeholder="Search trips, places, waypoints" aria-label="Search trips">
+      <div class="chips" id="types"></div>
+      <select id="region" aria-label="Area"></select>
+      <select id="year" aria-label="Year"></select>
+      <div class="count" id="count"></div>
+    </div>
+    <div id="trips"></div>
+  </aside>
+  <div id="map"></div>
+  <aside id="detail"></aside>
+</div>
+<div class="dlg" id="importDlg" role="dialog" aria-modal="true" aria-labelledby="impT">
+  <div class="box">
+    <h2 id="impT" style="margin-top:0">Import GPX files</h2>
+    <p>Folders on this computer to read, one per line. Every <b>.gpx</b> file inside is read, including subfolders.
+      Files are only read, never changed or moved. Folders you added before are read again, and only new or changed files are looked at.</p>
+    <textarea id="folders" placeholder="C:\Users\you\Documents\Garmin"></textarea>
+    <p class="muted" id="impMsg"></p>
+    <p><button class="btn primary" id="impGo">Import</button> <button class="btn" id="impCancel">Close</button></p>
+  </div>
+</div>
+<script src="/vendor/leaflet/leaflet.js"></script>
+<script>
+/*BASEMAPS_JS*/
+</script>
+<script src="/app/app.js"></script>
+</body>
+</html>

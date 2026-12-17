@@ -1,0 +1,16 @@
+/* Base map picker (same look as map.html; copied from planner/export.py) */
+.bm-box{background:#fff;border-radius:5px;box-shadow:0 1px 5px rgba(0,0,0,.4);font:12px/1.35 system-ui,sans-serif;width:300px;max-width:calc(100vw - 70px)}
+.bm-head{all:unset;box-sizing:border-box;display:block;width:100%;padding:7px 9px;cursor:pointer}
+.bm-head:hover{background:#f4f4f4} .bm-caret{float:right;color:#666}
+.bm-list{display:none;max-height:60vh;overflow:auto;padding:0 9px 8px;border-top:1px solid #eee}
+.bm-box.open .bm-list{display:block} .bm-box.open .bm-caret{transform:rotate(180deg)}
+.bm-status{color:#c62828;padding:0 9px} .bm-status:empty{display:none}
+.bm-group{font-weight:600;color:#555;margin:9px 0 3px;text-transform:uppercase;font-size:10.5px;letter-spacing:.04em}
+.bm-item{padding:5px 6px;border-radius:4px;margin:2px 0} .bm-item.sel{background:#e8f0fe}
+.bm-item label{cursor:pointer} .bm-off{opacity:.65} .bm-off label{cursor:default}
+.bm-why{color:#333;margin:2px 0 0 20px} .bm-detail{display:none;color:#555;margin:4px 0 0 20px}
+.bm-item.show .bm-detail{display:block} .bm-credit{font-size:11px;color:#777}
+.bm-tag{font-size:10px;background:#eee;border-radius:3px;padding:0 4px;color:#555}
+.bm-date{display:none;margin:5px 0 0 20px} .bm-item.sel .bm-date{display:block}
+.bm-date input{font:inherit;width:125px} .bm-date button{font:inherit;padding:1px 6px}
+.bm-dates{margin-top:4px;color:#555} .bm-dates a{white-space:nowrap;margin-right:6px} .bm-dates a.sel{font-weight:700;color:#000}

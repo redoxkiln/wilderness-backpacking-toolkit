@@ -1,0 +1,193 @@
+"""The route planner's map app: your trip library on a map, in your browser.
+
+    python planner_app.py                 start it and open http://localhost:8765
+    python planner_app.py --import "C:\\Users\\you\\Documents\\Garmin"   read GPX files first
+
+Or double-click "Start route planner.bat". It runs only on this computer (it listens on
+127.0.0.1, so nothing else on the network can reach it) and only reads your GPX folders.
+Close the window to stop it.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import mimetypes
+import re
+import sys
+import threading
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+
+from planner import basemaps, library  # noqa: E402
+
+APP = ROOT / "planner" / "app"
+LOCK = threading.Lock()
+EDITABLE_TRIP = ("name", "notes", "hidden")
+EDITABLE_WPT = ("name", "kind", "note")
+
+
+def trip_list(lib):
+    out = []
+    for k, t in lib["trips"].items():
+        out.append(dict(id=k, **{f: t.get(f) for f in ("name", "status", "type", "region", "start", "end", "days", "mi",
+                                                         "gain_ft", "high_ft", "mph", "hidden", "auto_hidden", "bbox")},
+                        n_wpts=len(t.get("waypoints", []))))
+    for k, t in library.planned_trips(ROOT).items():
+        out.append(dict(id=k, **t))
+    return out
+
+
+def trip_detail(lib, tid):
+    if tid.startswith("p-"):
+        folder = tid[2:]
+        t = library.planned_trips(ROOT).get(tid)
+        if not t:
+            return None
+        raw = json.loads((ROOT / "trips" / folder / "trip.json").read_text(encoding="utf-8"))
+        days = [dict(day=d.get("day"), date=d.get("date"), mi=d.get("miles"), gain_ft=d.get("gain_ft"), loss_ft=d.get("loss_ft"),
+                     high_ft=d.get("high_ft"), hours=d.get("hours"), off_trail_pct=d.get("off_trail_pct"),
+                     camp=(d.get("camp") or {}).get("label")) for d in raw.get("days", [])]
+        return dict(id=tid, **t, days_list=days, geojson=library.planned_geojson(folder, ROOT), waypoints=[],
+                    map_url=f"/trips/{folder}/map.html" if t.get("has_map") else None)
+    t = lib["trips"].get(tid)
+    if not t:
+        return None
+    feats, days = [], {}
+    for k in t["tracks"]:
+        tr = lib["tracks"][k]
+        g = library.geom_path(k)
+        pts = json.loads(g.read_text(encoding="utf-8")) if g.exists() else []
+        feats.append(dict(type="Feature", properties=dict(track=k, date=tr["date"], name=tr["name"]),
+                          geometry=dict(type="LineString", coordinates=[[p[1], p[0]] for p in pts])))
+        d = days.setdefault(tr["date"] or "", dict(date=tr["date"], mi=0, gain_ft=0, high_ft=0, moving_h=0))
+        d["mi"] += tr["mi"]
+        d["gain_ft"] += tr["gain_ft"]
+        d["high_ft"] = max(d["high_ft"], tr["high_ft"] or 0)
+        d["moving_h"] += tr["moving_h"] or 0
+    dl = sorted(days.values(), key=lambda d: d["date"] or "")
+    for i, d in enumerate(dl):
+        d["day"] = i + 1
+        d["mi"] = round(d["mi"], 1)
+        d["moving_h"] = round(d["moving_h"], 1) or None
+        d["mph"] = round(d["mi"] / d["moving_h"], 2) if d["moving_h"] else None
+    wp = [dict(id=w, **lib["waypoints"][w]) for w in t.get("waypoints", [])]
+    return dict(id=tid, **{k: v for k, v in t.items() if k not in ("tracks", "waypoints", "edited")},
+                days_list=dl, geojson=dict(type="FeatureCollection", features=feats), waypoints=wp,
+                files=sorted({f for k in t["tracks"] for f in lib["tracks"][k].get("files", [])}))
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "RoutePlanner/1"
+
+    def log_message(self, fmt, *args):   # quiet
+        pass
+
+    def _send(self, code, body, ctype="application/json; charset=utf-8"):
+        if isinstance(body, (dict, list)):
+            body = json.dumps(body).encode("utf-8")
+        elif isinstance(body, str):
+            body = body.encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _file(self, base: Path, rel: str):
+        p = (base / rel).resolve()
+        if base.resolve() not in p.parents and p != base.resolve() or not p.is_file():
+            return self._send(404, {"error": "not found"})
+        self._send(200, p.read_bytes(), mimetypes.guess_type(p.name)[0] or "application/octet-stream")
+
+    def do_GET(self):
+        path = unquote(urlparse(self.path).path)
+        if path in ("/", "/index.html"):
+            html = (APP / "app.html").read_text(encoding="utf-8")
+            html = html.replace("/*BASEMAPS_JS*/", basemaps.basemaps_js())
+            return self._send(200, html, "text/html; charset=utf-8")
+        if path.startswith("/app/"):
+            return self._file(APP, path[5:])
+        if path.startswith("/vendor/"):
+            return self._file(ROOT / "vendor", path[8:])
+        if path.startswith("/trips/"):
+            return self._file(ROOT / "trips", path[7:])
+        if path.startswith("/areas/"):
+            return self._file(ROOT / "areas", path[7:])
+        if path == "/api/library":
+            lib = library.load()
+            areas = [json.loads(f.read_text(encoding="utf-8")) | {"built": (f.parent / f.stem / "grid.npz").exists()}
+                     for f in sorted((ROOT / "areas").glob("*.json")) if not f.name.endswith(".prefs.json")]
+            return self._send(200, dict(trips=trip_list(lib), pace=lib.get("pace"), sources=lib.get("sources", []),
+                                        basemaps=basemaps.basemap_list("/areas/emigrant/tiles"),
+                                        areas=[dict(name=a.get("name"), title=a.get("title"), built=a["built"], bbox=a.get("bbox")) for a in areas]))
+        m = re.fullmatch(r"/api/trip/([^/]+)", path)
+        if m:
+            d = trip_detail(library.load(), m.group(1))
+            return self._send(200, d) if d else self._send(404, {"error": "no such trip"})
+        self._send(404, {"error": "not found"})
+
+    def do_POST(self):
+        if self.headers.get("Origin") not in (None, "null") and not re.match(r"https?://(localhost|127\.0\.0\.1)(:\d+)?$", self.headers.get("Origin", "")):
+            return self._send(403, {"error": "only this computer can change the library"})
+        path = urlparse(self.path).path
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+        except ValueError:
+            return self._send(400, {"error": "bad request"})
+        with LOCK:
+            lib = library.load()
+            m = re.fullmatch(r"/api/trip/(\w+)", path)
+            if m and m.group(1) in lib["trips"]:
+                t = lib["trips"][m.group(1)]
+                for f in EDITABLE_TRIP:
+                    if f in body:
+                        t[f] = body[f]
+                        t.setdefault("edited", {})[f] = True
+                library.save(lib)
+                return self._send(200, {"ok": True})
+            m = re.fullmatch(r"/api/waypoint/(\w+)", path)
+            if m and m.group(1) in lib["waypoints"]:
+                w = lib["waypoints"][m.group(1)]
+                for f in EDITABLE_WPT:
+                    if f in body and (f != "kind" or body[f] in library.WAYPOINT_KINDS):
+                        w[f] = body[f]
+                library.save(lib)
+                return self._send(200, {"ok": True})
+            if path == "/api/import":
+                folders = [f for f in body.get("folders", []) if f]
+                missing = [f for f in folders if not Path(f).exists()]
+                if missing:
+                    return self._send(400, {"error": "Not found on this computer: " + ", ".join(missing)})
+                msgs = []
+                library.import_folders(folders, log=msgs.append)
+                return self._send(200, {"ok": True, "message": " ".join(msgs)})
+        self._send(404, {"error": "not found"})
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--import", dest="folders", nargs="*", default=None, help="GPX folders or files to read into the library first")
+    ap.add_argument("--no-browser", action="store_true")
+    a = ap.parse_args(argv)
+    if a.folders:
+        library.import_folders(a.folders)
+    srv = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
+    url = f"http://localhost:{a.port}/"
+    print(f"Route planner is running at {url}  (close this window to stop it)")
+    if not a.no_browser:
+        threading.Timer(0.8, lambda: webbrowser.open(url)).start()
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()
