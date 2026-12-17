@@ -24,9 +24,21 @@ you copy the file there.
    the daily menu, a checklist for each day's food bag, the group shopping list and food weight
    each morning. "Print" prints it.
 
-Your work saves itself in the browser. "Save plan file" downloads the trip as a
-`.foodplan.json` file you can keep with the trip or open on another computer with "Open saved
-plan". "Load sample" loads a 5-day Emigrant Wilderness trip for 3 people.
+## Your data
+
+Your work saves itself in the browser as you go, and the line under the title says when. The
+**Trip** list at the top keeps every trip you make in this browser; "New trip", "Open file" and
+"Add the sample trip" add a trip and never replace one. "Copy this trip" and "Delete this trip"
+are on the Trip and days tab.
+
+**Save to file** (or Ctrl+S) keeps the trip as a `.foodplan.json` file. In Chrome or Edge on a
+computer it asks once where to put the file, then keeps that same file up to date after every
+change, and remembers it next time (if the browser wants your OK first, press **Keep saving to
+...** in the line under the title). In Firefox, Safari and on phones it downloads a fresh copy
+each time instead. **Open file** brings a saved trip back, here or on another computer.
+
+The browser keeps a separate set of trips for each copy of the page: the online one, and each
+downloaded copy in its own place. Use Save to file and Open file to move trips between them.
 
 ## How it keeps you from running short
 
