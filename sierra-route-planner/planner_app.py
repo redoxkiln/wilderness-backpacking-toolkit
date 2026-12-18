@@ -31,7 +31,7 @@ from urllib.parse import unquote, urlparse
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from planner import basemaps, library  # noqa: E402
+from planner import basemaps, clickplan, library  # noqa: E402
 
 APP = ROOT / "planner" / "app"
 LOCK = threading.Lock()
@@ -151,6 +151,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, dict(trips=trip_list(lib), pace=lib.get("pace"), sources=lib.get("sources", []),
                                         basemaps=basemaps.basemap_list("/areas/emigrant/tiles"),
                                         areas=[dict(name=a.get("name"), title=a.get("title"), built=a["built"], bbox=a.get("bbox")) for a in areas]))
+        m = re.fullmatch(r"/api/plan/load/([\w-]+)", path)
+        if m:
+            d = clickplan.load_clicked(m.group(1), ROOT)
+            return self._send(200, d) if d else self._send(404, {"error": "This trip wasn't drawn on the map, so it can't be edited here."})
         m = re.fullmatch(r"/api/trip/([^/]+)", path)
         if m:
             d = trip_detail(library.load(), m.group(1))
@@ -169,6 +173,8 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
         except ValueError:
             return self._send(400, {"error": "bad request"})
+        if path.startswith("/api/plan/"):
+            return self._plan(path, body)
         with LOCK:
             lib = library.load()
             m = re.fullmatch(r"/api/trip/(\w+)", path)
@@ -196,6 +202,34 @@ class Handler(BaseHTTPRequestHandler):
                 msgs = []
                 library.import_folders(folders, log=msgs.append)
                 return self._send(200, {"ok": True, "message": " ".join(msgs)})
+        self._send(404, {"error": "not found"})
+
+    def _plan(self, path, body):
+        try:
+            if path == "/api/plan/leg":
+                a, b = body.get("a"), body.get("b")
+                leg = clickplan.route_leg(body.get("area"), (float(a[0]), float(a[1])), (float(b[0]), float(b[1])),
+                                          body.get("mode", "trail"), ROOT)
+                return self._send(200, leg)
+            if path == "/api/plan/save":
+                plan = body.get("plan") or {}
+                folder = clickplan.folder_name(plan.get("name") or "")
+                out = ROOT / "trips" / folder
+                if out.exists() and not (body.get("replace") and (out / "clicked_plan.json").exists()):
+                    return self._send(409, {"error": f"A trip named '{plan.get('name')}' already exists. Give this one another name."})
+                msgs = []
+                folder = clickplan.save_trip(plan, ROOT, log=msgs.append)
+                return self._send(200, {"ok": True, "id": "p-" + folder, "folder": folder})
+        except clickplan.PlanError as e:
+            return self._send(400, {"error": str(e)})
+        except (TypeError, ValueError, IndexError, KeyError) as e:
+            return self._send(400, {"error": f"Bad request: {e}"})
+        except SystemExit as e:            # the trip pipeline reports problems this way
+            return self._send(400, {"error": str(e)})
+        except Exception as e:  # noqa: BLE001  keep the app running; say what went wrong
+            import traceback
+            traceback.print_exc()
+            return self._send(500, {"error": f"Something went wrong: {e}"})
         self._send(404, {"error": "not found"})
 
 

@@ -107,7 +107,9 @@
     out.push('<div class="facts"><div><b>' + n1(d.mi) + '</b><span>miles</span></div><div><b>' + (d.days || 1) + '</b><span>' + ((d.days || 1) > 1 ? 'days' : 'day') + '</span></div>' +
       '<div><b>' + n0(d.gain_ft) + '</b><span>ft of climb</span></div><div><b>' + n0(d.high_ft) + '</b><span>ft high point</span></div>' +
       (planned ? '' : '<div><b>' + n1(d.moving_h) + '</b><span>hours moving</span></div><div><b>' + n1(d.mph) + '</b><span>mph moving</span></div>') + '</div>');
-    if (d.map_url) out.push('<p><a class="btn primary" href="' + esc(d.map_url) + '" target="_blank" rel="noopener">Open the full trip map</a></p>');
+    if (d.map_url || d.clicked) out.push('<p>' + (d.map_url ? '<a class="btn primary" href="' + esc(d.map_url) + '" target="_blank" rel="noopener">Open the full trip map</a> ' : '') +
+      (d.clicked ? '<button class="btn" data-act="editplan" data-folder="' + esc(d.folder) + '">Change the route</button>' : '') + '</p>');
+    if (planned && d.folder) out.push('<p class="muted">Files for your GPS are in the trip folder: trips\\' + esc(d.folder) + '</p>');
     var dl = d.days_list || [];
     if (dl.length) {
       out.push('<h3>Days</h3><table><tr><th>Day</th><th class="l">Date</th><th>Miles</th><th>Climb ft</th><th>High ft</th>' + (planned ? '<th>Hours</th><th class="l">Camp</th>' : '<th>Moving h</th><th>mph</th>') + '</tr>');
@@ -150,6 +152,7 @@
     var b = e.target.closest('[data-type]'); if (b) { state.type = b.dataset.type; renderFilters(); renderList(); return; }
     var t = e.target.closest('.trip'); if (t) { open(t.dataset.id); return; }
     if (e.target.closest('[data-act=close]')) close();
+    var ed = e.target.closest('[data-act=editplan]'); if (ed && window.RPPlan) window.RPPlan.edit(ed.dataset.folder);
   });
   $('#q').addEventListener('input', function (e) { state.q = e.target.value; renderList(); });
   $('#region').addEventListener('change', function (e) { state.region = e.target.value; renderList(); });
@@ -168,7 +171,7 @@
       }).catch(function (err) { alert('Couldn\'t save: ' + err.message); });
     }
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && state.sel) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && state.sel && !(window.RPPlan && window.RPPlan.active())) close(); });
 
   // import dialog
   $('#quitBtn').onclick = function () {
@@ -189,6 +192,7 @@
   function load() {
     return api('/api/library').then(function (j) {
       state.trips = j.trips;
+      if (window.RP) window.RP.areas = j.areas;
       $('#folders').value = (j.sources || []).join('\n');
       var p = j.pace && (j.pace.since_2020 || j.pace.all);
       $('#pace').textContent = p ? 'Your moving pace: ' + p.median_mph + ' mph' + (j.pace.backpack_mi_per_day ? ', ' + j.pace.backpack_mi_per_day + ' mi a day backpacking' : '') : '';
@@ -206,5 +210,9 @@
       if (!state.trips.length) $('#importDlg').classList.add('open');
     }).catch(function (e) { $('#trips').innerHTML = '<div class="empty">Couldn\'t load the library: ' + esc(e.message) + '</div>'; });
   }
+  // shared with plan.js (click-to-plan)
+  window.RP = { areas: [], map: map, api: api, esc: esc, n0: n0, n1: n1, state: state, reload: load, open: open,
+    hideOverview: function (on) { if (on) { map.removeLayer(overview); map.removeLayer(focus); } else { overview.addTo(map); focus.addTo(map); } },
+    closeTrip: function () { state.sel = null; state.detail = null; focus.clearLayers(); } };
   load();
 })();
