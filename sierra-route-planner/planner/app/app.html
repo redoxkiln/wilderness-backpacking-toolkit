@@ -16,6 +16,7 @@
   <h1>Route planner</h1>
   <span class="pace" id="pace"></span>
   <span class="spacer"></span>
+  <button id="planBtn" class="plan" title="Click on the map to plan a new trip">Plan a trip</button>
   <button id="importBtn" title="Read GPX files from folders on this computer (they are only read, never changed)">Import GPX</button>
   <button id="quitBtn" title="Stop the route planner program. Click the Route Planner icon to start it again.">Quit</button>
 </header>
@@ -30,7 +31,7 @@
     </div>
     <div id="trips"></div>
   </aside>
-  <div id="map"></div>
+  <div class="mapwrap"><div id="map"></div><div id="profile" aria-label="Elevation profile"></div></div>
   <aside id="detail"></aside>
 </div>
 <div class="dlg" id="importDlg" role="dialog" aria-modal="true" aria-labelledby="impT">
@@ -47,6 +48,8 @@
 <script>
 /*BASEMAPS_JS*/
 </script>
+<script src="/app/profile.js"></script>
 <script src="/app/app.js"></script>
+<script src="/app/plan.js"></script>
 </body>
 </html>

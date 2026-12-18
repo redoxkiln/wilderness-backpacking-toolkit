@@ -31,7 +31,7 @@ from urllib.parse import unquote, urlparse
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from planner import basemaps, library  # noqa: E402
+from planner import basemaps, clickplan, library  # noqa: E402
 
 APP = ROOT / "planner" / "app"
 LOCK = threading.Lock()
@@ -65,7 +65,7 @@ def trip_detail(lib, tid):
         days = [dict(day=d.get("day"), date=d.get("date"), mi=d.get("miles"), gain_ft=d.get("gain_ft"), loss_ft=d.get("loss_ft"),
                      high_ft=d.get("high_ft"), hours=d.get("hours"), off_trail_pct=d.get("off_trail_pct"),
                      camp=(d.get("camp") or {}).get("label")) for d in raw.get("days", [])]
-        return dict(id=tid, **t, days_list=days, geojson=library.planned_geojson(folder, ROOT), waypoints=[],
+        return dict(id=tid, **t, days_list=days, geojson=with_elevation(library.planned_geojson(folder, ROOT), t.get("area")), waypoints=[],
                     map_url=f"/trips/{folder}/map.html" if t.get("has_map") else None)
     t = lib["trips"].get(tid)
     if not t:
@@ -76,7 +76,7 @@ def trip_detail(lib, tid):
         g = library.geom_path(k)
         pts = json.loads(g.read_text(encoding="utf-8")) if g.exists() else []
         feats.append(dict(type="Feature", properties=dict(track=k, date=tr["date"], name=tr["name"]),
-                          geometry=dict(type="LineString", coordinates=[[p[1], p[0]] for p in pts])))
+                          geometry=dict(type="LineString", coordinates=[[p[1], p[0], p[2] if len(p) > 2 else None] for p in pts])))
         d = days.setdefault(tr["date"] or "", dict(date=tr["date"], mi=0, gain_ft=0, high_ft=0, moving_h=0))
         d["mi"] += tr["mi"]
         d["gain_ft"] += tr["gain_ft"]
@@ -98,6 +98,28 @@ def trip_detail(lib, tid):
     return dict(id=tid, **{k: v for k, v in t.items() if k not in ("tracks", "waypoints", "edited")},
                 days_list=dl, geojson=dict(type="FeatureCollection", features=feats), waypoints=wp,
                 files=sorted({f for k in t["tracks"] for f in lib["tracks"][k].get("files", [])}))
+
+
+def with_elevation(gj, area):
+    """Planned trips' lines carry no heights: read them from the area's elevation grid."""
+    if not gj or not area or not clickplan.area_ready(area, ROOT):
+        return gj
+    try:
+        g = clickplan.load_area(area, ROOT)["grid"]
+    except Exception:  # noqa: BLE001  the profile is optional
+        return gj
+    import numpy as np
+    for f in gj.get("features", []):
+        geo = f.get("geometry") or {}
+        if geo.get("type") != "LineString" or not geo.get("coordinates"):
+            continue
+        cs = geo["coordinates"]
+        r, c = g.lonlat_to_rc([p[0] for p in cs], [p[1] for p in cs])
+        r = np.clip(r, 0, g.shape[0] - 1)
+        c = np.clip(c, 0, g.shape[1] - 1)
+        z = g.z[r, c] * 3.28084
+        geo["coordinates"] = [[p[0], p[1], round(float(h))] for p, h in zip(cs, z)]
+    return gj
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -151,6 +173,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, dict(trips=trip_list(lib), pace=lib.get("pace"), sources=lib.get("sources", []),
                                         basemaps=basemaps.basemap_list("/areas/emigrant/tiles"),
                                         areas=[dict(name=a.get("name"), title=a.get("title"), built=a["built"], bbox=a.get("bbox")) for a in areas]))
+        m = re.fullmatch(r"/api/plan/load/([\w-]+)", path)
+        if m:
+            d = clickplan.load_clicked(m.group(1), ROOT)
+            return self._send(200, d) if d else self._send(404, {"error": "This trip wasn't drawn on the map, so it can't be edited here."})
         m = re.fullmatch(r"/api/trip/([^/]+)", path)
         if m:
             d = trip_detail(library.load(), m.group(1))
@@ -169,6 +195,8 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
         except ValueError:
             return self._send(400, {"error": "bad request"})
+        if path.startswith("/api/plan/"):
+            return self._plan(path, body)
         with LOCK:
             lib = library.load()
             m = re.fullmatch(r"/api/trip/(\w+)", path)
@@ -196,6 +224,34 @@ class Handler(BaseHTTPRequestHandler):
                 msgs = []
                 library.import_folders(folders, log=msgs.append)
                 return self._send(200, {"ok": True, "message": " ".join(msgs)})
+        self._send(404, {"error": "not found"})
+
+    def _plan(self, path, body):
+        try:
+            if path == "/api/plan/leg":
+                a, b = body.get("a"), body.get("b")
+                leg = clickplan.route_leg(body.get("area"), (float(a[0]), float(a[1])), (float(b[0]), float(b[1])),
+                                          body.get("mode", "trail"), ROOT)
+                return self._send(200, leg)
+            if path == "/api/plan/save":
+                plan = body.get("plan") or {}
+                folder = clickplan.folder_name(plan.get("name") or "")
+                out = ROOT / "trips" / folder
+                if out.exists() and not (body.get("replace") and (out / "clicked_plan.json").exists()):
+                    return self._send(409, {"error": f"A trip named '{plan.get('name')}' already exists. Give this one another name."})
+                msgs = []
+                folder = clickplan.save_trip(plan, ROOT, log=msgs.append)
+                return self._send(200, {"ok": True, "id": "p-" + folder, "folder": folder})
+        except clickplan.PlanError as e:
+            return self._send(400, {"error": str(e)})
+        except (TypeError, ValueError, IndexError, KeyError) as e:
+            return self._send(400, {"error": f"Bad request: {e}"})
+        except SystemExit as e:            # the trip pipeline reports problems this way
+            return self._send(400, {"error": str(e)})
+        except Exception as e:  # noqa: BLE001  keep the app running; say what went wrong
+            import traceback
+            traceback.print_exc()
+            return self._send(500, {"error": f"Something went wrong: {e}"})
         self._send(404, {"error": "not found"})
 
 

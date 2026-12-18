@@ -73,7 +73,7 @@
     $('#layout').classList.remove('nodetail');
     setTimeout(function () { map.invalidateSize(); }, 50);
   }
-  function close() { state.sel = null; state.detail = null; focus.clearLayers(); $('#layout').classList.add('nodetail'); $('#detail').innerHTML = ''; renderList(); setTimeout(function () { map.invalidateSize(); }, 50); }
+  function close() { if (window.Profile) Profile.hide(); state.sel = null; state.detail = null; focus.clearLayers(); $('#layout').classList.add('nodetail'); $('#detail').innerHTML = ''; renderList(); setTimeout(function () { map.invalidateSize(); }, 50); }
 
   function drawTrip(d) {
     focus.clearLayers();
@@ -97,6 +97,24 @@
       bounds.extend([w.lat, w.lon]);
     });
     if (bounds.isValid()) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
+    showProfile(d, dayIdx);
+  }
+  // elevation profile: one segment per day (in date order), using the elevations in the lines
+  function showProfile(d, dayIdx) {
+    if (!window.Profile) return;
+    var lines = ((d.geojson && d.geojson.features) || []).filter(function (f) {
+      return f.geometry && f.geometry.type === 'LineString' && (f.properties || {}).kind !== 'alt';
+    });
+    var segs = [], byDay = {};
+    lines.forEach(function (f) {
+      var p = f.properties || {}, i = p.day ? p.day - 1 : (dayIdx[p.date || ''] || 0);
+      if (!byDay[i]) { byDay[i] = { label: 'Day ' + (i + 1), color: p.color || DAY_COLORS[i % DAY_COLORS.length], pts: [], i: i }; segs.push(byDay[i]); }
+      f.geometry.coordinates.forEach(function (c) { byDay[i].pts.push([c[1], c[0], c.length > 2 ? c[2] : null]); });
+    });
+    segs.sort(function (a, b) { return a.i - b.i; });
+    state.profileDays = segs.map(function (s) { return s.i; });
+    if (segs.length === 1) segs[0].label = '';
+    Profile.show(map, segs);
   }
 
   function renderDetail() {
@@ -107,12 +125,14 @@
     out.push('<div class="facts"><div><b>' + n1(d.mi) + '</b><span>miles</span></div><div><b>' + (d.days || 1) + '</b><span>' + ((d.days || 1) > 1 ? 'days' : 'day') + '</span></div>' +
       '<div><b>' + n0(d.gain_ft) + '</b><span>ft of climb</span></div><div><b>' + n0(d.high_ft) + '</b><span>ft high point</span></div>' +
       (planned ? '' : '<div><b>' + n1(d.moving_h) + '</b><span>hours moving</span></div><div><b>' + n1(d.mph) + '</b><span>mph moving</span></div>') + '</div>');
-    if (d.map_url) out.push('<p><a class="btn primary" href="' + esc(d.map_url) + '" target="_blank" rel="noopener">Open the full trip map</a></p>');
+    if (d.map_url || d.clicked) out.push('<p>' + (d.map_url ? '<a class="btn primary" href="' + esc(d.map_url) + '" target="_blank" rel="noopener">Open the full trip map</a> ' : '') +
+      (d.clicked ? '<button class="btn" data-act="editplan" data-folder="' + esc(d.folder) + '">Change the route</button>' : '') + '</p>');
+    if (planned && d.folder) out.push('<p class="muted">Files for your GPS are in the trip folder: trips\\' + esc(d.folder) + '</p>');
     var dl = d.days_list || [];
     if (dl.length) {
       out.push('<h3>Days</h3><table><tr><th>Day</th><th class="l">Date</th><th>Miles</th><th>Climb ft</th><th>High ft</th>' + (planned ? '<th>Hours</th><th class="l">Camp</th>' : '<th>Moving h</th><th>mph</th>') + '</tr>');
       dl.forEach(function (x, i) {
-        out.push('<tr><td><span class="ico" style="background:' + DAY_COLORS[i % DAY_COLORS.length] + ';width:10px;height:10px"></span> ' + (x.day || i + 1) + '</td><td class="l">' + esc(x.date ? fmtDate(x.date).replace(/, \d{4}$/, '') : '') + '</td>' + (x.rest ? '<td class="l muted" colspan="5">Not recorded on the GPS</td>' : '<td>' + n1(x.mi) + '</td><td>' + n0(x.gain_ft) + '</td><td>' + n0(x.high_ft) + '</td>' +
+        out.push('<tr data-seg="' + i + '" title="Show this day on the elevation profile"><td><span class="ico" style="background:' + DAY_COLORS[i % DAY_COLORS.length] + ';width:10px;height:10px"></span> ' + (x.day || i + 1) + '</td><td class="l">' + esc(x.date ? fmtDate(x.date).replace(/, \d{4}$/, '') : '') + '</td>' + (x.rest ? '<td class="l muted" colspan="5">Not recorded on the GPS</td>' : '<td>' + n1(x.mi) + '</td><td>' + n0(x.gain_ft) + '</td><td>' + n0(x.high_ft) + '</td>' +
           (planned ? '<td>' + n1(x.hours) + '</td><td class="l">' + esc(x.camp || '') + '</td>' : '<td>' + n1(x.moving_h) + '</td><td>' + n1(x.mph) + '</td>')) + '</tr>');
       });
       out.push('</table>');
@@ -150,6 +170,9 @@
     var b = e.target.closest('[data-type]'); if (b) { state.type = b.dataset.type; renderFilters(); renderList(); return; }
     var t = e.target.closest('.trip'); if (t) { open(t.dataset.id); return; }
     if (e.target.closest('[data-act=close]')) close();
+    var row = e.target.closest('#detail tr[data-seg]');
+    if (row && window.Profile && state.profileDays) { var k = state.profileDays.indexOf(+row.dataset.seg); if (k >= 0) Profile.select(k); }
+    var ed = e.target.closest('[data-act=editplan]'); if (ed && window.RPPlan) window.RPPlan.edit(ed.dataset.folder);
   });
   $('#q').addEventListener('input', function (e) { state.q = e.target.value; renderList(); });
   $('#region').addEventListener('change', function (e) { state.region = e.target.value; renderList(); });
@@ -168,7 +191,7 @@
       }).catch(function (err) { alert('Couldn\'t save: ' + err.message); });
     }
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && state.sel) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && state.sel && !(window.RPPlan && window.RPPlan.active())) close(); });
 
   // import dialog
   $('#quitBtn').onclick = function () {
@@ -189,6 +212,7 @@
   function load() {
     return api('/api/library').then(function (j) {
       state.trips = j.trips;
+      if (window.RP) window.RP.areas = j.areas;
       $('#folders').value = (j.sources || []).join('\n');
       var p = j.pace && (j.pace.since_2020 || j.pace.all);
       $('#pace').textContent = p ? 'Your moving pace: ' + p.median_mph + ' mph' + (j.pace.backpack_mi_per_day ? ', ' + j.pace.backpack_mi_per_day + ' mi a day backpacking' : '') : '';
@@ -206,5 +230,9 @@
       if (!state.trips.length) $('#importDlg').classList.add('open');
     }).catch(function (e) { $('#trips').innerHTML = '<div class="empty">Couldn\'t load the library: ' + esc(e.message) + '</div>'; });
   }
+  // shared with plan.js (click-to-plan)
+  window.RP = { areas: [], map: map, api: api, esc: esc, n0: n0, n1: n1, state: state, reload: load, open: open,
+    hideOverview: function (on) { if (on) { map.removeLayer(overview); map.removeLayer(focus); } else { overview.addTo(map); focus.addTo(map); } },
+    closeTrip: function () { state.sel = null; state.detail = null; focus.clearLayers(); } };
   load();
 })();

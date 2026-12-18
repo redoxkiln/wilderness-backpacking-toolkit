@@ -541,7 +541,7 @@ def planned_trips(root=ROOT):
                         mi=round(sum(d.get("miles", 0) for d in days), 1) or tot.get("miles"),
                         gain_ft=round(sum(d.get("gain_ft", 0) for d in days)), high_ft=round(max((d.get("high_ft") or 0) for d in days)) if days else None,
                         start=dates[0] if dates else None, end=dates[-1] if dates else None,
-                        has_map=(f.parent / "map.html").exists())
+                        has_map=(f.parent / "map.html").exists(), clicked=(f.parent / "clicked_plan.json").exists())
     return out
 
 
