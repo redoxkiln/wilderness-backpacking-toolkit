@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Route planner: my trips</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/app/icon.png">
+<meta name="theme-color" content="#2f6b4f">
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="/app/basemaps.css">
 <link rel="stylesheet" href="/app/app.css">
@@ -14,6 +17,7 @@
   <span class="pace" id="pace"></span>
   <span class="spacer"></span>
   <button id="importBtn" title="Read GPX files from folders on this computer (they are only read, never changed)">Import GPX</button>
+  <button id="quitBtn" title="Stop the route planner program. Click the Route Planner icon to start it again.">Quit</button>
 </header>
 <div class="layout nodetail" id="layout">
   <aside id="list">

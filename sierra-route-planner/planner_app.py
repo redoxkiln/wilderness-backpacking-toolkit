@@ -3,9 +3,12 @@
     python planner_app.py                 start it and open http://localhost:8765
     python planner_app.py --import "C:\\Users\\you\\Documents\\Garmin"   read GPX files first
 
-Or double-click "Start route planner.bat". It runs only on this computer (it listens on
-127.0.0.1, so nothing else on the network can reach it) and only reads your GPX folders.
-Close the window to stop it.
+On Windows, run `python install_shortcuts.py` once: it puts a Route Planner icon on the
+desktop and in the Start menu that starts this with no console window. Clicking the icon
+again while it runs just opens the page. The page's Quit button stops it.
+
+It runs only on this computer (it listens on 127.0.0.1, so nothing else on the network can
+reach it) and only reads your GPX folders.
 """
 from __future__ import annotations
 
@@ -15,6 +18,8 @@ import mimetypes
 import re
 import sys
 import threading
+import time
+import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -29,6 +34,11 @@ APP = ROOT / "planner" / "app"
 LOCK = threading.Lock()
 EDITABLE_TRIP = ("name", "notes", "hidden")
 EDITABLE_WPT = ("name", "kind", "note")
+APP_ID = "wilderness-route-planner"
+MANIFEST = dict(name="Route Planner", short_name="Route Planner", start_url="/", display="standalone",
+                background_color="#ffffff", theme_color="#2f6b4f",
+                icons=[dict(src="/app/icon-192.png", sizes="192x192", type="image/png"),
+                       dict(src="/app/icon.png", sizes="256x256", type="image/png")])
 
 
 def trip_list(lib):
@@ -111,6 +121,12 @@ class Handler(BaseHTTPRequestHandler):
             html = (APP / "app.html").read_text(encoding="utf-8")
             html = html.replace("/*BASEMAPS_JS*/", basemaps.basemaps_js())
             return self._send(200, html, "text/html; charset=utf-8")
+        if path == "/api/ping":
+            return self._send(200, {"app": APP_ID})
+        if path == "/manifest.json":
+            return self._send(200, MANIFEST, "application/manifest+json")
+        if path == "/favicon.ico":
+            return self._file(APP, "icon.ico")
         if path.startswith("/app/"):
             return self._file(APP, path[5:])
         if path.startswith("/vendor/"):
@@ -136,6 +152,10 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Origin") not in (None, "null") and not re.match(r"https?://(localhost|127\.0\.0\.1)(:\d+)?$", self.headers.get("Origin", "")):
             return self._send(403, {"error": "only this computer can change the library"})
         path = urlparse(self.path).path
+        if path == "/api/quit":
+            self._send(200, {"ok": True})
+            threading.Thread(target=self.server.shutdown, daemon=True).start()
+            return
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
         except ValueError:
@@ -176,18 +196,46 @@ def main(argv=None):
     ap.add_argument("--import", dest="folders", nargs="*", default=None, help="GPX folders or files to read into the library first")
     ap.add_argument("--no-browser", action="store_true")
     a = ap.parse_args(argv)
+    quiet_console()
+    url = f"http://localhost:{a.port}/"
+    if already_running(a.port):          # clicked the icon again: just show the page
+        if not a.no_browser:
+            webbrowser.open(url)
+        return 0
     if a.folders:
         library.import_folders(a.folders)
-    srv = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
-    url = f"http://localhost:{a.port}/"
-    print(f"Route planner is running at {url}  (close this window to stop it)")
+    try:
+        srv = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
+    except OSError as e:
+        print(f"Port {a.port} is used by another program ({e}). Try --port 8766.")
+        return 1
+    print(f"Route planner is running at {url}  (press Ctrl+C or use Quit on the page to stop it)")
     if not a.no_browser:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
         pass
+    srv.server_close()
+    return 0
+
+
+def already_running(port: int) -> bool:
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/ping", timeout=1.5) as r:
+            return json.loads(r.read()).get("app") == APP_ID
+    except (OSError, ValueError):
+        return False
+
+
+def quiet_console():
+    """Under pythonw (no console window) there is nowhere to print, so write to a log file."""
+    if sys.stdout is None or sys.stderr is None:
+        log = open(ROOT / "route-planner.log", "a", encoding="utf-8", buffering=1)
+        log.write(f"\n--- started {time.strftime('%Y-%m-%d %H:%M:%S')} ---\n")
+        sys.stdout = sys.stdout or log
+        sys.stderr = sys.stderr or log
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

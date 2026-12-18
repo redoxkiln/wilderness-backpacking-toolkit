@@ -4,6 +4,7 @@ import json
 import sys
 import tempfile
 import threading
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -152,7 +153,13 @@ def test_app_server():
                 except urllib.error.HTTPError as e:
                     st = e.code
                 assert st == 404, bad
-            srv.shutdown()
+            port = srv.server_address[1]
+            assert planner_app.already_running(port)
+            assert json.loads(get("/manifest.json")[1])["name"] == "Route Planner"
+            assert post("/api/quit", {}, origin="https://evil.example")[0] == 403
+            assert post("/api/quit", {})[0] == 200
+            time.sleep(0.5)
+            assert not planner_app.already_running(port)
         finally:
             library.LIB_DIR = old
 

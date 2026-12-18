@@ -19,3 +19,4 @@ arcgis_key.txt
 
 # Your trip library (from your GPX files, your names and notes): private to this computer
 library/
+route-planner.log

@@ -171,6 +171,12 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && state.sel) close(); });
 
   // import dialog
+  $('#quitBtn').onclick = function () {
+    if (!confirm('Stop the route planner? Your library is already saved. Click the Route Planner icon to start it again.')) return;
+    fetch('/api/quit', { method: 'POST' }).finally(function () {
+      document.body.innerHTML = '<p style="font:16px system-ui;padding:40px">The route planner has stopped. You can close this tab. To start it again, click the <b>Route Planner</b> icon.</p>';
+    });
+  };
   $('#importBtn').onclick = function () { $('#importDlg').classList.add('open'); $('#folders').focus(); };
   $('#impCancel').onclick = function () { $('#importDlg').classList.remove('open'); };
   $('#impGo').onclick = function () {

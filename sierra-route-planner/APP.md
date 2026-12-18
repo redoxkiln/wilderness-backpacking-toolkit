@@ -6,10 +6,22 @@ and switches for the options (see the plan in the project).
 
 ## Start it
 
-Double-click **Start route planner.bat** in this folder. A small window opens (leave it open)
-and your browser opens at http://localhost:8765. Close the window to stop the app.
+Click the **Route Planner** icon on your desktop or in the Start menu. Your browser opens at
+http://localhost:8765. There is no black window. Clicking the icon again while the app runs
+just opens the page again. **Quit** in the top bar stops it.
 
-Or from a terminal in this folder: `python planner_app.py`.
+To keep it on the taskbar, open the Start menu, right-click **Route Planner** and choose
+**Pin to taskbar**. In Edge or Chrome you can also turn the page into its own window: the
+"App available" icon at the right of the address bar (or menu > Apps > Install this site as
+an app).
+
+**Making the icon (once).** In a terminal in this folder run
+`.venv\Scripts\python.exe install_shortcuts.py`. It makes plain Windows shortcuts (nothing
+is installed). Add `--startup` to also start the app quietly when you sign in, or `--remove`
+to take the icons away. Messages the app would print go to `route-planner.log` here.
+
+Other ways: `python planner_app.py` in a terminal, or **Start route planner.bat**, which shows
+a window you close to stop it.
 
 It runs only on this computer. It listens on 127.0.0.1, so nothing else on your network can
 reach it, and nothing is sent anywhere except requests for the online base maps.
