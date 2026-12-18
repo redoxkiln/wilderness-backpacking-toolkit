@@ -49,6 +49,10 @@
     return RP.api('/api/plan/leg', { area: P.area, a: ll(a), b: ll(b), mode: mode }).then(function (leg) {
       if (plan !== P || !P.legs[i] || P.legs[i].pending !== token) return;
       P.legs[i] = leg;
+      // a new end stop (or the start) clicked near a trail moves onto it, like a GPS's follow-trail
+      if (mode === 'trail' && i === P.stops.length - 2 && b.fresh) { b.lat = leg.b[0]; b.lon = leg.b[1]; }
+      if (mode === 'trail' && i === 0 && a.fresh) { a.lat = leg.a[0]; a.lon = leg.a[1]; }
+      a.fresh = false; b.fresh = false;
     }).catch(function (e) {
       if (plan !== P || !P.legs[i] || P.legs[i].pending !== token) return;
       P.legs[i] = { error: e.message, mode: mode };
@@ -56,7 +60,7 @@
   }
   function addStop(latlng, shift) {
     if (!P.area) return;
-    P.stops.push({ lat: latlng.lat, lon: latlng.lng, name: '', camp: false });
+    P.stops.push({ lat: latlng.lat, lon: latlng.lng, name: '', camp: false, fresh: true });
     if (P.stops.length > 1) {
       P.modes.push(shift ? other(P.mode) : P.mode);
       routeLeg(P.stops.length - 2);

@@ -60,6 +60,10 @@ def test_two_modes():
         assert not any(70 <= r < 90 and 70 <= c < 90 for r, c in zip(rr, cc))
         # hours come from the normal settings: the shorter off-trail line is not twice as fast
         assert off["hours"] > 0 and on["hours"] > 0
+        # in trail mode a click near a trail starts on it (5 cells = 75 m off)
+        near = clickplan.route_leg("test", ll(g, 25, 60), ll(g, 25, 120), "trail", root=root)
+        r, c = g.lonlat_to_rc(near["a"][1], near["a"][0])
+        assert int(r) == 20, (r, c)
         # a click in the lake is moved to its shore
         leg = clickplan.route_leg("test", a, ll(g, 80, 80), "off-trail", root=root)
         r, c = g.lonlat_to_rc(leg["b"][1], leg["b"][0])

@@ -31,6 +31,7 @@ from .settings import FT_PER_M, M_PER_MI
 
 ROOT = Path(__file__).resolve().parent.parent
 MODES = ("trail", "off-trail")
+TRAIL_SNAP_M = 250.0           # trail mode: a click this close to a trail starts or ends on it
 TRAIL_STICKINESS = 6.0          # trail mode: off-trail moves cost this many times more
 _lock = threading.Lock()
 _areas: dict = {}
@@ -78,12 +79,14 @@ def _crop(g, r0, r1, c0, c1):
                         layers={k: v[r0:r1, c0:c1] for k, v in g.layers.items()}, water_names=g.water_names)
 
 
-def _nearest_open(ok, r, c, max_cells=60):
+def _nearest_open(ok, r, c, max_cells=60, fallback=None):
     if ok[r, c]:
         return r, c
     r0, r1 = max(0, r - max_cells), min(ok.shape[0], r + max_cells + 1)
     c0, c1 = max(0, c - max_cells), min(ok.shape[1], c + max_cells + 1)
     rr, cc = np.nonzero(ok[r0:r1, c0:c1])
+    if not len(rr) and fallback is not None:
+        return fallback
     if not len(rr):
         raise PlanError("That point is in a lake or on ground too steep for your class setting. Click nearby.")
     k = np.argmin((rr + r0 - r) ** 2 + (cc + c0 - c) ** 2)
@@ -127,6 +130,11 @@ def route_leg(area_name: str, a, b, mode="trail", root=ROOT, margin_m=3000.0):
     ok = np.isfinite(mult)
     sa = _nearest_open(ok, ra - r0, ca - c0)
     sb = _nearest_open(ok, rb - r0, cb - c0)
+    if mode == "trail":                  # like a GPS's "follow road": a click near a trail goes onto it
+        on = (sub.layers["trail"] > 0) & ok
+        k = int(TRAIL_SNAP_M / g.res)
+        sa = _nearest_open(on, *sa, max_cells=k, fallback=sa)
+        sb = _nearest_open(on, *sb, max_cells=k, fallback=sb)
     G = cost.build_graph(sub_mode, s_mode)
     Cs = sub.shape[1]
     ia, ib = sa[0] * Cs + sa[1], sb[0] * Cs + sb[1]
