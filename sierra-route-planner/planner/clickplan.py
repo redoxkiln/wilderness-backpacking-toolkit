@@ -31,7 +31,7 @@ from .settings import FT_PER_M, M_PER_MI
 
 ROOT = Path(__file__).resolve().parent.parent
 MODES = ("trail", "off-trail")
-TRAIL_STICKINESS = 4.0          # trail mode: off-trail moves cost this many times more
+TRAIL_STICKINESS = 6.0          # trail mode: off-trail moves cost this many times more
 _lock = threading.Lock()
 _areas: dict = {}
 _legs: dict = {}                # (area, a, b, mode) -> full-grid nodes, for saving
@@ -54,6 +54,12 @@ def load_area(name: str, root=ROOT):
             raise PlanError(f"The area '{name}' is not built on this computer yet.")
         from .run import area_settings
         g = terrain.Grid.load(root / "areas" / name / "grid.npz")
+        st = area_settings(name)
+        if st.use_osm_trails:              # same as plan_trip.py: OpenStreetMap paths count as trails
+            from . import tracks
+            m = tracks.osm_trail_mask(root / "areas" / name, g)
+            if m is not None:
+                g.layers["trail"] = ((g.layers["trail"] > 0) | m).astype(np.uint8)
         names = None
         if (root / "areas" / name / "names.csv").exists():
             from .names import Names
@@ -108,6 +114,11 @@ def route_leg(area_name: str, a, b, mode="trail", root=ROOT, margin_m=3000.0):
     s_mode = copy.deepcopy(s)
     sub_mode = sub
     if mode == "trail":
+        # a mapped trail is one cell wide and can sit a cell off the real path: let trail mode
+        # use the cells right beside it as trail too, so the line doesn't zigzag off and on
+        sub_mode = _crop(g, r0, r1, c0, c1)
+        from scipy import ndimage
+        sub_mode.layers = dict(sub.layers, trail=ndimage.binary_dilation(sub.layers["trail"] > 0).astype(np.uint8))
         s_mode.off_trail_speed_factor = s.off_trail_speed_factor / TRAIL_STICKINESS
     else:
         sub_mode = _crop(g, r0, r1, c0, c1)
@@ -127,7 +138,7 @@ def route_leg(area_name: str, a, b, mode="trail", root=ROOT, margin_m=3000.0):
     while path[-1] != ia:
         path.append(int(pred[path[-1]]))
     path = np.array(path[::-1])
-    G_true = G if mode == "trail" and TRAIL_STICKINESS == 1 else cost.build_graph(sub, s)
+    G_true = cost.build_graph(sub, s)
     times = tripmod.path_times(G_true, path)
     pr, pc = np.divmod(path, Cs)
     nodes = (pr + r0) * C + (pc + c0)
@@ -137,10 +148,21 @@ def route_leg(area_name: str, a, b, mode="trail", root=ROOT, margin_m=3000.0):
     keep = _thin(P.lat, P.lon)
     return dict(mode=mode, mi=round(float(P.dist[-1]) / M_PER_MI, 2), gain_ft=round(gain * FT_PER_M),
                 loss_ft=round(loss * FT_PER_M), hours=round(float(P.t[-1]) / 3600, 2),
-                on_trail_pct=round(100 * float(P.on_trail.mean())), high_ft=round(float(P.z.max()) * FT_PER_M),
+                on_trail_pct=round(100 * float(near_trail(g, P.rows, P.cols).mean())), high_ft=round(float(P.z.max()) * FT_PER_M),
                 max_slope=round(float(P.slope.max())),
                 a=[round(float(P.lat[0]), 6), round(float(P.lon[0]), 6)], b=[round(float(P.lat[-1]), 6), round(float(P.lon[-1]), 6)],
                 coords=[[round(float(P.lat[i]), 6), round(float(P.lon[i]), 6), round(float(P.z[i]) * FT_PER_M)] for i in keep])
+
+
+def near_trail(g, rows, cols):
+    """On a trail or right beside one (mapped trails are one cell wide)."""
+    t = g.layers["trail"] > 0
+    R, C = t.shape
+    out = np.zeros(len(rows), bool)
+    for dr in (-1, 0, 1):
+        for dc in (-1, 0, 1):
+            out |= t[np.clip(rows + dr, 0, R - 1), np.clip(cols + dc, 0, C - 1)]
+    return out
 
 
 def _thin(lat, lon, tol_deg=0.00004):
