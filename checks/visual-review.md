@@ -30,6 +30,27 @@ Mark each page x size as **Good**, **OK** (small things) or **Needs work**, and 
 
 ---
 
+## Fixes of 2026-12-17 (built on the planner-saving update)
+
+The planner-saving update had already added a "Saved in this browser" line, a first-visit welcome note,
+and a "Keeping your plans" box, which covered fixes 2–4 below. This round fixed the rest for the start
+page and food planner (the gear planner is left for its owner):
+
+- Food planner, Trip and days: the Days table now fits inside its card on a 1280 px laptop (1,134 px
+  in a 1,166 px card; before, it was 1,640 px and widened the page). Any table that's still too wide on a
+  phone scrolls inside its own card instead of widening the whole page.
+- Food planner: the content column is centred under the header. The top-bar button text now passes the contrast
+  check, and so does the "92% full" label. Every box and dropdown has a name screen readers can read
+  (column + day, or the section it's in).
+- Food planner, phones: buttons, dropdowns and boxes are at least 36 px tall. Tick boxes are bigger, and
+  tapping anywhere in their cell works. The top bar scrolls away instead of staying pinned.
+- Start page: a one-line "Pick a tool below and press ▶ Open it" replaces the two big boxes at the
+  top, and those boxes moved below the tools behind a "How this page works and how your plans are saved ↓"
+  link, so the first tool now shows on the first screen of a phone.
+
+Smoke check: the start page and food planner pass every check at all three sizes (10 findings fixed, 0 new).
+Still open: the start page's picture of the food planner shows the old top bar, and the gear planner's items.
+
 ## Run of 2026-12-12 (start page and food planner; gear planner only skimmed, its owner is checking it by hand)
 
 Screenshots reviewed: every tab of the food planner at all three sizes and the start page at all three

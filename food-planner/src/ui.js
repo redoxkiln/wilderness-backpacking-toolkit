@@ -118,9 +118,27 @@
     document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === tab); });
     var html = { plan: renderPlan, trip: renderTrip, people: renderPeople, food: renderFood, settings: renderSettings }[tab]();
     $('#main').innerHTML = html;
+    labelControls($('#main'));
     save();
   }
 
+  // Give every box and dropdown a name that screen readers can read out: the column heading and row
+  // in a table, or the heading of the part of the page it sits in.
+  function labelControls(root) {
+    // A section that scrolls sideways must be reachable by keyboard too.
+    root.querySelectorAll('section').forEach(function (sec) { if (sec.scrollWidth > sec.clientWidth + 1) sec.setAttribute('tabindex', '0'); });
+    root.querySelectorAll('input, select, textarea').forEach(function (el) {
+      if (el.type === 'hidden' || el.type === 'file' || el.closest('label:not(.cell)') || el.getAttribute('aria-label') || (el.id && root.querySelector('label[for="' + el.id + '"]'))) return;
+      var name = '', td = el.closest('td'), tr = el.closest('tr'), table = el.closest('table');
+      if (td && tr && table) {
+        var col = Array.prototype.indexOf.call(tr.children, td), head = table.querySelector('tr');
+        var th = head && head.children[col]; var rowName = tr.children[0] && tr.children[0] !== td ? tr.children[0].textContent.trim() : '';
+        name = ((th ? th.textContent.trim() : '') + (rowName ? ', ' + (/^\d+$/.test(rowName) ? 'day ' + rowName : rowName) : '')).trim();
+      }
+      if (!name) { var sec = el.closest('.sub, section'); var h = sec && sec.querySelector('h3, h2'); name = (el.placeholder || (h ? h.textContent.replace(/\s+/g, ' ').trim() : '')); if (el.tagName === 'SELECT' && h) name = 'Add to ' + h.textContent.replace(/\(.*\)/, '').trim(); }
+      if (name) el.setAttribute('aria-label', name);
+    });
+  }
   function numInput(path, step, w) {
     var v = getPath(path);
     return '<input type="number" class="' + (w || 'n') + '" data-path="' + path + '" data-type="num" step="' + (step || 'any') + '" value="' + esc(v == null ? '' : v) + '">';
@@ -253,7 +271,7 @@
     plan.days.forEach(function (d, i) {
       var p = 'days.' + i + '.';
       out.push('<tr><td>' + (i + 1) + '</td><td>' + numInput(p + 'miles', '0.1') + '</td><td>' + numInput(p + 'gainFt', '50') + '</td><td>' + numInput(p + 'lossFt', '50') + '</td><td>' + numInput(p + 'highFt', '50') +
-        '</td><td>' + numInput(p + 'offTrailPct', '5') + '</td><td>' + select(p + 'type', [['normal', 'normal'], ['hard', 'hard'], ['rest', 'layover']]) + '</td><td class="c">' + (i ? checkbox(p + 'resupply') : '') +
+        '</td><td>' + numInput(p + 'offTrailPct', '5') + '</td><td>' + select(p + 'type', [['normal', 'normal'], ['hard', 'hard'], ['rest', 'layover']]) + '</td><td class="c">' + (i ? '<label class="cell">' + checkbox(p + 'resupply') + '</label>' : '') +
         '</td><td>' + select(p + 'breakfast', mo) + '</td><td>' + select(p + 'dinner', md) + '</td><td>' + textInput(p + 'note') + '</td><td><button data-action="delDay" data-i="' + i + '" title="Remove day">✕</button></td></tr>');
     });
     out.push('</table><p><button data-action="addDay">Add a day</button></p><p class="muted">"Hard" adds ' + plan.settings.hardDayPct + '% for a day whose miles and climb you don\'t know yet. A layover day counts resting plus light camp wandering.</p></section>');

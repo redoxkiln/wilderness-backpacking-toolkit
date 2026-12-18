@@ -1,15 +1,11 @@
 {
- "when": "2026-12-12T20:01:14.840Z",
+ "when": "2026-12-18T01:06:39.884Z",
  "results": [
   {
    "page": "start-page",
    "size": "phone",
-   "url": "http://127.0.0.1:35287/",
-   "fails": {
-    "tap": [
-     "a \"← All my free tools\" 142x20  (first seen: load)"
-    ]
-   },
+   "url": "http://127.0.0.1:39605/",
+   "fails": {},
    "notes": [],
    "tabs": [
     "(single page)"
@@ -21,19 +17,15 @@
    ],
    "actions": 2,
    "alerts": [],
-   "loadMs": 95,
+   "loadMs": 60,
    "wide": false,
    "storedKeys": []
   },
   {
    "page": "start-page",
    "size": "sideways",
-   "url": "http://127.0.0.1:35287/",
-   "fails": {
-    "tap": [
-     "a \"← All my free tools\" 142x20  (first seen: load)"
-    ]
-   },
+   "url": "http://127.0.0.1:39605/",
+   "fails": {},
    "notes": [],
    "tabs": [
     "(single page)"
@@ -45,14 +37,14 @@
    ],
    "actions": 2,
    "alerts": [],
-   "loadMs": 77,
+   "loadMs": 53,
    "wide": false,
    "storedKeys": []
   },
   {
    "page": "start-page",
    "size": "desktop",
-   "url": "http://127.0.0.1:35287/",
+   "url": "http://127.0.0.1:39605/",
    "fails": {},
    "notes": [],
    "tabs": [
@@ -65,132 +57,17 @@
    ],
    "actions": 2,
    "alerts": [],
-   "loadMs": 80,
+   "loadMs": 63,
    "wide": false,
    "storedKeys": []
   },
   {
    "page": "food-planner",
    "size": "phone",
-   "url": "http://127.0.0.1:35287/food-planner/food-planner.html",
-   "fails": {
-    "hscroll": [
-     "page is 576 px wide on a 390 px screen (widest: table \"Person Breakfast Lunch and snacks Dinner\"); a phone will shrink the whole page to fit or make it scroll sideways  (first seen: load)",
-     "page is 1641 px wide on a 390 px screen (widest: table \"Day Miles Climb ft Descent ft High point\"); a phone will shrink the whole page to fit or make it scroll sideways  (first seen: Trip and days)",
-     "page is 658 px wide on a 390 px screen (widest: select \"Freeze-dried breakfast pouch (480 cal) O\"); a phone will shrink the whole page to fit or make it scroll sideways  (first seen: People)",
-     "page is 664 px wide on a 390 px screen (widest: table \"Food Kind Unit oz Calories cu in Cal per\"); a phone will shrink the whole page to fit or make it scroll sideways  (first seen: Foods and meals)"
-    ],
-    "tap": [
-     "button \"New trip\" 74x31  (first seen: load)",
-     "label \"Open saved plan\" 125x31  (first seen: load)",
-     "button \"Save plan file\" 104x31  (first seen: load)",
-     "button \"Load sample\" 100x31  (first seen: load)",
-     "button \"Print\" 50x31  (first seen: load)",
-     "input \"Emigrant Wilderness sample, 5 days, 3 pe\" 320x30  (first seen: Trip and days)",
-     "select \"in the morning (breakfast at home) aroun\" 263x29  (first seen: Trip and days)",
-     "select \"in the morning around lunch in the after\" 139x29  (first seen: Trip and days)",
-     "input \"8.5\" 76x30  (first seen: Trip and days)",
-     "input \"1800\" 76x30  (first seen: Trip and days)",
-     "input \"900\" 76x30  (first seen: Trip and days)",
-     "input \"9400\" 76x30  (first seen: Trip and days)",
-     "input \"0\" 76x30  (first seen: Trip and days)",
-     "select \"normal hard layover\" 82x29  (first seen: Trip and days)",
-     "select \"usual Freeze-dried breakfast pouch Oatme\" 320x29  (first seen: Trip and days)",
-     "select \"usual Freeze-dried dinner pouch (whole 2\" 379x29  (first seen: Trip and days)",
-     "input \"Fresh burritos the first night\" 150x30  (first seen: Trip and days)",
-     "button \"✕\" 33x29  (first seen: Trip and days)",
-     "input \"9.2\" 76x30  (first seen: Trip and days)",
-     "input \"2100\" 76x30  (first seen: Trip and days)",
-     "input \"1700\" 76x30  (first seen: Trip and days)",
-     "input \"9750\" 76x30  (first seen: Trip and days)",
-     "input \"20\" 76x30  (first seen: Trip and days)",
-     "input \"on\" 13x13  (first seen: Trip and days)",
-     "input \"INPUT\" 150x30  (first seen: Trip and days)",
-     "input \"6.5\" 76x30  (first seen: Trip and days)",
-     "input \"1600\" 76x30  (first seen: Trip and days)",
-     "input \"1500\" 76x30  (first seen: Trip and days)",
-     "input \"9900\" 76x30  (first seen: Trip and days)",
-     "input \"45\" 76x30  (first seen: Trip and days)",
-     "input \"10.1\" 76x30  (first seen: Trip and days)",
-     "input \"2400\" 76x30  (first seen: Trip and days)",
-     "input \"2600\" 76x30  (first seen: Trip and days)",
-     "input \"10100\" 76x30  (first seen: Trip and days)",
-     "input \"35\" 76x30  (first seen: Trip and days)",
-     "input \"Biggest day\" 150x30  (first seen: Trip and days)",
-     "input \"7\" 76x30  (first seen: Trip and days)",
-     "input \"2300\" 76x30  (first seen: Trip and days)",
-     "input \"9300\" 76x30  (first seen: Trip and days)",
-     "button \"Add a day\" 84x29  (first seen: Trip and days)",
-     "button \"Copy\" 54x29  (first seen: People)",
-     "button \"Remove\" 71x29  (first seen: People)",
-     "input \"Hiker 1\" 232x30  (first seen: People)",
-     "input \"175\" 80x30  (first seen: People)",
-     "input \"35\" 80x30  (first seen: People)",
-     "select \"small eater (-15%) light (-10%) a bit li\" 155x29  (first seen: People)",
-     "select \"No canister (food in someone else's) Bea\" 336x29  (first seen: People)",
-     "select \"Freeze-dried breakfast pouch (480 cal) O\" 408x31  (first seen: People)",
-     "button \"Add\" 47x29  (first seen: People)",
-     "select \"Freeze-dried dinner pouch (whole 2-servi\" 470x31  (first seen: People)",
-     "input \"2\" 80x30  (first seen: People)",
-     "input \"1.5\" 80x30  (first seen: People)",
-     "input \"1\" 80x30  (first seen: People)",
-     "select \"Freeze-dried breakfast pouch, 2-serving \" 625x31  (first seen: People)",
-     "input \"30\" 80x30  (first seen: People)",
-     "input \"20\" 80x30  (first seen: People)",
-     "input \"10\" 80x30  (first seen: People)",
-     "input \"15\" 80x30  (first seen: People)",
-     "select \"with breakfast on the trail with dinner\" 128x29  (first seen: People)",
-     "select \"Instant coffee packet (Drinks) Ground co\" 336x31  (first seen: People)",
-     "input \"Hiker 2\" 232x30  (first seen: People)",
-     "input \"160\" 80x30  (first seen: People)",
-     "input \"32\" 80x30  (first seen: People)",
-     "input \"Hiker 3\" 232x30  (first seen: People)",
-     "input \"140\" 80x30  (first seen: People)",
-     "button \"Add a person\" 104x29  (first seen: People)",
-     "input \"0\" 80x30  (first seen: People › empty input[number] \"175\")",
-     "input \"Hiker 1 (copy)\" 232x30  (first seen: People › button \"Copy\")",
-     "input \"name\" 320x30  (first seen: Foods and meals)",
-     "select \"snack lunch breakfast dinner drink\" 97x29  (first seen: Foods and meals)",
-     "select \"freeze-dried dehydrated shelf-stable fre\" 117x29  (first seen: Foods and meals)",
-     "select \"ounces (bulk) pouches bars packets piece\" 125x29  (first seen: Foods and meals)",
-     "input \"1\" 232x30  (first seen: Foods and meals)",
-     "input \"kcal\" 232x30  (first seen: Foods and meals)",
-     "input \"cuin\" 232x30  (first seen: Foods and meals)",
-     "select \"dense: nut butter, cheese, salami, oil, \" 348x29  (first seen: Foods and meals)",
-     "input \"keeps\" 232x30  (first seen: Foods and meals)",
-     "button \"Add food\" 79x29  (first seen: Foods and meals)",
-     "select \"dinner breakfast\" 97x29  (first seen: Foods and meals)",
-     "button \"Add meal\" 80x29  (first seen: Foods and meals)",
-     "input \"oz\" 232x30  (first seen: Foods and meals › empty input[number] \"1\")",
-     "input \"100\" 80x30  (first seen: Settings)",
-     "select \"none half a day of snacks a day of lunch\" 207x29  (first seen: Settings)",
-     "input \"3\" 80x30  (first seen: Settings)",
-     "input \"4\" 80x30  (first seen: Settings)",
-     "input \"900\" 80x30  (first seen: Settings)",
-     "input \"90\" 80x30  (first seen: Settings)",
-     "input \"25\" 80x30  (first seen: Settings)",
-     "input \"11\" 80x30  (first seen: Settings)",
-     "input \"0.33\" 80x30  (first seen: Settings)",
-     "input \"0.25\" 80x30  (first seen: Settings)",
-     "input \"0.00147\" 80x30  (first seen: Settings)",
-     "input \"0.0004\" 80x30  (first seen: Settings)",
-     "input \"8000\" 80x30  (first seen: Settings)",
-     "input \"300\" 80x30  (first seen: Settings)",
-     "button \"Reset to defaults\" 125x29  (first seen: Settings)"
-    ],
-    "a11y": [
-     "color-contrast (6)  (first seen: Plan)",
-     "color-contrast (5), label (34), select-name (15)  (first seen: Trip and days)",
-     "color-contrast (5), label (38), select-name (26)  (first seen: People)",
-     "color-contrast (5)  (first seen: Foods and meals)"
-    ]
-   },
+   "url": "http://127.0.0.1:39605/food-planner/food-planner.html",
+   "fails": {},
    "notes": [
-    "could not press button \"Add a day\" on the Trip and days tab while the page was too wide (<label>…</label> from <section>…</section> subtree intercepts pointer events)",
-    "could not press button \"✕\" on the Trip and days tab while the page was too wide (<html lang=\"en\">…</html> intercepts pointer events)",
-    "could not press button \"Add a person\" on the People tab while the page was too wide (<td>Candy bar, 1.86 oz (Snickers-type)</td> from <section class=\"person\">…</section> subtree intercepts pointer events)",
-    "could not press button \"Add meal\" on the Foods and meals tab while the page was too wide (<li>…</li> from <ul>…</ul> subtree intercepts pointer events)",
-    "saves in this browser: backpacking-food-planner.v1"
+    "saves in this browser: backpacking-food-planner.v2"
    ],
    "tabs": [
     "Plan",
@@ -212,133 +89,28 @@
     "food-planner-settings-phone.png",
     "food-planner-settings-full-phone.png"
    ],
-   "actions": 46,
+   "actions": 31,
    "alerts": [
-    "[load sample] confirm: Load the 5-day Emigrant sample? Save this trip first if you want to keep it.",
+    "[Trip and days › button \"Delete this trip from this browser\"] confirm: Delete \"Emigrant Wilderness sample, 5 days, 3 people (copy)\" from this browser? Save it to a file fi",
     "[People › button \"Remove\"] confirm: Remove Hiker 1?",
-    "[Foods and meals › button \"Add food\"] alert: Give the food a name, a weight and calories."
+    "[Foods and meals › button \"Add food\"] alert: Give the food a name, a weight and calories.",
+    "[Foods and meals › button \"Add meal\"] alert: Give the meal a name and at least one ingredient."
    ],
-   "loadMs": 145,
+   "loadMs": 90,
    "wide": false,
-   "mainActionMs": 93,
+   "mainActionMs": 63,
    "hasClear": true,
    "storedKeys": [
-    "backpacking-food-planner.v1"
+    "backpacking-food-planner.v2"
    ]
   },
   {
    "page": "food-planner",
    "size": "sideways",
-   "url": "http://127.0.0.1:35287/food-planner/food-planner.html",
-   "fails": {
-    "tap": [
-     "button \"New trip\" 74x31  (first seen: load)",
-     "label \"Open saved plan\" 125x31  (first seen: load)",
-     "button \"Save plan file\" 104x31  (first seen: load)",
-     "button \"Load sample\" 100x31  (first seen: load)",
-     "button \"Print\" 50x31  (first seen: load)",
-     "input \"Emigrant Wilderness sample, 5 days, 3 pe\" 320x30  (first seen: Trip and days)",
-     "select \"in the morning (breakfast at home) aroun\" 263x29  (first seen: Trip and days)",
-     "select \"in the morning around lunch in the after\" 139x29  (first seen: Trip and days)",
-     "input \"8.5\" 76x30  (first seen: Trip and days)",
-     "input \"1800\" 76x30  (first seen: Trip and days)",
-     "input \"900\" 76x30  (first seen: Trip and days)",
-     "input \"9400\" 76x30  (first seen: Trip and days)",
-     "input \"0\" 76x30  (first seen: Trip and days)",
-     "select \"normal hard layover\" 82x29  (first seen: Trip and days)",
-     "select \"usual Freeze-dried breakfast pouch Oatme\" 320x29  (first seen: Trip and days)",
-     "select \"usual Freeze-dried dinner pouch (whole 2\" 379x29  (first seen: Trip and days)",
-     "input \"Fresh burritos the first night\" 150x30  (first seen: Trip and days)",
-     "button \"✕\" 33x29  (first seen: Trip and days)",
-     "input \"9.2\" 76x30  (first seen: Trip and days)",
-     "input \"2100\" 76x30  (first seen: Trip and days)",
-     "input \"1700\" 76x30  (first seen: Trip and days)",
-     "input \"9750\" 76x30  (first seen: Trip and days)",
-     "input \"20\" 76x30  (first seen: Trip and days)",
-     "input \"on\" 13x13  (first seen: Trip and days)",
-     "input \"INPUT\" 150x30  (first seen: Trip and days)",
-     "input \"6.5\" 76x30  (first seen: Trip and days)",
-     "input \"1600\" 76x30  (first seen: Trip and days)",
-     "input \"1500\" 76x30  (first seen: Trip and days)",
-     "input \"9900\" 76x30  (first seen: Trip and days)",
-     "input \"45\" 76x30  (first seen: Trip and days)",
-     "input \"10.1\" 76x30  (first seen: Trip and days)",
-     "input \"2400\" 76x30  (first seen: Trip and days)",
-     "input \"2600\" 76x30  (first seen: Trip and days)",
-     "input \"10100\" 76x30  (first seen: Trip and days)",
-     "input \"35\" 76x30  (first seen: Trip and days)",
-     "input \"Biggest day\" 150x30  (first seen: Trip and days)",
-     "input \"7\" 76x30  (first seen: Trip and days)",
-     "input \"2300\" 76x30  (first seen: Trip and days)",
-     "input \"9300\" 76x30  (first seen: Trip and days)",
-     "button \"Add a day\" 84x29  (first seen: Trip and days)",
-     "button \"Copy\" 54x29  (first seen: People)",
-     "button \"Remove\" 71x29  (first seen: People)",
-     "input \"Hiker 1\" 232x30  (first seen: People)",
-     "input \"175\" 80x30  (first seen: People)",
-     "input \"35\" 80x30  (first seen: People)",
-     "select \"small eater (-15%) light (-10%) a bit li\" 155x29  (first seen: People)",
-     "select \"No canister (food in someone else's) Bea\" 336x29  (first seen: People)",
-     "select \"Freeze-dried breakfast pouch (480 cal) O\" 408x31  (first seen: People)",
-     "button \"Add\" 47x29  (first seen: People)",
-     "select \"Freeze-dried dinner pouch (whole 2-servi\" 470x31  (first seen: People)",
-     "input \"2\" 80x30  (first seen: People)",
-     "input \"1.5\" 80x30  (first seen: People)",
-     "input \"1\" 80x30  (first seen: People)",
-     "select \"Freeze-dried breakfast pouch, 2-serving \" 625x31  (first seen: People)",
-     "input \"30\" 80x30  (first seen: People)",
-     "input \"20\" 80x30  (first seen: People)",
-     "input \"10\" 80x30  (first seen: People)",
-     "input \"15\" 80x30  (first seen: People)",
-     "select \"with breakfast on the trail with dinner\" 128x29  (first seen: People)",
-     "select \"Instant coffee packet (Drinks) Ground co\" 336x31  (first seen: People)",
-     "input \"Hiker 2\" 232x30  (first seen: People)",
-     "input \"160\" 80x30  (first seen: People)",
-     "input \"32\" 80x30  (first seen: People)",
-     "input \"Hiker 3\" 232x30  (first seen: People)",
-     "input \"140\" 80x30  (first seen: People)",
-     "button \"Add a person\" 104x29  (first seen: People)",
-     "input \"0\" 80x30  (first seen: People › empty input[number] \"175\")",
-     "input \"Hiker 1 (copy)\" 232x30  (first seen: People › button \"Copy\")",
-     "input \"Person 5\" 232x30  (first seen: People › button \"Add a person\")",
-     "input \"170\" 80x30  (first seen: People › button \"Add a person\")",
-     "input \"name\" 320x30  (first seen: Foods and meals)",
-     "select \"snack lunch breakfast dinner drink\" 97x29  (first seen: Foods and meals)",
-     "select \"freeze-dried dehydrated shelf-stable fre\" 117x29  (first seen: Foods and meals)",
-     "select \"ounces (bulk) pouches bars packets piece\" 125x29  (first seen: Foods and meals)",
-     "input \"1\" 232x30  (first seen: Foods and meals)",
-     "input \"kcal\" 232x30  (first seen: Foods and meals)",
-     "input \"cuin\" 232x30  (first seen: Foods and meals)",
-     "select \"dense: nut butter, cheese, salami, oil, \" 348x29  (first seen: Foods and meals)",
-     "input \"keeps\" 232x30  (first seen: Foods and meals)",
-     "button \"Add food\" 79x29  (first seen: Foods and meals)",
-     "select \"dinner breakfast\" 97x29  (first seen: Foods and meals)",
-     "button \"Add meal\" 80x29  (first seen: Foods and meals)",
-     "input \"oz\" 232x30  (first seen: Foods and meals › empty input[number] \"1\")",
-     "input \"100\" 80x30  (first seen: Settings)",
-     "select \"none half a day of snacks a day of lunch\" 207x29  (first seen: Settings)",
-     "input \"3\" 80x30  (first seen: Settings)",
-     "input \"4\" 80x30  (first seen: Settings)",
-     "input \"900\" 80x30  (first seen: Settings)",
-     "input \"90\" 80x30  (first seen: Settings)",
-     "input \"25\" 80x30  (first seen: Settings)",
-     "input \"11\" 80x30  (first seen: Settings)",
-     "input \"0.33\" 80x30  (first seen: Settings)",
-     "input \"0.25\" 80x30  (first seen: Settings)",
-     "input \"0.00147\" 80x30  (first seen: Settings)",
-     "input \"0.0004\" 80x30  (first seen: Settings)",
-     "input \"8000\" 80x30  (first seen: Settings)",
-     "input \"300\" 80x30  (first seen: Settings)",
-     "button \"Reset to defaults\" 125x29  (first seen: Settings)"
-    ],
-    "hscroll": [
-     "page is 1641 px wide on a 844 px screen (widest: table \"Day Miles Climb ft Descent ft High point\"); a phone will shrink the whole page to fit or make it scroll sideways  (first seen: Trip and days)"
-    ]
-   },
+   "url": "http://127.0.0.1:39605/food-planner/food-planner.html",
+   "fails": {},
    "notes": [
-    "could not press button \"Add a day\" on the Trip and days tab while the page was too wide (<section>…</section> intercepts pointer events)",
-    "could not press button \"✕\" on the Trip and days tab while the page was too wide (<section>…</section> intercepts pointer events)",
-    "saves in this browser: backpacking-food-planner.v1"
+    "saves in this browser: backpacking-food-planner.v2"
    ],
    "tabs": [
     "Plan",
@@ -360,39 +132,28 @@
     "food-planner-settings-sideways.png",
     "food-planner-settings-full-sideways.png"
    ],
-   "actions": 46,
+   "actions": 31,
    "alerts": [
-    "[load sample] confirm: Load the 5-day Emigrant sample? Save this trip first if you want to keep it.",
+    "[Trip and days › button \"Delete this trip from this browser\"] confirm: Delete \"Emigrant Wilderness sample, 5 days, 3 people (copy)\" from this browser? Save it to a file fi",
     "[People › button \"Remove\"] confirm: Remove Hiker 1?",
     "[Foods and meals › button \"Add food\"] alert: Give the food a name, a weight and calories.",
     "[Foods and meals › button \"Add meal\"] alert: Give the meal a name and at least one ingredient."
    ],
-   "loadMs": 82,
+   "loadMs": 81,
    "wide": false,
-   "mainActionMs": 83,
+   "mainActionMs": 66,
    "hasClear": true,
    "storedKeys": [
-    "backpacking-food-planner.v1"
+    "backpacking-food-planner.v2"
    ]
   },
   {
    "page": "food-planner",
    "size": "desktop",
-   "url": "http://127.0.0.1:35287/food-planner/food-planner.html",
-   "fails": {
-    "a11y": [
-     "color-contrast (6)  (first seen: Plan)",
-     "color-contrast (5), label (34), select-name (15)  (first seen: Trip and days)",
-     "color-contrast (5), label (38), select-name (26)  (first seen: People)",
-     "color-contrast (5)  (first seen: Foods and meals)"
-    ],
-    "hscroll": [
-     "page is 1641 px wide on a 1280 px screen (widest: table \"Day Miles Climb ft Descent ft High point\")  (first seen: Trip and days)",
-     "page is 1641 px wide on a 1280 px screen  (first seen: Trip and days › button \"✕\")"
-    ]
-   },
+   "url": "http://127.0.0.1:39605/food-planner/food-planner.html",
+   "fails": {},
    "notes": [
-    "saves in this browser: backpacking-food-planner.v1"
+    "saves in this browser: backpacking-food-planner.v2"
    ],
    "tabs": [
     "Plan",
@@ -414,25 +175,25 @@
     "food-planner-settings-desktop.png",
     "food-planner-settings-full-desktop.png"
    ],
-   "actions": 43,
+   "actions": 31,
    "alerts": [
-    "[load sample] confirm: Load the 5-day Emigrant sample? Save this trip first if you want to keep it.",
+    "[Trip and days › button \"Delete this trip from this browser\"] confirm: Delete \"Emigrant Wilderness sample, 5 days, 3 people (copy)\" from this browser? Save it to a file fi",
     "[People › button \"Remove\"] confirm: Remove Hiker 1?",
     "[Foods and meals › button \"Add food\"] alert: Give the food a name, a weight and calories.",
     "[Foods and meals › button \"Add meal\"] alert: Give the meal a name and at least one ingredient."
    ],
-   "loadMs": 91,
+   "loadMs": 82,
    "wide": false,
-   "mainActionMs": 74,
+   "mainActionMs": 90,
    "hasClear": true,
    "storedKeys": [
-    "backpacking-food-planner.v1"
+    "backpacking-food-planner.v2"
    ]
   },
   {
    "page": "gear-planner",
    "size": "phone",
-   "url": "http://127.0.0.1:35287/gear-planner/gear-planner.html",
+   "url": "http://127.0.0.1:39605/gear-planner/gear-planner.html",
    "fails": {
     "hscroll": [
      "page is 406 px wide on a 390 px screen (widest: table \"Item Weight Carried by Tent, 3-person: b\"); a phone will shrink the whole page to fit or make it scroll sideways  (first seen: load)",
@@ -690,9 +451,10 @@
      "11.5px: \"19.4\"  (first seen: Trip › button \"×\")"
     ],
     "a11y": [
-     "color-contrast (41), label-title-only (104), select-name (17)  (first seen: Trip)",
-     "label (456), select-name (229)  (first seen: Gear library)",
-     "link-name (1)  (first seen: Help)"
+     "color-contrast (43), label-title-only (104), select-name (17)  (first seen: Trip)",
+     "color-contrast (2), label (456), select-name (229)  (first seen: Gear library)",
+     "color-contrast (2)  (first seen: People)",
+     "color-contrast (2), link-name (1)  (first seen: Help)"
     ],
     "covered": [
      "could not press button \"Add group item\": <select>…</select> intercepts pointer events  (first seen: Trip)"
@@ -737,9 +499,9 @@
     "[Gear library › button \"×\"] confirm: Pack liner (trash compactor bag) is on 6 trip list(s). Delete it from the library and those lists?",
     "[People › button \"Remove person\"] confirm: Remove Hiker 1? Their lists on trips go too.",
     "[Checklist › button \"Untick all\"] confirm: Untick everything?",
-    "[Data and settings › button \"Start over with sample data\"] confirm: Start over with the sample data? Save a backup first if you want to keep your entries."
+    "[Data and settings › button \"Start over with sample data\"] confirm: Start over with the sample data? Save to file first if you want to keep your entries."
    ],
-   "loadMs": 119,
+   "loadMs": 106,
    "wide": false,
    "hasClear": true,
    "storedKeys": [
@@ -749,7 +511,7 @@
   {
    "page": "gear-planner",
    "size": "sideways",
-   "url": "http://127.0.0.1:35287/gear-planner/gear-planner.html",
+   "url": "http://127.0.0.1:39605/gear-planner/gear-planner.html",
    "fails": {
     "tap": [
      "select \"Emigrant XC sample: 5 days, 3 people\" 305x32  (first seen: load)",
@@ -1053,9 +815,9 @@
     "[Gear library › button \"×\"] confirm: Pack liner (trash compactor bag) is on 5 trip list(s). Delete it from the library and those lists?",
     "[People › button \"Remove person\"] confirm: Remove Hiker 1? Their lists on trips go too.",
     "[Checklist › button \"Untick all\"] confirm: Untick everything?",
-    "[Data and settings › button \"Start over with sample data\"] confirm: Start over with the sample data? Save a backup first if you want to keep your entries."
+    "[Data and settings › button \"Start over with sample data\"] confirm: Start over with the sample data? Save to file first if you want to keep your entries."
    ],
-   "loadMs": 114,
+   "loadMs": 100,
    "wide": false,
    "hasClear": true,
    "storedKeys": [
@@ -1065,7 +827,7 @@
   {
    "page": "gear-planner",
    "size": "desktop",
-   "url": "http://127.0.0.1:35287/gear-planner/gear-planner.html",
+   "url": "http://127.0.0.1:39605/gear-planner/gear-planner.html",
    "fails": {
     "text": [
      "11.5px: \"D1\"  (first seen: load)",
@@ -1124,9 +886,10 @@
      "11.5px: \"5.5\"  (first seen: Trip › button \"Clear list\")"
     ],
     "a11y": [
-     "color-contrast (41), label-title-only (104), select-name (17)  (first seen: Trip)",
-     "label (456), select-name (229)  (first seen: Gear library)",
-     "link-name (2)  (first seen: Help)"
+     "color-contrast (43), label-title-only (104), select-name (17)  (first seen: Trip)",
+     "color-contrast (2), label (456), select-name (229)  (first seen: Gear library)",
+     "color-contrast (2)  (first seen: People)",
+     "color-contrast (2), link-name (2)  (first seen: Help)"
     ]
    },
    "notes": [
@@ -1167,9 +930,9 @@
     "[Gear library › button \"×\"] confirm: Pack liner (trash compactor bag) is on 5 trip list(s). Delete it from the library and those lists?",
     "[People › button \"Remove person\"] confirm: Remove Hiker 1? Their lists on trips go too.",
     "[Checklist › button \"Untick all\"] confirm: Untick everything?",
-    "[Data and settings › button \"Start over with sample data\"] confirm: Start over with the sample data? Save a backup first if you want to keep your entries."
+    "[Data and settings › button \"Start over with sample data\"] confirm: Start over with the sample data? Save to file first if you want to keep your entries."
    ],
-   "loadMs": 126,
+   "loadMs": 103,
    "wide": false,
    "hasClear": true,
    "storedKeys": [

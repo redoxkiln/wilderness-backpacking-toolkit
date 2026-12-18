@@ -13,6 +13,9 @@ header h1 { margin:0 auto; max-width:900px; font-size:30px; }
 header .back { margin:0 auto 6px; font-size:16px; } header .back a { color:#fff; }
 header p { margin:6px auto 0; max-width:900px; font-size:18px; opacity:.92; }
 main { max-width:900px; margin:0 auto; padding:10px 20px 50px; }
+.lead { margin:18px 0 4px; }
+.back a { display:inline-block; padding:8px 0; }
+.lead a { color:var(--accent); }
 .intro { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 20px; margin:18px 0; }
 .intro ol { margin:6px 0; padding-left:26px; } .intro li { margin:4px 0; }
 .tool { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin:22px 0; }
@@ -40,26 +43,7 @@ footer { color:var(--muted); font-size:15px; text-align:center; padding:10px 20p
 </header>
 <main>
 
-<div class="intro">
-  <b>How this page works</b>
-  <ol>
-    <li>Find a tool below. Each one has a picture and a short sentence about what it does.</li>
-    <li>Press the green <b>▶ Open it</b> button. The tool opens right here in your web browser. There is nothing to install and no account to make.</li>
-    <li>Press <b>How to use this</b> under a tool for simple step-by-step help.</li>
-    <li>Want it to work without internet, like on a trip? Press <b>⬇ Save to my computer</b>. Later, double-click the saved file and it opens, even with no internet.</li>
-  </ol>
-  <p class="muted">Everything you type stays on your own computer. Nothing is sent anywhere, and nobody else can see it.</p>
-</div>
-
-<div class="intro" id="saving">
-  <b>Keeping your plans</b>
-  <ul>
-    <li>Each tool <b>saves as you go</b> in the web browser you are using. A line under the tool's title says so.</li>
-    <li>To keep a copy that can't get lost, press <b>Save to file</b> in the tool. In <b>Chrome or Edge</b> on a computer, it asks once where to put the file (your Documents folder is a good place) and then keeps that file up to date by itself. In other browsers and on phones, it downloads a copy each time you press it.</li>
-    <li>To bring your plans back, or move them to another computer, press <b>Open file</b> in the tool and pick the file.</li>
-    <li>The tool you open from this page and a copy you saved with <b>⬇ Save to my computer</b> keep <b>separate</b> plans. Use <b>Save to file</b> and <b>Open file</b> to move your plans between them.</li>
-  </ul>
-</div>
+<p class="lead">Pick a tool below and press <b>▶ Open it</b>. Nothing to install, no account, and nothing you type is sent anywhere. <a href="#how">How this page works and how your plans are saved ↓</a></p>
 
 <!-- ============ FOOD PLANNER ============ -->
 <div class="tool" id="food">
@@ -171,6 +155,27 @@ footer { color:var(--muted); font-size:15px; text-align:center; padding:10px 20p
   </details>
 </div>
 
+
+<div class="intro" id="how">
+  <b>How this page works</b>
+  <ol>
+    <li>Find a tool below. Each one has a picture and a short sentence about what it does.</li>
+    <li>Press the green <b>▶ Open it</b> button. The tool opens right here in your web browser. There is nothing to install and no account to make.</li>
+    <li>Press <b>How to use this</b> under a tool for simple step-by-step help.</li>
+    <li>Want it to work without internet, like on a trip? Press <b>⬇ Save to my computer</b>. Later, double-click the saved file and it opens, even with no internet.</li>
+  </ol>
+  <p class="muted">Everything you type stays on your own computer. Nothing is sent anywhere, and nobody else can see it.</p>
+</div>
+
+<div class="intro" id="saving">
+  <b>Keeping your plans</b>
+  <ul>
+    <li>Each tool <b>saves as you go</b> in the web browser you are using. A line under the tool's title says so.</li>
+    <li>To keep a copy that can't get lost, press <b>Save to file</b> in the tool. In <b>Chrome or Edge</b> on a computer, it asks once where to put the file (your Documents folder is a good place) and then keeps that file up to date by itself. In other browsers and on phones, it downloads a copy each time you press it.</li>
+    <li>To bring your plans back, or move them to another computer, press <b>Open file</b> in the tool and pick the file.</li>
+    <li>The tool you open from this page and a copy you saved with <b>⬇ Save to my computer</b> keep <b>separate</b> plans. Use <b>Save to file</b> and <b>Open file</b> to move your plans between them.</li>
+  </ul>
+</div>
 </main>
 <footer>These tools give estimates. Check your food labels, your gear weights and the official permit and weather pages before a trip.</footer>
 </body>
