@@ -199,7 +199,8 @@ async function discoverPages(browser, base) {
   const pages = [{ name: 'start-page', url: base }];
   for (const l of links) {
     const u = new URL(l.href); u.hash = '';
-    if (u.origin !== origin || !/\.html?$|\/$/.test(u.pathname)) continue;
+    // Only pages of this site: same origin and inside the start page's folder (not the owner's main site).
+    if (u.origin !== origin || !u.pathname.startsWith(new URL(base).pathname) || !/\.html?$|\/$/.test(u.pathname)) continue;
     if (pages.some(p => p.url === u.href)) continue;
     pages.push({ name: slug(path.basename(u.pathname, '.html')) || 'page', url: u.href });
   }
