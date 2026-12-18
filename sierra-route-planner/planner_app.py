@@ -13,6 +13,7 @@ reach it) and only reads your GPX folders.
 from __future__ import annotations
 
 import argparse
+from datetime import date, timedelta
 import json
 import mimetypes
 import os
@@ -81,6 +82,12 @@ def trip_detail(lib, tid):
         d["gain_ft"] += tr["gain_ft"]
         d["high_ft"] = max(d["high_ft"], tr["high_ft"] or 0)
         d["moving_h"] += tr["moving_h"] or 0
+    if t.get("start") and t.get("end") and t.get("type") != "route":
+        # a day inside the trip with nothing recorded (a layover) still gets its row
+        day = date.fromisoformat(t["start"])
+        while day <= date.fromisoformat(t["end"]):
+            days.setdefault(day.isoformat(), dict(date=day.isoformat(), mi=0, gain_ft=0, high_ft=0, moving_h=0, rest=True))
+            day += timedelta(days=1)
     dl = sorted(days.values(), key=lambda d: d["date"] or "")
     for i, d in enumerate(dl):
         d["day"] = i + 1

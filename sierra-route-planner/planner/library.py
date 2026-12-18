@@ -386,9 +386,21 @@ def group_trips(lib, places=None):
     edits = {k: {f: v[f] for f in ("name", "notes", "hidden", "status") if f in v and v.get("edited", {}).get(f)}
              for k, v in old.items()}
     tracks = sorted(((k, t) for k, t in lib["tracks"].items()), key=lambda kv: (kv[1]["date"] or "9999", kv[1]["start"] or ""))
+    # A trip file can hold one day merged from two GPS tracks that are also imported on
+    # their own. Count that time once: skip a hike that falls inside another hike's time span.
+    hikes = [(k, t) for k, t in tracks if t["kind"] == "hike" and t.get("start") and t.get("end")]
+    inside = set()
+    for k, t in hikes:
+        for k2, t2 in hikes:
+            if k2 != k and k2 not in inside and t2["start"] <= t["start"] and t["end"] <= t2["end"] \
+                    and ((t2["start"], t2["end"]) != (t["start"], t["end"]) or k < k2):
+                inside.add(k)
+                break
+    for k, t in lib["tracks"].items():
+        t["dup"] = k in inside
     trips = []
     for tid, t in tracks:
-        if t["kind"] != "hike":
+        if t["kind"] != "hike" or tid in inside:
             continue
         cur = trips[-1] if trips else None
         if cur and t["date"] and cur["end_date"]:
@@ -441,11 +453,11 @@ def group_trips(lib, places=None):
                 auto = tr["file_name"]          # the file says what it is better than "Day 1 - 2012-09-28"
             else:
                 auto = f"{place or region} (saved route)"
-        n_days = len(days) or 1
+        n_days = (datetime.fromisoformat(days[-1]) - datetime.fromisoformat(days[0])).days + 1 if days else 1
         bb = [min(t["bbox"][0] for t in ts), min(t["bbox"][1] for t in ts), max(t["bbox"][2] for t in ts), max(t["bbox"][3] for t in ts)]
         moving = sum(t["moving_h"] or 0 for t in ts)
         rec = dict(name=auto, auto_name=auto, region=region, status="done", tracks=tr["tracks"], start=days[0] if days else None,
-                   end=days[-1] if days else None, days=n_days, mi=round(mi, 1),
+                   end=days[-1] if days else None, days=n_days, hiking_days=len(days) or 1, mi=round(mi, 1),
                    gain_ft=sum(t["gain_ft"] for t in ts), high_ft=max((t["high_ft"] or 0) for t in ts) or None,
                    moving_h=round(moving, 1) or None, mph=round(sum(t["mi"] for t in ts if t["moving_h"]) / moving, 2) if moving > 0.3 else None,
                    type="route" if tr.get("route") else "backpack" if n_days >= 2 else "day hike", bbox=bb, lat=lat, lon=lon, notes="", edited={},
@@ -489,7 +501,7 @@ def attach_waypoints(lib):
 
 def pace_summary(lib):
     """Your moving pace on hikes, overall and for recent years, from tracks with times."""
-    hikes = [t for t in lib["tracks"].values() if t["kind"] == "hike" and t["mph"] and (t["moving_h"] or 0) > 0.5]
+    hikes = [t for t in lib["tracks"].values() if t["kind"] == "hike" and not t.get("dup") and t["mph"] and (t["moving_h"] or 0) > 0.5]
     if not hikes:
         return None
     def summ(ts):
@@ -501,7 +513,7 @@ def pace_summary(lib):
     recent = [t for t in hikes if (t["date"] or "") >= "2020"]
     multi = [lib["tracks"][k] for tr in lib["trips"].values() if tr["type"] == "backpack" for k in tr["tracks"]
              if lib["tracks"][k] in hikes]
-    per_day = [tr["mi"] / tr["days"] for tr in lib["trips"].values() if tr["type"] == "backpack" and not tr.get("auto_hidden")]
+    per_day = [tr["mi"] / (tr.get("hiking_days") or tr["days"]) for tr in lib["trips"].values() if tr["type"] == "backpack" and not tr.get("auto_hidden")]
     return dict(all=summ(hikes), since_2020=summ(recent), backpacking=summ(multi),
                 backpack_mi_per_day=round(statistics.median(per_day), 1) if per_day else None)
 

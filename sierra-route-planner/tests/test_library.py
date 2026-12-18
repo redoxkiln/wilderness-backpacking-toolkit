@@ -54,6 +54,9 @@ def make_library(tmp: Path):
     (src / "old" / "copy.gpx").write_text(gpx([("Kenneth Irvine (-12)", day1)]), encoding="utf-8")
     (src / "old" / "hike.gpx").write_text(gpx([("Track_09-FEB-25", day_hike)]), encoding="utf-8")
     (src / "old" / "plan.gpx").write_text(gpx([("Kearsarge loop plan", route)]), encoding="utf-8")
+    # day 2 as the GPS saved it, in two parts; trip.gpx has them merged into one track
+    h = len(day2) // 2
+    (src / "old" / "parts.gpx").write_text(gpx([("Track_ 4", day2[:h]), ("Track_ 3", day2[h:])]), encoding="utf-8")
     (src / "old" / "broken.gpx").write_text("<gpx><trk>", encoding="utf-8")
     return src
 
@@ -64,12 +67,12 @@ def test_import_and_grouping():
         src = make_library(tmp)
         lib = library.import_folders([src], lib_dir=tmp / "lib", root=tmp, log=lambda *_: None)  # no names.csv: region names
         kinds = sorted(tr["kind"] for tr in lib["tracks"].values())
-        assert kinds == ["drive", "hike", "hike", "hike", "hike", "route"], kinds     # day 1 counted once
+        assert kinds == ["drive"] + ["hike"] * 6 + ["route"], kinds     # day 1 counted once
         trips = {k: v for k, v in lib["trips"].items() if not v["auto_hidden"]}
         types = sorted(v["type"] for v in trips.values())
         assert types == ["backpack", "day hike", "route"], types
         bp = next(v for v in trips.values() if v["type"] == "backpack")
-        assert bp["days"] == 3 and bp["start"] == "2026-07-16" and bp["end"] == "2026-07-19", bp
+        assert bp["days"] == 4 and bp["start"] == "2026-07-16" and bp["end"] == "2026-07-19", bp
         assert bp["name"] == "Emigrant Wilderness, Jul 2026", bp["name"]
         assert 1.6 < bp["mph"] < 2.0, bp["mph"]
         names = sorted(lib["waypoints"][w]["name"] for w in bp["waypoints"])
@@ -138,7 +141,7 @@ def test_app_server():
             j = json.loads(get("/api/library")[1])
             bp = next(x for x in j["trips"] if x["type"] == "backpack")
             d = json.loads(get("/api/trip/" + bp["id"])[1])
-            assert len(d["days_list"]) == 3 and d["geojson"]["features"] and d["waypoints"]
+            assert len(d["days_list"]) == 4 and sum(1 for x in d["days_list"] if x.get("rest")) == 1 and d["geojson"]["features"] and d["waypoints"]
             assert post("/api/trip/" + bp["id"], {"name": "Renamed"})[0] == 200
             assert json.loads(get("/api/trip/" + bp["id"])[1])["name"] == "Renamed"
             w = d["waypoints"][0]["id"]

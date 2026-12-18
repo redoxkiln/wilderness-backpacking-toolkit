@@ -112,8 +112,8 @@
     if (dl.length) {
       out.push('<h3>Days</h3><table><tr><th>Day</th><th class="l">Date</th><th>Miles</th><th>Climb ft</th><th>High ft</th>' + (planned ? '<th>Hours</th><th class="l">Camp</th>' : '<th>Moving h</th><th>mph</th>') + '</tr>');
       dl.forEach(function (x, i) {
-        out.push('<tr><td><span class="ico" style="background:' + DAY_COLORS[i % DAY_COLORS.length] + ';width:10px;height:10px"></span> ' + (x.day || i + 1) + '</td><td class="l">' + esc(x.date ? fmtDate(x.date).replace(/, \d{4}$/, '') : '') + '</td><td>' + n1(x.mi) + '</td><td>' + n0(x.gain_ft) + '</td><td>' + n0(x.high_ft) + '</td>' +
-          (planned ? '<td>' + n1(x.hours) + '</td><td class="l">' + esc(x.camp || '') + '</td>' : '<td>' + n1(x.moving_h) + '</td><td>' + n1(x.mph) + '</td>') + '</tr>');
+        out.push('<tr><td><span class="ico" style="background:' + DAY_COLORS[i % DAY_COLORS.length] + ';width:10px;height:10px"></span> ' + (x.day || i + 1) + '</td><td class="l">' + esc(x.date ? fmtDate(x.date).replace(/, \d{4}$/, '') : '') + '</td>' + (x.rest ? '<td class="l muted" colspan="5">Not recorded on the GPS</td>' : '<td>' + n1(x.mi) + '</td><td>' + n0(x.gain_ft) + '</td><td>' + n0(x.high_ft) + '</td>' +
+          (planned ? '<td>' + n1(x.hours) + '</td><td class="l">' + esc(x.camp || '') + '</td>' : '<td>' + n1(x.moving_h) + '</td><td>' + n1(x.mph) + '</td>')) + '</tr>');
       });
       out.push('</table>');
       if (!planned) out.push('<p class="muted">Climb comes from the GPS and reads high or low on older units.</p>');
