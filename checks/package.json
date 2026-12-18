@@ -1,0 +1,7 @@
+{
+  "name": "wbt-checks",
+  "private": true,
+  "description": "Layer 1 smoke checks for the Wilderness Backpacker Tools site (see docs/app-quality-checks.md).",
+  "scripts": { "smoke": "node smoke.js" },
+  "devDependencies": { "playwright": "^1.50.0", "axe-core": "^4.10.0" }
+}

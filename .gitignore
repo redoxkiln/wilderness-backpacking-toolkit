@@ -1,0 +1,4 @@
+# Personal data files saved by the planners; keep them out of this public repository.
+*.foodplan.json
+gear-planner-data*.json
+gear-planner-backup-*.json

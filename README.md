@@ -19,3 +19,19 @@ and works offline. See each folder's README for how to start it.
   Reads days from a route planner `trip.json`. Open `food-planner/food-planner.html`.
 
 More tools will each get their own folder here.
+
+## Your data stays on your computer
+
+The food and gear planners never send anything anywhere. They save as you go in the browser you use,
+and **Save to file** keeps a data file on your computer: in Chrome or Edge it asks once where to put
+the file and then keeps that file up to date after every change; in other browsers and on phones it
+downloads a copy. **Open file** brings it back, on any computer. Each copy of a page (the online one,
+or a downloaded one) keeps its own separate data in the browser, so the file is how you move between them.
+
+For your own everyday copy: open the tool in Chrome or Edge (online, or a copy saved with "Save to my
+computer"), press **Save to file** once, and pick a folder outside this repository, such as
+`Documents\Backpacking`. Your data files then stay private and up to date. The repository's
+`.gitignore` also skips `*.foodplan.json` and `gear-planner-data*.json` in case one lands here.
+
+`shared/save-to-file.js` is the saving code both planners use. Each page keeps its own copy so it stays
+a single file; after editing it, run `python shared/sync.py` to copy it into both pages.
