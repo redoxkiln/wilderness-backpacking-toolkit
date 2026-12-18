@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Trip Journal</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/app/icon.png">
+<meta name="theme-color" content="#30638e">
+<link rel="stylesheet" href="/vendor/maplibre-gl/maplibre-gl.css">
+<link rel="stylesheet" href="/app/app.css">
+</head>
+<body>
+<header>
+  <h1><button class="linkish" data-go="trips">Trip Journal</button></h1>
+  <nav>
+    <button data-go="trips" class="tab">Trips</button>
+    <button data-go="all" class="tab">All my trips</button>
+    <button data-go="someday" class="tab">Someday</button>
+  </nav>
+  <span class="spacer"></span>
+  <button id="quitBtn" title="Stop Trip Journal. Click its icon to start it again.">Quit</button>
+</header>
+
+<main>
+  <!-- Trips: every trip as a card -->
+  <section id="v-trips" class="view">
+    <div class="bar">
+      <input type="search" id="q" placeholder="Find a trip: a place, a year, a word from your story" aria-label="Find a trip">
+      <div class="chips" id="kinds">
+        <button class="chip on" data-kind="backpack">Backpacking</button>
+        <button class="chip" data-kind="day hike">Day hikes</button>
+        <button class="chip" data-kind="all">Everything</button>
+      </div>
+      <button id="compareBtn" class="quiet" title="Pick a few trips and see them side by side">Compare trips</button>
+    </div>
+    <div id="compareBar" class="comparebar" hidden>
+      <span id="compareCount">Tick the trips you want to compare.</span>
+      <button id="compareGo" class="primary" disabled>Compare</button>
+      <button id="compareCancel" class="quiet">Cancel</button>
+    </div>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <!-- One trip -->
+  <section id="v-trip" class="view" hidden>
+    <div class="trip">
+      <div class="mapcol">
+        <div id="map" class="map" aria-label="Map of the trip"></div>
+        <div class="mapbar">
+          <button id="playBtn" class="primary big" title="Watch the trip, day by day">▶ Play</button>
+          <button id="d3Btn" class="toggle" aria-pressed="false" title="Tilt the map to see the mountains">3D</button>
+          <span class="seg" role="group" aria-label="Color the track by">
+            <button data-color="day" class="on">By day</button><button data-color="speed">Speed</button><button data-color="slope">Steepness</button>
+          </span>
+          <span class="seg" role="group" aria-label="Map">
+            <button data-base="topo" class="on">Map</button><button data-base="photo">Photo</button>
+          </span>
+          <span id="legend" class="legend"></span>
+        </div>
+        <canvas id="profile" class="profile" height="150" aria-label="Elevation along the trip"></canvas>
+      </div>
+      <aside class="side" id="side">
+        <button class="back linkish" data-go="trips">← All trips</button>
+        <h2 id="tTitle" contenteditable="true" spellcheck="true" title="Click to rename this trip"></h2>
+        <div id="tWhen" class="sub"></div>
+        <div id="tStats" class="stats"></div>
+        <div id="dayBtns" class="days" role="group" aria-label="Show a day"></div>
+        <div id="dayInfo" class="card dayinfo"></div>
+        <div class="card insights"><h3>What the tracks show</h3><ul id="insights"></ul></div>
+        <div class="card">
+          <h3>The story</h3>
+          <textarea id="story" rows="7" placeholder="What happened on this trip? Who was there, what you saw, what went wrong, what you laughed about. It saves by itself."></textarea>
+          <div class="row">
+            <button id="recBtn" title="Tell the story out loud. It is saved with this trip.">● Record a story</button>
+            <span id="recState" class="muted"></span>
+          </div>
+          <div id="recordings"></div>
+          <label class="check"><input type="checkbox" id="private"> Keep this trip out of the Start here page</label>
+        </div>
+        <div class="card">
+          <h3>Make something</h3>
+          <div class="row wrap">
+            <button id="makePage" title="One page with the map, the days and your story. Opens in any browser, no app needed.">Trip page</button>
+            <button id="makeCard" title="A picture of the map with the trip name, to share or print">Postcard</button>
+            <button id="makeVideo" title="Record the Play as a video">Video</button>
+          </div>
+          <div id="made" class="made"></div>
+        </div>
+        <details class="card" id="cleanCard">
+          <summary>Track cleanup <span id="cleanSum" class="muted"></span></summary>
+          <p class="muted">Your GPS files are never changed. These fixes only decide which points this page uses. Untick one to undo it.</p>
+          <div id="fixes"></div>
+        </details>
+        <details class="card">
+          <summary>Notes</summary>
+          <textarea id="notes" rows="4" placeholder="Anything else: gear, permits, what to do differently."></textarea>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <!-- All trips together -->
+  <section id="v-all" class="view" hidden>
+    <div class="wide">
+      <h2>All my trips</h2>
+      <div id="years"></div>
+      <div class="card">
+        <h3>Compare trips</h3>
+        <div class="row wrap" id="groupPresets">
+          <button data-preset="summer">Summer Sierra trips</button>
+          <button data-preset="backpack">All backpacking trips</button>
+          <button data-preset="recent">Last 5 years</button>
+        </div>
+        <ul id="groupSentences" class="sentences"></ul>
+        <div id="groupTable"></div>
+      </div>
+      <div class="card">
+        <h3>Your usual walking speed</h3>
+        <p class="muted" id="curveNote"></p>
+        <div id="curve"></div>
+        <button id="sendProfile" title="Lets the route planner estimate hiking times with your own pace">Send my pace to the route planner</button>
+        <span id="profileState" class="muted"></span>
+      </div>
+      <div class="card">
+        <h3>For the family</h3>
+        <p>Every trip page you make is also listed on one <b>Start here</b> page in your Trip Journal folder. It opens in any web browser, with no app.</p>
+        <button id="openStartHere">Open the Start here page</button>
+        <button id="openFolder" class="quiet">Show the Trip Journal folder</button>
+        <div class="muted" id="dataPath"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Wishlist -->
+  <section id="v-someday" class="view" hidden>
+    <div class="wide">
+      <h2>Someday</h2>
+      <p class="muted">Trips you want to do. <b>Plan this</b> sends one to the route planner.</p>
+      <button id="wishAdd" class="primary">+ Add a trip I want to do</button>
+      <div id="wishForm" class="card" hidden>
+        <label>Name <input id="wName" placeholder="Evolution Basin loop"></label>
+        <label>Where <input id="wWhere" placeholder="Kings Canyon, from North Lake"></label>
+        <label>When <input id="wWhen" placeholder="Summer 2027, mid-July"></label>
+        <label>Who <input id="wWho" placeholder="Me and the girls"></label>
+        <label>Link (optional) <input id="wLink" placeholder="https://"></label>
+        <label>Notes <textarea id="wNotes" rows="3"></textarea></label>
+        <p class="muted">Click the map to mark the spot (optional).</p>
+        <div id="wMap" class="wmap"></div>
+        <div class="row"><button id="wSave" class="primary">Save</button><button id="wCancel" class="quiet">Cancel</button></div>
+      </div>
+      <div id="wishes"></div>
+    </div>
+  </section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="/vendor/maplibre-gl/maplibre-gl.js"></script>
+<script src="/app/app.js"></script>
+</body>
+</html>

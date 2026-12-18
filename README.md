@@ -18,6 +18,10 @@ and works offline. See each folder's README for how to start it.
   each day's miles and climb, breakfasts, dinners, coffee and drinks) and checks bear canister fit.
   Reads days from a route planner `trip.json`. Open `food-planner/food-planner.html`.
 
+- [`trip-journal/`](trip-journal/): looks back at trips from the route planner's library: a map of
+  each trip in 3D, days in color, Play, breaks, pace for the ground, stories typed or recorded, and
+  trip pages, postcards and videos to keep. Python; see `trip-journal/README.md`.
+
 More tools will each get their own folder here.
 
 ## Your data stays on your computer

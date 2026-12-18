@@ -104,6 +104,19 @@ def test_edits_survive_reimport():
         assert sum(1 for v in lib["trips"].values() if v["start"] == "2026-08-01") == 1
 
 
+def test_long_recording_does_not_hide_trips():
+    """A watch "current track" left on for months (few points) must not swallow the hikes inside it."""
+    with tempfile.TemporaryDirectory() as t:
+        tmp = Path(t)
+        src = make_library(tmp)
+        d0 = datetime(2026, 3, 1, 18, 0, tzinfo=timezone.utc)
+        long_rec = [(37.0 + i * 1e-4, -122.0, 100, d0 + timedelta(days=i * 20)) for i in range(10)]
+        (src / "old" / "long.gpx").write_text(gpx([("Current Activity", long_rec)]), encoding="utf-8")
+        lib = library.import_folders([src], lib_dir=tmp / "lib", root=tmp, log=lambda *_: None)
+        bp = [v for v in lib["trips"].values() if v["type"] == "backpack"]
+        assert len(bp) == 1 and bp[0]["days"] == 4, [(v["name"], v["days"]) for v in lib["trips"].values()]
+
+
 def test_simplify_keeps_shape():
     pts = [(38 + i * 1e-4, -119 + (i % 2) * 1e-6, 0, None) for i in range(500)]
     s = library.simplify(pts, 8)

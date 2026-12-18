@@ -379,6 +379,10 @@ def import_folders(folders, lib_dir=None, root=ROOT, log=print):
     return lib
 
 
+def _span_h(t):
+    return (datetime.fromisoformat(t["end"]) - datetime.fromisoformat(t["start"])).total_seconds() / 3600
+
+
 def group_trips(lib, places=None):
     """Tracks on following days within ~40 km of each other make one trip. Keeps your edits by trip id."""
     places = places or Places()
@@ -392,7 +396,10 @@ def group_trips(lib, places=None):
     inside = set()
     for k, t in hikes:
         for k2, t2 in hikes:
+            # A long "current track" recording can span months with only a few points; it
+            # holds no copy of this hike, so it only counts if it covers about as much ground.
             if k2 != k and k2 not in inside and t2["start"] <= t["start"] and t["end"] <= t2["end"] \
+                    and t2["mi"] >= 0.8 * t["mi"] and _span_h(t2) <= max(48, 3 * _span_h(t)) \
                     and ((t2["start"], t2["end"]) != (t["start"], t["end"]) or k < k2):
                 inside.add(k)
                 break
