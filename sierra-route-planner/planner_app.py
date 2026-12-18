@@ -15,7 +15,9 @@ from __future__ import annotations
 import argparse
 import json
 import mimetypes
+import os
 import re
+import socket
 import sys
 import threading
 import time
@@ -197,18 +199,26 @@ def main(argv=None):
     ap.add_argument("--no-browser", action="store_true")
     a = ap.parse_args(argv)
     quiet_console()
-    url = f"http://localhost:{a.port}/"
-    if already_running(a.port):          # clicked the icon again: just show the page
-        if not a.no_browser:
-            webbrowser.open(url)
-        return 0
+    srv = None
+    for port in range(a.port, a.port + 10):
+        state = probe(port)
+        if state == "ours":              # clicked the icon again: just show the page
+            if not a.no_browser:
+                webbrowser.open(f"http://localhost:{port}/")
+            return 0
+        if state == "other":             # another program has this port: try the next one
+            continue
+        try:
+            srv = Server(("127.0.0.1", port), Handler)
+            break
+        except OSError:
+            continue
+    if srv is None:
+        print(f"Ports {a.port}-{a.port + 9} are all used by other programs. Try --port 9000.")
+        return 1
     if a.folders:
         library.import_folders(a.folders)
-    try:
-        srv = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
-    except OSError as e:
-        print(f"Port {a.port} is used by another program ({e}). Try --port 8766.")
-        return 1
+    url = f"http://localhost:{srv.server_address[1]}/"
     print(f"Route planner is running at {url}  (press Ctrl+C or use Quit on the page to stop it)")
     if not a.no_browser:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()
@@ -218,6 +228,22 @@ def main(argv=None):
         pass
     srv.server_close()
     return 0
+
+
+class Server(ThreadingHTTPServer):
+    # On Windows, address reuse lets a second program bind a port that is already in use,
+    # and requests then go to either one. Refuse instead, so we move to the next port.
+    allow_reuse_address = os.name != "nt"
+
+
+def probe(port: int) -> str:
+    """'ours' if the route planner answers on this port, 'other' if something else does, else 'free'."""
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=1):
+            pass
+    except OSError:
+        return "free"
+    return "ours" if already_running(port) else "other"
 
 
 def already_running(port: int) -> bool:

@@ -62,7 +62,7 @@ def test_import_and_grouping():
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
         src = make_library(tmp)
-        lib = library.import_folders([src], lib_dir=tmp / "lib", log=lambda *_: None)
+        lib = library.import_folders([src], lib_dir=tmp / "lib", root=tmp, log=lambda *_: None)  # no names.csv: region names
         kinds = sorted(tr["kind"] for tr in lib["tracks"].values())
         assert kinds == ["drive", "hike", "hike", "hike", "hike", "route"], kinds     # day 1 counted once
         trips = {k: v for k, v in lib["trips"].items() if not v["auto_hidden"]}
@@ -87,7 +87,7 @@ def test_edits_survive_reimport():
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
         src = make_library(tmp)
-        lib = library.import_folders([src], lib_dir=tmp / "lib", log=lambda *_: None)
+        lib = library.import_folders([src], lib_dir=tmp / "lib", root=tmp, log=lambda *_: None)  # no names.csv: region names
         key = next(k for k, v in lib["trips"].items() if v["type"] == "backpack")
         lib["trips"][key].update(name="Lewis Lakes loop", notes="Too hot", edited={"name": True, "notes": True})
         wid = lib["trips"][key]["waypoints"][0]
@@ -95,7 +95,7 @@ def test_edits_survive_reimport():
         library.save(lib, tmp / "lib")
         d = datetime(2026, 8, 1, 16, 0, tzinfo=timezone.utc)
         (src / "new.gpx").write_text(gpx([("Aug", walk(38.3, -119.6, d))]), encoding="utf-8")
-        lib = library.import_folders([], lib_dir=tmp / "lib", log=lambda *_: None)
+        lib = library.import_folders([], lib_dir=tmp / "lib", root=tmp, log=lambda *_: None)
         assert lib["trips"][key]["name"] == "Lewis Lakes loop" and lib["trips"][key]["notes"] == "Too hot"
         assert lib["waypoints"][wid]["note"] == "good swim"
         assert sum(1 for v in lib["trips"].values() if v["start"] == "2026-08-01") == 1
@@ -115,7 +115,7 @@ def test_app_server():
         old = library.LIB_DIR
         library.LIB_DIR = tmp / "lib"
         try:
-            library.import_folders([src], log=lambda *_: None)
+            library.import_folders([src], root=tmp, log=lambda *_: None)
             srv = planner_app.ThreadingHTTPServer(("127.0.0.1", 0), planner_app.Handler)
             threading.Thread(target=srv.serve_forever, daemon=True).start()
             base = f"http://127.0.0.1:{srv.server_address[1]}"
