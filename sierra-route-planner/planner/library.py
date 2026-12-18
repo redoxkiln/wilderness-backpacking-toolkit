@@ -308,10 +308,11 @@ def import_folders(folders, lib_dir=None, root=ROOT, log=print):
         if f not in lib["sources"]:
             lib["sources"].append(f)
     places = Places(root)
-    n_files = n_new = 0
+    n_files = n_new = n_seen = 0
     for src in lib["sources"]:
         base = Path(src)
-        files = [base] if base.is_file() else sorted(base.rglob("*.gpx")) + sorted(base.rglob("*.GPX"))
+        files = [base] if base.is_file() else sorted(set(base.rglob("*.gpx")) | set(base.rglob("*.GPX")))
+        n_seen += len(files)
         for f in files:
             try:
                 stt = f.stat()
@@ -366,8 +367,15 @@ def import_folders(folders, lib_dir=None, root=ROOT, log=print):
     group_trips(lib, places)
     lib["pace"] = pace_summary(lib)
     save(lib, lib_dir)
-    log(f"Read {n_files} file(s): {n_new} new track(s). {len(lib['tracks'])} tracks, "
-        f"{sum(1 for t in lib['trips'].values() if not t.get('auto_hidden'))} trips.")
+    shown = [t for t in lib["trips"].values() if not t.get("auto_hidden")]
+    n_routes = sum(1 for t in shown if t.get("type") == "route")
+    total = f"Your library has {len(shown) - n_routes} trips and {n_routes} saved routes."
+    if n_seen == 0:
+        log(f"No .gpx files found in these folders. {total}")
+    elif n_files == 0:
+        log(f"Nothing new: all {n_seen} .gpx files here are already in your library. {total}")
+    else:
+        log(f"Read {n_files} new or changed file(s) of {n_seen}: {n_new} new track(s). {total}")
     return lib
 
 
@@ -392,10 +400,16 @@ def group_trips(lib, places=None):
                 cur["end_date"] = max(cur["end_date"], t["end_date"] or t["date"])
                 continue
         trips.append(dict(tracks=[tid], date=t["date"], end_date=t["end_date"] or t["date"], lat=t["lat"], lon=t["lon"]))
-    # saved routes (no times): one item each
+    # saved routes (no times): one item per file, so a downloaded trail map or a file of
+    # route options is one entry, not one per line
+    by_file = {}
     for tid, t in tracks:
         if t["kind"] == "route":
-            trips.append(dict(tracks=[tid], date=None, end_date=None, lat=t["lat"], lon=t["lon"], route=True))
+            by_file.setdefault((t.get("files") or [""])[0], []).append(tid)
+    for f, tids in by_file.items():
+        ts = [lib["tracks"][k] for k in tids]
+        trips.append(dict(tracks=tids, date=None, end_date=None, route=True, file_name=re.split(r"[\\/]", f)[-1].rsplit(".", 1)[0] if f else "",
+                          lat=statistics.fmean(t["lat"] for t in ts), lon=statistics.fmean(t["lon"] for t in ts)))
     out = {}
     for tr in trips:
         ts = [lib["tracks"][k] for k in tr["tracks"]]
@@ -417,9 +431,16 @@ def group_trips(lib, places=None):
             place = places.nearest(far["lat"], far["lon"], max_m=3000)
         when = datetime.fromisoformat(days[0]).strftime("%b %Y") if days else ""
         auto = f"{place or region}, {when}".strip(", ")
-        if tr.get("route"):
+        if tr.get("route") and len(ts) > 1 and tr.get("file_name"):
+            auto = f"{tr['file_name']} ({len(ts)} lines)"
+        elif tr.get("route"):
             nm = ts[0]["name"]
-            auto = nm if nm and not re.fullmatch(r".*\(-?\d+\)|!?Track.*|Route.*|\d+|!?\d\d-[A-Z]{3}-\d\d.*", nm) else f"{place or region} (saved route)"
+            if nm and not re.fullmatch(r".*\(-?\d+\)|!?Track.*|Route.*|\d+|!?\d\d-[A-Z]{3}-\d\d.*|(Day \d+\W*)?[\d\W]+", nm):
+                auto = nm
+            elif re.search(r"[A-Za-z]{3}", tr.get("file_name") or ""):
+                auto = tr["file_name"]          # the file says what it is better than "Day 1 - 2012-09-28"
+            else:
+                auto = f"{place or region} (saved route)"
         n_days = len(days) or 1
         bb = [min(t["bbox"][0] for t in ts), min(t["bbox"][1] for t in ts), max(t["bbox"][2] for t in ts), max(t["bbox"][3] for t in ts)]
         moving = sum(t["moving_h"] or 0 for t in ts)
