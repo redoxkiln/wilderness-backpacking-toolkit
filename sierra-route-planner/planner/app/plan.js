@@ -29,6 +29,7 @@
   }
   function stop() {
     P = null; layer.clearLayers(); map.removeLayer(layer); RP.hideOverview(false);
+    if (window.Profile) Profile.hide();
     document.body.classList.remove('planning');
     $('#layout').classList.add('nodetail'); $('#detail').innerHTML = '';
     setTimeout(function () { map.invalidateSize(); }, 50);
@@ -96,9 +97,19 @@
     var txt = i === 0 ? 'S' : i === n - 1 && n > 1 ? 'E' : s.camp ? 'C' : String(i);
     return L.divIcon({ className: 'pstop ' + cls, html: txt, iconSize: [22, 22], iconAnchor: [11, 11] });
   }
+  function profile() {
+    if (!window.Profile) return;
+    var segs = [];
+    P.legs.forEach(function (leg, i) {
+      if (leg && leg.coords) segs.push({ label: 'Leg ' + (i + 1), color: COLORS[leg.mode], pts: leg.coords, leg: i });
+    });
+    P.profileLegs = segs.map(function (s) { return s.leg; });
+    if (segs.length) Profile.show(map, segs); else Profile.hide(true);
+  }
   function redraw() {
     layer.clearLayers();
     if (!P) return;
+    profile();
     var a = areaInfo();
     if (a && a.bbox) L.rectangle([[a.bbox[1], a.bbox[0]], [a.bbox[3], a.bbox[2]]], { color: '#555', weight: 1, fill: false, dashArray: '4 4', interactive: false }).addTo(layer);
     P.legs.forEach(function (leg, i) {
@@ -165,7 +176,7 @@
       P.stops.forEach(function (s, i) {
         var leg = i > 0 ? P.legs[i - 1] : null, mode = i > 0 ? P.modes[i - 1] : null;
         var label = s.name || (i === 0 ? 'Start' : i === P.stops.length - 1 ? 'End' : 'Stop ' + i);
-        out.push('<tr><td class="l">' + esc(label) + (s.camp ? ' <span class="tag backpack">camp</span>' : '') + '</td>');
+        out.push('<tr' + (i > 0 ? ' data-pseg="' + (i - 1) + '" title="Show this leg on the elevation profile"' : '') + '><td class="l">' + esc(label) + (s.camp ? ' <span class="tag backpack">camp</span>' : '') + '</td>');
         if (!leg) out.push('<td class="l muted" colspan="4">' + (i === 0 ? 'starting point' : '') + '</td></tr>');
         else {
           out.push('<td class="l"><button class="lm ' + (mode === 'off-trail' ? 'off' : '') + '" data-pleg="' + (i - 1) + '" title="Switch this leg between on trail and off trail">' + (mode === 'trail' ? 'trail' : 'off-trail') + '</button></td>');
@@ -211,6 +222,8 @@
   document.addEventListener('click', function (e) {
     if (!P) return;
     var b = e.target.closest('[data-pmode]'); if (b) { P.mode = b.dataset.pmode; panel(); return; }
+    var ps = e.target.closest('tr[data-pseg]');
+    if (ps && !e.target.closest('button') && window.Profile) { var k = P.profileLegs.indexOf(+ps.dataset.pseg); if (k >= 0) Profile.select(k); }
     var lg = e.target.closest('[data-pleg]'); if (lg) { var i = +lg.dataset.pleg; setMode(i, other(P.modes[i])); return; }
     var a = e.target.closest('[data-pact]'); if (!a) return;
     var act = a.dataset.pact;

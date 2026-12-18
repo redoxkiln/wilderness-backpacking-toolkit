@@ -115,18 +115,20 @@ def route_leg(area_name: str, a, b, mode="trail", root=ROOT, margin_m=3000.0):
     c0, c1 = max(0, min(ca, cb) - m), min(C, max(ca, cb) + m + 1)
     sub = _crop(g, r0, r1, c0, c1)
     s_mode = copy.deepcopy(s)
-    sub_mode = sub
+    sub_mode, extra = sub, None
     if mode == "trail":
-        # a mapped trail is one cell wide and can sit a cell off the real path: let trail mode
-        # use the cells right beside it as trail too, so the line doesn't zigzag off and on
-        sub_mode = _crop(g, r0, r1, c0, c1)
+        # a mapped trail is one cell wide and can sit a cell off the real path: the cells right
+        # beside it cost only a little more than the trail, so a leg can slip past a gap or a
+        # knight's-move corner without leaving the trail, while still preferring the trail itself
         from scipy import ndimage
-        sub_mode.layers = dict(sub.layers, trail=ndimage.binary_dilation(sub.layers["trail"] > 0).astype(np.uint8))
+        on = sub.layers["trail"] > 0
+        extra = {"prefer": ndimage.binary_dilation(on) & ~on}
         s_mode.off_trail_speed_factor = s.off_trail_speed_factor / TRAIL_STICKINESS
+        s_mode.prefer_factor = 1.3 * s_mode.off_trail_speed_factor
     else:
         sub_mode = _crop(g, r0, r1, c0, c1)
         sub_mode.layers = dict(sub.layers, trail=np.zeros_like(sub.layers["trail"]))
-    mult, _ = cost.cell_multipliers(sub_mode, s_mode)
+    mult, _ = cost.cell_multipliers(sub_mode, s_mode, extra)
     ok = np.isfinite(mult)
     sa = _nearest_open(ok, ra - r0, ca - c0)
     sb = _nearest_open(ok, rb - r0, cb - c0)
@@ -135,7 +137,7 @@ def route_leg(area_name: str, a, b, mode="trail", root=ROOT, margin_m=3000.0):
         k = int(TRAIL_SNAP_M / g.res)
         sa = _nearest_open(on, *sa, max_cells=k, fallback=sa)
         sb = _nearest_open(on, *sb, max_cells=k, fallback=sb)
-    G = cost.build_graph(sub_mode, s_mode)
+    G = cost.build_graph(sub_mode, s_mode, extra)
     Cs = sub.shape[1]
     ia, ib = sa[0] * Cs + sa[1], sb[0] * Cs + sb[1]
     dist, pred = dijkstra(G, directed=True, indices=ia, return_predecessors=True)

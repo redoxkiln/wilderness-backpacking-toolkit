@@ -12,7 +12,8 @@ header button { background:rgba(255,255,255,.15); color:#fff; border:1px solid r
 #list, #detail { background:var(--card); overflow:auto; min-height:0; }
 #list { border-right:1px solid var(--line); }
 #detail { border-left:1px solid var(--line); }
-#map { min-height:300px; }
+#map { min-height:300px; flex:1; }
+.mapwrap { display:flex; flex-direction:column; min-height:0; min-width:0; }
 .filters { position:sticky; top:0; background:var(--card); padding:10px 12px 8px; border-bottom:1px solid var(--line); z-index:2; }
 .filters input[type=search] { width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:6px; font:inherit; }
 .chips { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
@@ -93,3 +94,17 @@ button.lm.off { border-color:#c0571b; color:#c0571b; border-style:dashed; }
 .ppop input[type=text], .ppop input:not([type]) { font:inherit; padding:3px 6px; border:1px solid var(--line); border-radius:4px; }
 .plan .row2 { display:grid; grid-template-columns:1fr 90px; gap:8px; }
 .plan .row2 .fld input[type=date] { display:block; width:100%; }
+
+/* elevation profile */
+#profile { display:none; background:#fff; border-top:1px solid var(--line); position:relative; }
+#profile.open { display:block; }
+svg.prof { display:block; cursor:crosshair; user-select:none; }
+svg.prof .gl { stroke:#e6e9e4; } svg.prof .sep { stroke:#999; stroke-dasharray:3 3; }
+svg.prof .yl { font-size:10px; fill:#777; text-anchor:end; } svg.prof .xl { font-size:10px; fill:#777; text-anchor:middle; }
+svg.prof .sl { font-size:10px; fill:#444; text-anchor:middle; font-weight:600; }
+svg.prof .cur { stroke:#111; stroke-width:1; } svg.prof .selr { fill:#ffd400; fill-opacity:.25; stroke:#d4a900; }
+.pinfo { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; padding:2px 30px 6px 12px; font-size:12px; }
+.pinfo .ptot { margin-left:auto; } .pinfo .btn { padding:0 6px; font-size:11px; }
+.pclose { position:absolute; right:6px; top:2px; border:none; background:none; font-size:18px; color:var(--mute); cursor:pointer; }
+tr[data-seg] { cursor:pointer; } tr[data-seg]:hover td { background:#f5f8f6; }
+tr[data-pseg] { cursor:pointer; } tr[data-pseg]:hover td { background:#f5f8f6; }

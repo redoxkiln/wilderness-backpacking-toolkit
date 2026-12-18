@@ -65,7 +65,7 @@ def trip_detail(lib, tid):
         days = [dict(day=d.get("day"), date=d.get("date"), mi=d.get("miles"), gain_ft=d.get("gain_ft"), loss_ft=d.get("loss_ft"),
                      high_ft=d.get("high_ft"), hours=d.get("hours"), off_trail_pct=d.get("off_trail_pct"),
                      camp=(d.get("camp") or {}).get("label")) for d in raw.get("days", [])]
-        return dict(id=tid, **t, days_list=days, geojson=library.planned_geojson(folder, ROOT), waypoints=[],
+        return dict(id=tid, **t, days_list=days, geojson=with_elevation(library.planned_geojson(folder, ROOT), t.get("area")), waypoints=[],
                     map_url=f"/trips/{folder}/map.html" if t.get("has_map") else None)
     t = lib["trips"].get(tid)
     if not t:
@@ -76,7 +76,7 @@ def trip_detail(lib, tid):
         g = library.geom_path(k)
         pts = json.loads(g.read_text(encoding="utf-8")) if g.exists() else []
         feats.append(dict(type="Feature", properties=dict(track=k, date=tr["date"], name=tr["name"]),
-                          geometry=dict(type="LineString", coordinates=[[p[1], p[0]] for p in pts])))
+                          geometry=dict(type="LineString", coordinates=[[p[1], p[0], p[2] if len(p) > 2 else None] for p in pts])))
         d = days.setdefault(tr["date"] or "", dict(date=tr["date"], mi=0, gain_ft=0, high_ft=0, moving_h=0))
         d["mi"] += tr["mi"]
         d["gain_ft"] += tr["gain_ft"]
@@ -98,6 +98,28 @@ def trip_detail(lib, tid):
     return dict(id=tid, **{k: v for k, v in t.items() if k not in ("tracks", "waypoints", "edited")},
                 days_list=dl, geojson=dict(type="FeatureCollection", features=feats), waypoints=wp,
                 files=sorted({f for k in t["tracks"] for f in lib["tracks"][k].get("files", [])}))
+
+
+def with_elevation(gj, area):
+    """Planned trips' lines carry no heights: read them from the area's elevation grid."""
+    if not gj or not area or not clickplan.area_ready(area, ROOT):
+        return gj
+    try:
+        g = clickplan.load_area(area, ROOT)["grid"]
+    except Exception:  # noqa: BLE001  the profile is optional
+        return gj
+    import numpy as np
+    for f in gj.get("features", []):
+        geo = f.get("geometry") or {}
+        if geo.get("type") != "LineString" or not geo.get("coordinates"):
+            continue
+        cs = geo["coordinates"]
+        r, c = g.lonlat_to_rc([p[0] for p in cs], [p[1] for p in cs])
+        r = np.clip(r, 0, g.shape[0] - 1)
+        c = np.clip(c, 0, g.shape[1] - 1)
+        z = g.z[r, c] * 3.28084
+        geo["coordinates"] = [[p[0], p[1], round(float(h))] for p, h in zip(cs, z)]
+    return gj
 
 
 class Handler(BaseHTTPRequestHandler):
