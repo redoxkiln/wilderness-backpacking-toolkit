@@ -256,3 +256,11 @@ Tell the owner in plain language what changed and where to look. Avoid git jargo
 ### 10.7 Release
 
 > Following section 8: build to staging, run layer 1 and the scrub, show me the pass/fail sheet, and wait for my go. After I say go, push, wait for the live site to update, re-check every page live at phone and desktop size, and tell me in plain words what changed.
+
+### 10.8 Visual review ("does it look good and is it easy to follow?")
+
+> Run `node checks/smoke.js`, then look through the screenshots in `checks/screens/` and judge every page at desktop first, then phone, against the checklist in `checks/visual-review.md` (desktop-first; phones only need to be usable; easy to follow for a newcomer comes first). Add a dated section to `checks/visual-review.md` with a Good/OK/Needs work table and the top fixes in plain words, and attach 3–4 screenshots that show the worst problems. Don't fix anything yet.
+
+### 10.9 Fix what the checks found (desktop-first)
+
+> Fix the top problems in `checks/visual-review.md` and the Highs in `checks/report.md`, desktop and "easy to follow" first, then whatever keeps a phone from being usable. Leave the gear planner alone unless I say so. After each fix, re-run only that page. When done, run the full smoke check once and show me before/after desktop and phone screenshots of what changed.
