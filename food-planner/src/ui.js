@@ -2,10 +2,21 @@
 (function () {
   'use strict';
   var FP = window.FoodPlanner;
-  var STORE = 'backpacking-food-planner.v1';
-  var plan = load() || samplePlan();
+  var STORE = 'backpacking-food-planner.v1';     // older single-trip store, read once to move it over
+  var STORE2 = 'backpacking-food-planner.v2';    // { current: id, trips: { id: plan } }
+  var SEEN = 'backpacking-food-planner.welcomed';
+  var book = loadBook();                          // every trip kept in this browser
+  var plan = book.trips[book.current];
   var tab = 'plan';
   var result = null;
+  var lastJson = JSON.stringify(plan);
+  var storeOk = true, storedAt = null;
+  var keeper = SaveToFile.create({
+    key: 'food-planner:' + book.current,
+    name: function () { return slug(plan.name || 'trip') + '.foodplan.json'; },
+    text: function () { return JSON.stringify(plan, null, 2); },
+    onChange: function () { showStatus(); }
+  });
 
   // ---------------------------------------------------------------- utils
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -19,8 +30,51 @@
     if (frac) return (w ? w : '') + frac;
     return String(Math.round(q * 10) / 10);
   }
-  function save() { try { localStorage.setItem(STORE, JSON.stringify(plan)); } catch (e) { /* private window */ } }
-  function load() { try { var s = localStorage.getItem(STORE); return s ? FP.normalize(JSON.parse(s)) : null; } catch (e) { return null; } }
+  function newId() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function loadBook() {
+    var b = null;
+    try { b = JSON.parse(localStorage.getItem(STORE2) || 'null'); } catch (e) { b = null; }
+    if (!b || !b.trips || !Object.keys(b.trips).length) {
+      var old = null; try { old = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { old = null; }
+      var id = newId(); b = { current: id, trips: {} }; b.trips[id] = old || samplePlan();
+    }
+    Object.keys(b.trips).forEach(function (k) { b.trips[k] = FP.normalize(b.trips[k]); });
+    if (!b.trips[b.current]) b.current = Object.keys(b.trips)[0];
+    return b;
+  }
+  // Keep every trip in this browser; tell the file keeper when the trip really changed.
+  function save() {
+    book.trips[book.current] = plan;
+    try { localStorage.setItem(STORE2, JSON.stringify(book)); storeOk = true; storedAt = new Date(); } catch (e) { storeOk = false; }
+    var j = JSON.stringify(plan);
+    if (j !== lastJson) { lastJson = j; keeper.changed(); } else showStatus();
+  }
+  function switchTo(id, newTab) {
+    book.current = id; plan = book.trips[id]; lastJson = JSON.stringify(plan);
+    if (newTab) tab = newTab;
+    keeper.bind('food-planner:' + id); render();
+  }
+  function addTrip(p, newTab) { var id = newId(); book.trips[id] = FP.normalize(p); switchTo(id, newTab); return id; }
+  function tripIds() { return Object.keys(book.trips); }
+
+  // ---------------------------------------------------------------- save status strip
+  function showStatus() {
+    var box = $('#savebar'); if (!box) return;
+    var d = keeper.describe(), out = [];
+    out.push(storeOk ? '<span class="ok">✓ Saved in this browser' + (storedAt ? ' at ' + SaveToFile.clock(storedAt) : '') + '.</span>'
+      : '<span class="bad">This browser won\'t keep your changes (private window or storage full). Press Save to file now.</span>');
+    out.push('<span class="' + (d.bad ? 'bad' : d.hint ? 'hint' : '') + '">' + esc(d.text) + '</span>');
+    if (d.ask) out.push('<button data-action="reconnect" class="primary">' + esc(d.ask) + '</button>');
+    else if (keeper.state.linked) out.push('<button data-action="saveAs" class="link">Save to a different file</button>');
+    var welcome = '';
+    try { welcome = localStorage.getItem(SEEN) ? '' : 'x'; } catch (e) { welcome = ''; }
+    if (welcome) out.push('<div class="welcome"><b>Welcome!</b> The trip you see is a made-up sample, so try anything. Press <b>New trip</b> to plan your own. ' +
+      'What you type stays in this browser on this device; nothing is sent anywhere and nobody else can see it. ' +
+      'Press <b>Save to file</b> to keep a copy on your computer, and <b>Open file</b> to bring it back here or on another computer. <button data-action="welcomeOk">Got it</button></div>');
+    box.innerHTML = out.join(' ');
+    var sel = $('#tripPick');
+    if (sel) sel.innerHTML = tripIds().map(function (id) { return '<option value="' + id + '"' + (id === book.current ? ' selected' : '') + '>' + esc(book.trips[id].name || 'Untitled trip') + '</option>'; }).join('');
+  }
   function foods() { return FP.foodIndex(plan); }
   function meals() { return FP.mealIndex(plan); }
   function foodList() { return FP.FOODS.concat(plan.customFoods || []); }
@@ -62,7 +116,6 @@
   function render() {
     result = FP.compute(plan);
     document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === tab); });
-    $('#tripname').textContent = plan.name || 'Untitled trip';
     var html = { plan: renderPlan, trip: renderTrip, people: renderPeople, food: renderFood, settings: renderSettings }[tab]();
     $('#main').innerHTML = html;
     save();
@@ -192,7 +245,8 @@
       '<label>Day 1 starts ' + select('firstDayStart', [['morning', 'in the morning (breakfast at home)'], ['midday', 'around midday'], ['afternoon', 'in the afternoon']]) + '</label>',
       '<label>Last day ends ' + select('lastDayEnd', [['morning', 'in the morning'], ['midday', 'around lunch'], ['afternoon', 'in the afternoon']]) + '</label>',
       '</div><p><label class="filebtn">Read days from a route planner trip (trip.json) <input type="file" id="importTrip" accept=".json,application/json"></label></p>',
-      '<p class="muted">The Sierra route planner writes trip.json in each trip folder. This reads its days (miles, climb, descent, high point, off-trail share) and changes nothing in the route planner.</p></section>'];
+      '<p class="muted">The Sierra route planner writes trip.json in each trip folder. This reads its days (miles, climb, descent, high point, off-trail share) and changes nothing in the route planner.</p>' +
+      '<p><button data-action="copyTrip">Copy this trip</button> <button data-action="delTrip">Delete this trip from this browser</button></p></section>'];
     var mo = [['', 'usual']].concat(mealList('breakfast').map(function (m) { return [m.id, m.name]; })).concat([['skip', 'none']]);
     var md = [['', 'usual']].concat(mealList('dinner').map(function (m) { return [m.id, m.name]; })).concat([['skip', 'none']]);
     out.push('<section><h2>Days</h2><table class="grid days"><tr><th>Day</th><th>Miles</th><th>Climb ft</th><th>Descent ft</th><th>High point ft</th><th>Off trail %</th><th>Kind</th><th>Resupply that morning</th><th>Breakfast for everyone</th><th>Dinner for everyone</th><th>Note</th><th></th></tr>');
@@ -310,7 +364,7 @@
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (t.id === 'importTrip') return importTrip(t);
-    if (t.id === 'openFile') return openFile(t);
+    if (t.id === 'tripPick') return switchTo(t.value, null);
     var path = t.dataset && t.dataset.path; if (!path) return;
     var v;
     if (t.dataset.type === 'bool') v = t.checked;
@@ -343,9 +397,19 @@
       case 'addMeal': if (!addMeal()) return; break;
       case 'delMeal': plan.customMeals = plan.customMeals.filter(function (m) { return m.id !== t.dataset.id; }); break;
       case 'resetSettings': plan.settings = JSON.parse(JSON.stringify(FP.DEFAULT_SETTINGS)); break;
-      case 'new': if (!confirm('Start a new trip? Save this one first if you want to keep it.')) return; plan = FP.defaultPlan(); tab = 'trip'; break;
-      case 'sample': if (!confirm('Load the 5-day Emigrant sample? Save this trip first if you want to keep it.')) return; plan = samplePlan(); tab = 'plan'; break;
-      case 'save': saveFile(); return;
+      case 'new': addTrip(FP.defaultPlan(), 'trip'); return;
+      case 'sample': addTrip(samplePlan(), 'plan'); return;
+      case 'copyTrip': var cp = JSON.parse(JSON.stringify(plan)); cp.name = (plan.name || 'Trip') + ' (copy)'; addTrip(cp, null); return;
+      case 'delTrip':
+        if (!confirm('Delete "' + (plan.name || 'this trip') + '" from this browser?' + (keeper.state.linked ? ' Your file ' + keeper.state.file + ' stays on your computer.' : ' Save it to a file first if you might want it again.'))) return;
+        keeper.forget(); delete book.trips[book.current];
+        if (!tripIds().length) { book.trips[newId()] = FP.defaultPlan(); }
+        switchTo(tripIds()[0], 'plan'); return;
+      case 'save': keeper.save(); return;
+      case 'saveAs': keeper.saveAs(); return;
+      case 'open': openFile(); return;
+      case 'reconnect': keeper.reconnect(); return;
+      case 'welcomeOk': try { localStorage.setItem(SEEN, '1'); } catch (err) { /* ignore */ } showStatus(); return;
       case 'print': tab = 'plan'; render(); setTimeout(function () { window.print(); }, 50); return;
       default: return;
     }
@@ -396,21 +460,26 @@
       plan.days = imp.days; plan.name = imp.name + ' food'; plan.routeTrip = imp.name; render();
     });
   }
-  function openFile(input) {
-    readJson(input, function (data) {
+  // Open a saved plan file as a trip of its own (nothing here is replaced).
+  function openFile() {
+    keeper.open(['.json'], function (txt, name, link) {
+      var data;
+      try { data = JSON.parse(txt); } catch (err) { alert('That file couldn\'t be read: ' + err.message); return; }
       if (data && Array.isArray(data.days) && data.days.length && data.days[0].gain_ft !== undefined && !data.people) {
-        input.value = ''; alert('That looks like a route planner trip. Use "Read days from a route planner trip" on the Trip tab.'); return;
+        alert('That looks like a route planner trip. Use "Read days from a route planner trip" on the Trip and days tab.'); return;
       }
-      if (!data || !Array.isArray(data.people) || !Array.isArray(data.days)) throw new Error('not a food plan file');
-      plan = FP.normalize(data); tab = 'plan'; render();
+      if (!data || !Array.isArray(data.people) || !Array.isArray(data.days)) { alert('"' + name + '" is not a food plan file.'); return; }
+      var p = FP.normalize(data), j = JSON.stringify(p);
+      var same = tripIds().filter(function (id) { return JSON.stringify(book.trips[id]) === j; })[0];
+      var id = same || newId();
+      if (!same) book.trips[id] = p;
+      book.current = id; plan = book.trips[id]; lastJson = JSON.stringify(plan); tab = 'plan';
+      keeper.bind('food-planner:' + id).then(function () { link('food-planner:' + id); render(); });
     });
   }
-  function saveFile() {
-    var blob = new Blob([JSON.stringify(plan, null, 2)], { type: 'application/json' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = slug(plan.name || 'trip') + '.foodplan.json';
-    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-  }
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); keeper.save(); }
+  });
 
   render();
 })();

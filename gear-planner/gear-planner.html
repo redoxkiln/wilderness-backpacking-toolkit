@@ -11,6 +11,14 @@
 body { margin:0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
 header.top { position:sticky; top:0; z-index:5; background:var(--accent); color:#fff; display:flex; flex-wrap:wrap; align-items:center; gap:.4rem 1rem; padding:.5rem 1rem; }
 .brand { font-weight:700; font-size:1.05rem; }
+@media (max-width:600px) { header.top { position:static; } }
+header.top .spacer { flex:1; }
+header.top button.hdr { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.4); }
+header.top button.hdr.primary { background:#fff; color:#2f6b4f; font-weight:600; border-color:#fff; }
+.savebar { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem .9rem; padding:.35rem 1rem; background:var(--accent2); border-bottom:1px solid var(--line); font-size:.85rem; color:var(--mute); }
+.savebar .ok { color:var(--accent); font-weight:600; } .savebar .hint { color:var(--warn); } .savebar .bad { color:var(--over); font-weight:600; }
+.savebar button.link { background:none; border:none; color:var(--accent); text-decoration:underline; padding:0; }
+.savebar .welcome { flex-basis:100%; background:var(--warnbg); border:1px solid var(--line); border-radius:6px; padding:.4rem .7rem; color:var(--ink); font-size:.92rem; }
 nav { display:flex; flex-wrap:wrap; gap:.25rem; }
 .tab { background:transparent; color:#fff; border:1px solid transparent; border-radius:6px; padding:.3rem .65rem; cursor:pointer; font:inherit; }
 .tab:hover { border-color:rgba(255,255,255,.4); }
@@ -87,7 +95,11 @@ code { font-size:.82rem; background:var(--accent2); padding:.15rem .35rem; borde
 <header class="top noprint">
   <div class="brand">Backpacking gear planner</div>
   <nav id="tabs"></nav>
+  <span class="spacer"></span>
+  <button id="openBtn" class="hdr" title="Open a gear planner file you saved before">Open file</button>
+  <button id="saveBtn" class="hdr primary" title="Keep a copy of everything on your computer (Ctrl+S)">Save to file</button>
 </header>
+<div id="savebar" class="savebar noprint" role="status" aria-live="polite"></div>
 <main id="main"></main>
 <footer id="foot" class="noprint"></footer>
 <div id="toast" class="toast"></div>
@@ -813,10 +825,144 @@ if (typeof module !== 'undefined') module.exports = GP_SEED;
 
 </script>
 <script>
+/* BEGIN shared/save-to-file.js */
+/* SaveToFile: keeps a tool's data in a file on your own computer.
+   Shared by the food and gear planners (copied into each page so each stays one file).
+   Edit it here, then run `python shared/sync.py` to copy it into the pages.
+
+   In Chrome and Edge on a computer, "Save to file" asks once where to put the file, then keeps
+   that same file up to date after every change. The page remembers the file (in this browser)
+   and asks to reconnect to it the next time you open the page.
+   Other browsers (Firefox, Safari, phones) download a copy each time you press Save to file. */
+var SaveToFile = (function () {
+  'use strict';
+  var DB = 'save-to-file', STORE = 'handles';
+  var canPick = typeof window !== 'undefined' && typeof window.showSaveFilePicker === 'function' && typeof indexedDB !== 'undefined';
+
+  function idb(mode, fn) {
+    return new Promise(function (ok, bad) {
+      var rq;
+      try { rq = indexedDB.open(DB, 1); } catch (e) { bad(e); return; }
+      rq.onupgradeneeded = function () { rq.result.createObjectStore(STORE); };
+      rq.onerror = function () { bad(rq.error); };
+      rq.onsuccess = function () {
+        var tx = rq.result.transaction(STORE, mode), r = fn(tx.objectStore(STORE));
+        tx.oncomplete = function () { rq.result.close(); ok(r && r.result); };
+        tx.onerror = function () { rq.result.close(); bad(tx.error); };
+      };
+    });
+  }
+  var getHandle = function (k) { return idb('readonly', function (s) { return s.get(k); }).catch(function () { return null; }); };
+  var putHandle = function (k, h) { return idb('readwrite', function (s) { return s.put(h, k); }).catch(function () {}); };
+  var delHandle = function (k) { return idb('readwrite', function (s) { return s.delete(k); }).catch(function () {}); };
+
+  function download(name, text) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function clock(d) { return d ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''; }
+
+  // Ask the browser not to clear this page's saved data during cleanup (best effort, silent).
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
+
+  /* opts: key (which remembered file), name() suggested file name, text() file contents,
+     onChange(state) called whenever the status changes. */
+  function create(opts) {
+    var st = { canPick: canPick, file: '', linked: false, needsOk: false, dirty: false, savedAt: null, writing: false, error: '' };
+    var handle = null, timer = null, key = opts.key;
+    function tell() { if (opts.onChange) opts.onChange(st); }
+
+    function bind(k) {
+      key = k; handle = null; clearTimeout(timer);
+      st.file = ''; st.linked = false; st.needsOk = false; st.dirty = false; st.savedAt = null; st.error = '';
+      if (!canPick) return Promise.resolve().then(tell);
+      return getHandle(key).then(function (h) {
+        if (key !== k) return;
+        if (h) { handle = h; st.file = h.name; st.linked = true; return checkOk(false); }
+      }).then(tell);
+    }
+    function checkOk(ask) {
+      if (!handle || !handle.queryPermission) return Promise.resolve(false);
+      var o = { mode: 'readwrite' };
+      return handle.queryPermission(o).then(function (p) {
+        if (p === 'granted') return true;
+        return ask ? handle.requestPermission(o).then(function (q) { return q === 'granted'; }) : false;
+      }).catch(function () { return false; }).then(function (ok) { st.needsOk = !ok; return ok; });
+    }
+    function write() {
+      if (!handle) return Promise.resolve(false);
+      st.writing = true; tell();
+      return handle.createWritable().then(function (w) {
+        return w.write(opts.text()).then(function () { return w.close(); });
+      }).then(function () {
+        st.writing = false; st.dirty = false; st.savedAt = new Date(); st.error = ''; tell(); return true;
+      }, function (e) {
+        st.writing = false; st.error = 'Could not write to ' + st.file + '. Press Save to file to pick it again.'; tell(); return false;
+      });
+    }
+    function saveAs() {
+      if (!canPick) { download(opts.name(), opts.text()); st.dirty = false; st.savedAt = new Date(); tell(); return Promise.resolve(true); }
+      return window.showSaveFilePicker({ suggestedName: opts.name(), types: [{ description: 'Data file', accept: { 'application/json': ['.json'] } }] })
+        .then(function (h) { handle = h; st.file = h.name; st.linked = true; st.needsOk = false; putHandle(key, h); return write(); },
+          function (e) {
+            if (e && e.name === 'AbortError') return false;          // they pressed Cancel
+            canPick = st.canPick = false; return saveAs();             // picker blocked here: download instead
+          });
+    }
+    // Save button / Ctrl+S: write to the linked file if there is one, else ask where to save.
+    function save() {
+      if (handle) return checkOk(true).then(function (ok) { tell(); return ok ? write() : saveAs(); });
+      return saveAs();
+    }
+    // Call after every change. Writes the linked file a moment later if allowed.
+    function changed() {
+      st.dirty = true; tell();
+      if (handle && !st.needsOk) { clearTimeout(timer); timer = setTimeout(write, 700); }
+    }
+    function reconnect() { return checkOk(true).then(function (ok) { tell(); if (ok && st.dirty) write(); return ok; }); }
+    function forget() { handle = null; st.file = ''; st.linked = false; st.needsOk = false; tell(); return delHandle(key); }
+    // Open a file. In Chrome/Edge the opened file becomes the linked file. cb(text, fileName, link)
+    // link() keeps the opened file as this data's file (call it once the text was read without error).
+    function open(accept, cb) {
+      if (canPick && window.showOpenFilePicker) {
+        return window.showOpenFilePicker({ types: [{ description: 'Data file', accept: { 'application/json': accept || ['.json'] } }] }).then(function (hs) {
+          var h = hs[0];
+          return h.getFile().then(function (f) { return f.text(); }).then(function (txt) {
+            cb(txt, h.name, function (k) { if (k) key = k; handle = h; st.file = h.name; st.linked = true; st.dirty = false; st.savedAt = null; putHandle(key, h); checkOk(false).then(tell); });
+          });
+        }, function () { /* cancelled */ });
+      }
+      var inp = document.createElement('input'); inp.type = 'file'; inp.accept = (accept || ['.json']).join(',') + ',application/json'; inp.style.display = 'none';
+      inp.onchange = function () {
+        var f = inp.files && inp.files[0]; if (!f) return;
+        var r = new FileReader(); r.onload = function () { cb(String(r.result), f.name, function () {}); inp.remove(); }; r.readAsText(f);
+      };
+      document.body.appendChild(inp); inp.click();
+      return Promise.resolve();
+    }
+    // A short sentence for the status strip.
+    function describe() {
+      if (st.error) return { text: st.error, bad: true };
+      if (st.linked && st.needsOk) return { text: 'Your file ' + st.file + ' needs your OK before it can be updated again.', ask: 'Keep saving to ' + st.file, bad: true };
+      if (st.linked) return { text: st.writing ? 'Saving to ' + st.file + '…' : (st.dirty ? 'Changes not yet in ' + st.file : 'Also saved to your file ' + st.file + (st.savedAt ? ' at ' + clock(st.savedAt) : '')) };
+      if (st.savedAt) return { text: st.dirty ? 'Changed since your last file at ' + clock(st.savedAt) + '. Press Save to file for a fresh copy.' : 'File downloaded at ' + clock(st.savedAt) + '.' };
+      return { text: 'Not saved to a file yet. Press Save to file to keep a copy on your computer.', hint: true };
+    }
+    bind(key);
+    return { state: st, bind: bind, save: save, saveAs: saveAs, changed: changed, reconnect: reconnect, forget: forget, open: open, describe: describe };
+  }
+  return { create: create, canPick: function () { return canPick; }, download: download, clock: clock };
+})();
+/* END shared/save-to-file.js */
+</script>
+<script>
 /* Gear planner UI. Plain JavaScript, no libraries, works from a file on disk. */
 (function () {
   'use strict';
-  const KEY = 'gearPlanner.v1';
+  const KEY = 'gearPlanner.v1', SEEN = 'gearPlanner.welcomed';
+  let lastJson = '', storeOk = true, storedAt = null;
+  const keeper = SaveToFile.create({ key: 'gear-planner', name: () => 'gear-planner-data.json', text: () => JSON.stringify(S, null, 1), onChange: () => showStatus() });
   let S, tab = 'trip', gearFilter = { q: '', cat: '' }, toastTimer = null;
 
   /* ---------- state ---------- */
@@ -833,8 +979,35 @@ if (typeof module !== 'undefined') module.exports = GP_SEED;
     if (!GP.byId(S.trips, S.currentTrip)) S.currentTrip = S.trips[0].id;
   }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(S)); }
-    catch (e) { toast('Could not save in this browser. Use Data > Save backup file now.', true); }
+    const j = JSON.stringify(S);
+    try { localStorage.setItem(KEY, j); storeOk = true; storedAt = new Date(); }
+    catch (e) { storeOk = false; toast('Could not save in this browser. Press Save to file now.', true); }
+    if (j !== lastJson) { const first = !lastJson; lastJson = j; if (!first) { keeper.changed(); return; } }
+    showStatus();
+  }
+  /* Save status strip under the header. */
+  function showStatus() {
+    const box = document.getElementById('savebar'); if (!box) return;
+    const d = keeper.describe(); box.innerHTML = '';
+    box.append(storeOk ? el('span', { class: 'ok' }, '✓ Saved in this browser' + (storedAt ? ' at ' + SaveToFile.clock(storedAt) : '') + '.')
+      : el('span', { class: 'bad' }, 'This browser won\'t keep your changes (private window or storage full). Press Save to file now.'));
+    box.append(el('span', { class: d.bad ? 'bad' : d.hint ? 'hint' : '' }, d.text));
+    if (d.ask) box.append(el('button', { class: 'primary', onclick: () => keeper.reconnect() }, d.ask));
+    else if (keeper.state.linked) box.append(el('button', { class: 'link', onclick: () => keeper.saveAs() }, 'Save to a different file'));
+    let seen = '1'; try { seen = localStorage.getItem(SEEN); } catch (e) { /* ignore */ }
+    if (!seen) box.append(el('div', { class: 'welcome' }, el('b', {}, 'Welcome! '),
+      'The gear and trip you see are a made-up sample, so try anything. Change the gear to your own on the Gear library tab. ',
+      'What you type stays in this browser on this device; nothing is sent anywhere and nobody else can see it. ',
+      'Press ', el('b', {}, 'Save to file'), ' to keep a copy on your computer, and ', el('b', {}, 'Open file'), ' to bring it back here or on another computer. ',
+      el('button', { onclick: () => { try { localStorage.setItem(SEEN, '1'); } catch (e) { /* ignore */ } showStatus(); } }, 'Got it')));
+  }
+  function openData() {
+    keeper.open(['.json'], (txt, name, link) => {
+      let d; try { d = JSON.parse(txt); } catch (e) { return toast('That file couldn\'t be read: ' + e.message, true); }
+      if (!d || !d.items || !d.trips) return toast('"' + name + '" is not a gear planner file.', true);
+      if (!confirm('Replace everything here with "' + name + '"? Save to file first if you want to keep what is here now.')) return;
+      S = d; migrate(); lastJson = JSON.stringify(S); link(); commit(); toast('Opened ' + name + '.');
+    });
   }
   function commit() { save(); render(); }
   const T = () => GP.byId(S.trips, S.currentTrip) || S.trips[0];
@@ -899,8 +1072,7 @@ if (typeof module !== 'undefined') module.exports = GP_SEED;
     const main = document.getElementById('main'); const y = window.scrollY; main.innerHTML = '';
     ({ trip: viewTrip, gear: viewGear, people: viewPeople, check: viewChecklist, review: viewReview, data: viewData, help: viewHelp })[tab](main);
     window.scrollTo(0, y);
-    const lb = S.lastBackup ? 'Last backup file: ' + S.lastBackup : 'No backup file saved yet';
-    document.getElementById('foot').textContent = 'Saved in this browser automatically. ' + lb + '.';
+    showStatus();
   }
 
   /* ---------- Trip ---------- */
@@ -1267,12 +1439,17 @@ if (typeof module !== 'undefined') module.exports = GP_SEED;
         field('Default fuel per person per day (g)', el('input', { type: 'number', min: 0, value: st.fuel_g_per_person_day, onchange: e => set('fuel_g_per_person_day', GP.num(e.target.value)) }))
       )));
 
-    main.append(el('section', { class: 'card' }, el('h2', {}, 'Backups'),
-      el('p', { class: 'note' }, 'Everything is saved in this browser on this computer. Browser cleanup can erase it, so save a backup file now and then (keep it in this folder).'),
+    const ks = keeper.state;
+    main.append(el('section', { class: 'card' }, el('h2', {}, 'Your data file'),
+      el('p', { class: 'note' }, 'Everything is saved in this browser on this device as you go. Browser cleanup can erase that, and a copy of this page saved somewhere else keeps its own separate data, so keep a file too. ' +
+        (ks.canPick ? 'In Chrome or Edge, Save to file asks once where to put the file, then keeps that same file up to date after every change.' : 'In this browser, Save to file downloads a fresh copy each time; keep the newest one.')),
+      ks.linked ? el('p', {}, 'Your file: ', el('b', {}, ks.file)) : null,
       el('div', { class: 'bar' },
-        el('button', { class: 'primary', onclick: () => { S.lastBackup = today(); save(); download('gear-planner-backup-' + today() + '.json', JSON.stringify(S, null, 1)); render(); } }, 'Save backup file'),
-        el('button', { onclick: () => pickFile('.json', txt => { const d = JSON.parse(txt); if (!d.items || !d.trips) throw new Error('That is not a gear planner backup.'); if (!confirm('Replace everything here with this backup?')) return; S = d; migrate(); commit(); toast('Backup loaded.'); }) }, 'Load backup file'),
-        el('button', { class: 'quiet', onclick: () => { if (!confirm('Start over with the sample data? Save a backup first if you want to keep your entries.')) return; S = clone(GP_SEED); S.trips.forEach(t => GP.balance(S, t, S.settings.balance_basis)); commit(); toast('Sample data restored.'); } }, 'Start over with sample data')
+        el('button', { class: 'primary', onclick: () => keeper.save() }, 'Save to file'),
+        ks.linked ? el('button', { onclick: () => keeper.saveAs() }, 'Save to a different file') : null,
+        el('button', { onclick: openData }, 'Open file'),
+        ks.linked ? el('button', { class: 'quiet', onclick: () => { keeper.forget(); render(); } }, 'Stop saving to ' + ks.file) : null,
+        el('button', { class: 'quiet', onclick: () => { if (!confirm('Start over with the sample data? Save to file first if you want to keep your entries.')) return; S = clone(GP_SEED); S.trips.forEach(t => GP.balance(S, t, S.settings.balance_basis)); commit(); toast('Sample data restored.'); } }, 'Start over with sample data')
       )));
 
     main.append(el('section', { class: 'card' }, el('h2', {}, 'Gear lists from other tools'),
@@ -1320,7 +1497,14 @@ if (typeof module !== 'undefined') module.exports = GP_SEED;
   }
 
   /* ---------- start ---------- */
-  window.addEventListener('DOMContentLoaded', () => { load(); render(); });
+  window.addEventListener('DOMContentLoaded', () => {
+    load(); lastJson = JSON.stringify(S); render();
+    document.getElementById('saveBtn').onclick = () => keeper.save();
+    document.getElementById('openBtn').onclick = openData;
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); keeper.save(); }
+  });
   window.GP_APP = { get state() { return S; }, render: render, setTab: k => { tab = k; render(); } };
 })();
 

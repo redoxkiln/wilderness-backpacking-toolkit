@@ -36,10 +36,16 @@ A gear list, trip checklist and pack planner that runs offline in your browser. 
 
 ## Your data
 
-Everything saves in the browser on this computer, under this file's location. Browser cleanup can erase
-it, so use Data and settings > **Save backup file** now and then and keep the file in this folder.
-Keep the file where it is. Before you move or rename it, or switch browsers, save a backup file and load
-it in the new spot, because the browser may treat the moved file as a new page with no data.
+Everything saves as you go in the browser on this computer; the line under the title says when.
+Browser cleanup can erase that, and the browser treats a moved or renamed copy of this page (or the
+online copy) as a different page with its own data. So keep a data file too:
+
+- **Save to file** (top right, or Ctrl+S). In Chrome or Edge on a computer it asks once where to put
+  the file, then keeps that same file up to date after every change. Next time you open the page it
+  remembers the file; if the browser wants your OK first, press **Keep saving to ...** in the line
+  under the title. In Firefox, Safari and on phones it downloads a fresh copy each time instead.
+- **Open file** loads a saved file (it replaces what's in the planner, after asking). In Chrome or
+  Edge that file then becomes the one it keeps up to date.
 
 ## Starting data
 
