@@ -1,0 +1,70 @@
+[hidden]{display:none!important}
+:root{--ink:#1d1d1b;--muted:#5f5f5a;--line:#dcd8cf;--grid:#ebe8e1;--bg:#fbfaf7;--card:#fff;--accent:#30638e;--sel:#e8f0f8;
+  --good:#006c10;--warn:#8a5a00;
+  --g-polo:#257de0;--g-hill:#f47230;--g-rowing:#00b894;--g-hikes:#f2a600;--g-paddling:#ee7fac;--g-trip:#008a17;--g-other:#6a4ce2}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:1.3em}
+header nav{display:flex;flex-wrap:wrap;gap:4px}
+.spacer{flex:1}
+button{font:inherit;padding:8px 14px;min-height:44px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:#f3f1ec}
+button:focus-visible,summary:focus-visible{outline:3px solid #84b9f3;outline-offset:1px}
+button.tab.on{background:var(--sel);border-color:#9dc8f7;font-weight:600}
+button.quiet{border-color:transparent;background:transparent;color:var(--muted)}
+main{max-width:1180px;margin:0 auto;padding:12px 16px 40px}
+h2{font-size:1.25em;margin:0 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0}
+.muted{color:var(--muted);font-size:.95em;margin:0 0 8px}
+.loading{font-size:1.2em;color:var(--muted);padding:40px 0;text-align:center}
+.path{font-family:ui-monospace,Consolas,monospace;background:#f3f1ec;padding:6px 10px;border-radius:6px;word-break:break-all}
+.foot{margin-top:24px;font-size:.9em}
+
+/* findings */
+#findings{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:6px 0 14px}
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.finds li{display:flex;gap:10px;align-items:flex-start;font-size:1.05em}
+.finds li .ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85em;background:#eef2f6;color:var(--accent)}
+.finds li.good .ic{background:#e3f3e5;color:var(--good)}
+.finds li.warn .ic{background:#fdf0d6;color:var(--warn)}
+.finds li button{min-height:0;padding:0 4px;border:none;background:none;color:var(--accent);text-decoration:underline;font-size:.9em}
+
+/* charts */
+.chart{width:100%;position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--muted)}
+.chart text.lbl{fill:var(--ink);font-weight:600}
+.chart .grid line{stroke:var(--grid);stroke-width:1}
+.chart .axis line{stroke:#c9c5bb}
+.chart .band{fill:#008a17;opacity:.2}
+.chart .hit{fill:transparent;cursor:crosshair}
+.chart .cross{stroke:#8d8a82;stroke-width:1;stroke-dasharray:3 3}
+.chart .nodata{fill:var(--muted);font-size:16px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 8px;font-size:.95em}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.healthCard h2 small{font-weight:400;color:var(--muted);font-size:.8em;margin-left:8px}
+
+.tip{position:fixed;z-index:20;pointer-events:none;background:#1d1d1b;color:#fff;border-radius:8px;padding:8px 10px;font-size:15px;line-height:1.35;max-width:320px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.tip .tiphead{font-weight:650}
+
+details{margin-top:10px}
+details summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:32px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin-top:6px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:#fff;color:var(--muted);font-weight:600}
+th:first-child,td:first-child,td.txt{text-align:left;white-space:normal}
+.tablewrap,details>div{overflow:auto;max-height:520px}
+tr.now td{background:var(--sel);font-weight:600}
+
+@media (max-width:700px){
+  body{font-size:17px}
+  header{padding:8px 10px}
+  header h1{font-size:1.15em;width:100%}
+  main{padding:8px 10px 30px}
+  .card{padding:12px}
+  .chart text{font-size:13px}
+}
+@media print{header,#quitBtn,details summary{display:none}.page{display:block!important}}

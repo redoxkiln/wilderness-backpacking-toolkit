@@ -18,6 +18,11 @@ and works offline. See each folder's README for how to start it.
   each day's miles and climb, breakfasts, dinners, coffee and drinks) and checks bear canister fit.
   Reads days from a route planner `trip.json`. Open `food-planner/food-planner.html`.
 
+- [`training-trends/`](training-trends/): ten years of watch workouts (kayak polo, training hikes,
+  rowing), heart rate, sleep and VO2 max, and how training before each trip lined up with the trip.
+  Reads the GPS Library's Workouts and Health tables. Python, opens from a desktop icon; see
+  `training-trends/README.md`.
+
 More tools will each get their own folder here.
 
 ## Your data stays on your computer
