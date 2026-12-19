@@ -280,18 +280,36 @@ def lib_path(lib_dir=None):
     return Path(lib_dir or LIB_DIR) / "library.json"
 
 
+def fixes_path(lib_dir=None):
+    """Your own trip corrections, kept in a small file of their own next to library.json."""
+    return Path(lib_dir or LIB_DIR) / "trip_fixes.json"
+
+
 def load(lib_dir=None):
     p = lib_path(lib_dir)
     if p.exists():
-        return json.loads(p.read_text(encoding="utf-8"))
-    return dict(version=1, sources=[], tracks={}, trips={}, waypoints={}, files={})
+        lib = json.loads(p.read_text(encoding="utf-8"))
+    else:
+        lib = dict(version=1, sources=[], tracks={}, trips={}, waypoints={}, files={})
+    f = fixes_path(lib_dir)
+    try:
+        lib["trip_edits"] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"groups": [], "ignored": []}
+    except ValueError:
+        lib["trip_edits"] = {"groups": [], "ignored": []}
+    return lib
 
 
 def save(lib, lib_dir=None):
     p = lib_path(lib_dir)
     p.parent.mkdir(parents=True, exist_ok=True)
+    fixes = lib.get("trip_edits")
+    f = fixes_path(lib_dir)
+    if fixes is not None and (f.exists() or fixes.get("groups") or fixes.get("ignored")):
+        tmp = f.with_suffix(".tmp")
+        tmp.write_text(json.dumps(fixes, indent=1), encoding="utf-8")
+        tmp.replace(f)
     tmp = p.with_suffix(".tmp")
-    tmp.write_text(json.dumps(lib, indent=1), encoding="utf-8")
+    tmp.write_text(json.dumps({k: v for k, v in lib.items() if k != "trip_edits"}, indent=1), encoding="utf-8")
     tmp.replace(p)
 
 
@@ -387,8 +405,15 @@ def group_trips(lib, places=None):
     """Tracks on following days within ~40 km of each other make one trip. Keeps your edits by trip id."""
     places = places or Places()
     old = lib.get("trips", {})
-    edits = {k: {f: v[f] for f in ("name", "notes", "hidden", "status") if f in v and v.get("edited", {}).get(f)}
+    edits = {k: {f: v[f] for f in ("name", "notes", "hidden", "status", "type") if f in v and v.get("edited", {}).get(f)}
              for k, v in old.items()}
+    # Your own corrections (made in the Trip Journal): tracks you joined into one trip, and
+    # tracks you said are not a trip at all (a GPS left on at home, a test). They win over
+    # the automatic grouping and survive every re-import.
+    te = lib.setdefault("trip_edits", {"groups": [], "ignored": []})
+    ignored = set(te.get("ignored", []))
+    groups = [[k for k in g if k in lib["tracks"] and k not in ignored] for g in te.get("groups", [])]
+    grouped = {k for g in groups for k in g}
     tracks = sorted(((k, t) for k, t in lib["tracks"].items()), key=lambda kv: (kv[1]["date"] or "9999", kv[1]["start"] or ""))
     # A trip file can hold one day merged from two GPS tracks that are also imported on
     # their own. Count that time once: skip a hike that falls inside another hike's time span.
@@ -407,7 +432,7 @@ def group_trips(lib, places=None):
         t["dup"] = k in inside
     trips = []
     for tid, t in tracks:
-        if t["kind"] != "hike" or tid in inside:
+        if t["kind"] != "hike" or tid in inside or tid in ignored or tid in grouped:
             continue
         cur = trips[-1] if trips else None
         if cur and t["date"] and cur["end_date"]:
@@ -419,11 +444,20 @@ def group_trips(lib, places=None):
                 cur["end_date"] = max(cur["end_date"], t["end_date"] or t["date"])
                 continue
         trips.append(dict(tracks=[tid], date=t["date"], end_date=t["end_date"] or t["date"], lat=t["lat"], lon=t["lon"]))
+    for g in groups:
+        if not g:
+            continue
+        g.sort(key=lambda k: (lib["tracks"][k]["date"] or "9999", lib["tracks"][k]["start"] or ""))
+        ts = [lib["tracks"][k] for k in g]
+        dated = [t for t in ts if t["date"]]
+        trips.append(dict(tracks=g, date=dated[0]["date"] if dated else None, custom=True,
+                          end_date=max((t["end_date"] or t["date"]) for t in dated) if dated else None,
+                          lat=ts[0]["lat"], lon=ts[0]["lon"], route=not dated))
     # saved routes (no times): one item per file, so a downloaded trail map or a file of
     # route options is one entry, not one per line
     by_file = {}
     for tid, t in tracks:
-        if t["kind"] == "route":
+        if t["kind"] == "route" and tid not in ignored and tid not in grouped:
             by_file.setdefault((t.get("files") or [""])[0], []).append(tid)
     for f, tids in by_file.items():
         ts = [lib["tracks"][k] for k in tids]

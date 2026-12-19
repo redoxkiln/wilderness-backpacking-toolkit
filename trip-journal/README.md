@@ -49,6 +49,22 @@ on the trip's page (Track cleanup):
 - stray points days away from the rest of the trip are left out
 - wobble while you sat still is not counted as walking
 
+## When the automatic sorting gets a trip wrong
+
+Open the trip and use **Fix this trip**:
+
+- **Join with another trip**: for the pieces of one multi-night trip that came out as separate trips.
+  You can also tick several trips on the Trips screen (Compare trips) and press **Join into one trip**.
+- **Make it its own trip** or **Move to another trip**: for one day (one GPS track) in the wrong trip.
+- **Not a trip**: for a GPS left on at home or a test. It drops out of trips, totals and pace.
+  The **Hidden** list on the Trips screen brings it back.
+- Rename a trip by clicking its name, choose **Backpacking trip** or **Day hike**, or hide a trip.
+- **Undo my fixes to this trip** goes back to the automatic sorting.
+
+Your fixes are kept in `sierra-route-planner\library\trip_fixes.json`. The route planner uses
+them too, so both apps show the same trips, and they stay when you import new GPX files. When
+trips are joined, their stories are joined too.
+
 Days are split at 3 AM local time. A day with no track between two days with tracks is shown as
 "no track", with how far the next camp was.
 

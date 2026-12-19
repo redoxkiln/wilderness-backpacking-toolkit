@@ -1,8 +1,10 @@
 # Trip Journal: notes for Claude
 
 - Read the route planner's `CLAUDE.md` (../sierra-route-planner) too; its rules apply here.
-- Never write to GPX files or the planner's `library.json`. The journal only reads them. Its own
-  files go in the data folder (default Documents\Trip Journal), never in this repo.
+- Never write to GPX files. The only planner files the journal changes are trip fixes made by hand
+  (`journal/fixes.py`): they go in `library/trip_fixes.json`, and the planner's own
+  `group_trips` and `save` then rebuild `library.json`. Everything else the journal keeps goes in
+  its data folder (default Documents\Trip Journal), never in this repo.
 - Use the planner's `planner/library.py` (via `journal/places.py`) rather than a second copy of GPX
   reading or trip grouping. A grouping fix belongs in the planner.
 - Keep it usable without a manual: three main screens (Trips, a trip, All my trips) plus Someday.

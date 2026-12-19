@@ -115,6 +115,37 @@ class Store:
             write_json(f / "journal.json", j)
             return f
 
+    def merge(self, trip_id, trip, folders):
+        """After trips are joined: one journal folder keeps the stories of all of them.
+        The others keep their files and get journal.merged.json, so nothing is deleted."""
+        folders = [f for f in dict.fromkeys(folders) if f]
+        if len(folders) < 2:
+            return
+        with LOCK:
+            keep = folders[0]
+            j = _read(keep / "journal.json", {})
+            for f in folders[1:]:
+                o = _read(f / "journal.json", {})
+                for k in ("story", "notes"):
+                    if o.get(k):
+                        j[k] = (j.get(k) + "\n\n" if j.get(k) else "") + o[k]
+                dn = j.setdefault("day_notes", {})
+                for d, txt in (o.get("day_notes") or {}).items():
+                    dn[d] = (dn[d] + "\n\n" if dn.get(d) else "") + txt
+                rec = f / "recordings"
+                if rec.exists():
+                    (keep / "recordings").mkdir(exist_ok=True)
+                    meta = _read(keep / "recordings" / "recordings.json", {})
+                    meta.update(_read(rec / "recordings.json", {}))
+                    for a in rec.glob("*.*"):
+                        if a.suffix != ".json" and not (keep / "recordings" / a.name).exists():
+                            (keep / "recordings" / a.name).write_bytes(a.read_bytes())
+                    write_json(keep / "recordings" / "recordings.json", meta)
+                (f / "journal.json").replace(f / "journal.merged.json")
+            j.update(trip_id=trip_id, tracks=trip.get("tracks", []))
+            write_json(keep / "journal.json", j)
+            self._index = None
+
     def add_recording(self, trip_id, trip, data: bytes, ext: str, label: str, day=None, lat=None, lon=None):
         with LOCK:
             f = self.folder(trip_id, trip, create=True) / "recordings"

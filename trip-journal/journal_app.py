@@ -13,6 +13,7 @@ pictures and terrain, which are kept in Trip Journal\\cache so they work offline
 from __future__ import annotations
 
 import argparse
+from datetime import date
 import hashlib
 import json
 import mimetypes
@@ -32,7 +33,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from journal import analysis, pages, places  # noqa: E402
+from journal import analysis, fixes, pages, places  # noqa: E402
 from journal.store import Store, safe_name, write_json  # noqa: E402
 
 APP = ROOT / "journal" / "app"
@@ -141,7 +142,14 @@ class Journal:
         j = self.store.get(tid, t)
         an = self.analysis(tid, j["cleanup_off"])
         wpts = [self.lib()["waypoints"][w] for w in t.get("waypoints", []) if w in self.lib()["waypoints"]]
-        return dict(id=tid, trip={k: t.get(k) for k in ("name", "region", "start", "end", "days", "mi", "gain_ft", "high_ft", "type", "bbox", "notes")},
+        lib = self.lib()
+        tracks = [dict(id=k, name=lib["tracks"][k].get("name"), date=lib["tracks"][k].get("date"), mi=lib["tracks"][k].get("mi"),
+                       file=Path((lib["tracks"][k].get("files") or [""])[0]).name) for k in t["tracks"] if k in lib["tracks"]]
+        near = sorted((abs((date.fromisoformat(o["start"]) - date.fromisoformat(t["start"])).days), k)
+                      for k, o in self.journal_trips().items() if k != tid and o.get("start") and t.get("start"))
+        others = [dict(id=k, name=lib["trips"][k]["name"], start=lib["trips"][k]["start"]) for _, k in near[:25]]
+        return dict(id=tid, trip={k: t.get(k) for k in ("name", "region", "start", "end", "days", "mi", "gain_ft", "high_ft", "type", "bbox", "notes", "hidden")},
+                    tracks=tracks, others=others, fixed=fixes.is_fixed(lib, t),
                     journal=j, analysis=an, curve=self.curve,
                     waypoints=[dict(name=w["name"], lat=w["lat"], lon=w["lon"], kind=w.get("kind")) for w in wpts])
 
@@ -232,6 +240,37 @@ class Journal:
         p = self.planner / "library" / "hiker_profile.json"
         write_json(p, prof)
         return p
+
+    # --- your fixes to the trip grouping ---
+    def fix(self, body):
+        """Join, split, move, ignore, rename... then let the planner regroup and save."""
+        with self.lock:
+            lib = self.L.load(self.lib_dir)
+            folders = []
+            if body.get("action") == "join":
+                folders = [self.store.folder(i, lib["trips"].get(i)) for i in body.get("trips", [])]
+            track = fixes.apply(lib, body)
+            self.L.group_trips(lib)
+            lib["pace"] = self.L.pace_summary(lib)
+            self.L.save(lib, self.lib_dir)
+            self._lib = None
+            new_id = fixes.trip_of(lib, track) if track else None
+            if new_id and folders:
+                self.store.merge(new_id, lib["trips"][new_id], folders)
+            return new_id
+
+    def hidden(self):
+        """Trips you hid, very short ones hidden automatically, and tracks you said are not a trip."""
+        lib = self.lib()
+        trips = [dict(id=k, name=t["name"], start=t.get("start"), mi=t.get("mi"), why="hidden by you" if t.get("hidden") else "very short")
+                 for k, t in lib["trips"].items() if t.get("type") in ("backpack", "day hike") and t.get("start")
+                 and (t.get("hidden") or t.get("auto_hidden"))]
+        tracks = [dict(id=k, name=lib["tracks"][k].get("name"), date=lib["tracks"][k].get("date"), mi=lib["tracks"][k].get("mi"),
+                       file=Path((lib["tracks"][k].get("files") or [""])[0]).name)
+                  for k in (lib.get("trip_edits") or {}).get("ignored", []) if k in lib["tracks"]]
+        trips.sort(key=lambda x: x["start"] or "", reverse=True)
+        tracks.sort(key=lambda x: x["date"] or "", reverse=True)
+        return dict(trips=trips, tracks=tracks)
 
     # --- wishlist ---
     def plan_this(self, item):
@@ -339,6 +378,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, J.everything())
             if path == "/api/wishlist":
                 return self._send(200, J.store.wishlist())
+            if path == "/api/hidden":
+                return self._send(200, J.hidden())
             return self._send(404, {"error": "not found"})
         except Exception as e:   # show the problem on the page instead of a dead request
             return self._send(500, {"error": f"{type(e).__name__}: {e}"})
@@ -389,6 +430,12 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(400, {"error": "bad name"})
                 p = J.store.save_made(tid, t, name, raw)
                 return self._send(200, {"ok": True, "path": str(p), "url": "/media/" + p.parent.name + "/" + p.name})
+        if path == "/api/fix":
+            try:
+                new_id = J.fix(body)
+            except ValueError as e:
+                return self._send(400, {"error": str(e)})
+            return self._send(200, {"ok": True, "trip": new_id})
         if path == "/api/wishlist":
             items = body.get("items", [])
             J.store.save_wishlist(items)

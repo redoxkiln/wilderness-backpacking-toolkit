@@ -74,6 +74,14 @@ def test_cleanup_and_days():
     assert len(res2["days"][-1]["line"]) > len(res["days"][-1]["line"]) + 40
 
 
+def test_long_trip_keeps_its_ends():
+    pts = []
+    for d in range(14):   # a through-hike, about 11 miles a day heading south
+        pts += walk(37.9 - d * 0.17, -119.3, D1 + timedelta(days=d), minutes=360, heading=(-1, 0))
+    res = A.analyze(to_pts(pts))
+    assert len(res["days"]) == 14 and not [f for f in res["fixes"] if f["id"] == "strays"], res["fixes"]
+
+
 def test_breaks_and_pace():
     a = walk(38.17, -119.70, D1, minutes=60, climb_ft_per_min=0)
     stop_t = a[-1][3]
@@ -124,6 +132,58 @@ def test_store_and_page():
         assert g["rows"][0]["total"]["days"] == 2
         # GPX files are only read
         assert (tmp / "gps" / "2026-07-16_Emigrant.gpx").read_text(encoding="utf-8").startswith("<?xml")
+
+
+def test_fixing_trips():
+    with tempfile.TemporaryDirectory() as t:
+        tmp = Path(t)
+        import journal_app
+        src = tmp / "gps"
+        src.mkdir()
+        # a 3-night trip recorded as two files with a gap (looks like two trips), and a GPS left on at home
+        a1 = walk(38.17, -119.70, D1)
+        a2 = walk(38.20, -119.68, D1 + timedelta(days=1))
+        b1 = walk(38.25, -119.66, D1 + timedelta(days=4))
+        home = walk(37.30, -122.00, D1 + timedelta(days=10), mph=0.8, minutes=60)
+        (src / "part1.gpx").write_text(gpx([("Day 1", a1), ("Day 2", a2)]), encoding="utf-8")
+        (src / "part2.gpx").write_text(gpx([("Day 5", b1)]), encoding="utf-8")
+        (src / "home.gpx").write_text(gpx([("zigzag", home)]), encoding="utf-8")
+        library.import_folders([src], lib_dir=tmp / "lib", root=tmp, log=lambda *_: None)
+        J = journal_app.Journal(tmp / "data", tmp / "lib")
+        ids = {t["start"]: t["id"] for t in J.trip_list()}
+        assert sorted(ids) == ["2026-07-16", "2026-07-20", "2026-07-26"], ids
+        J.store.update(ids["2026-07-20"], J.lib()["trips"][ids["2026-07-20"]], dict(story="Second half."))
+        J.store.update(ids["2026-07-16"], J.lib()["trips"][ids["2026-07-16"]], dict(story="First half."))
+        joined = J.fix(dict(action="join", trips=[ids["2026-07-16"], ids["2026-07-20"]]))
+        trip = J.lib()["trips"][joined]
+        assert trip["days"] == 5 and len(trip["tracks"]) == 3 and trip["type"] == "backpack", trip
+        assert J.store.get(joined, trip)["story"] == "First half.\n\nSecond half."
+        # it survives a re-import, and the planner's library shows it too
+        library.import_folders([], lib_dir=tmp / "lib", root=tmp, log=lambda *_: None)
+        assert joined in library.load(tmp / "lib")["trips"] and (tmp / "lib" / "trip_fixes.json").exists()
+        J._lib = None
+        # the GPS left on at home is not a trip
+        home_trip = next(t["id"] for t in J.trip_list() if t["start"] == "2026-07-26")
+        home_track = J.lib()["trips"][home_trip]["tracks"][0]
+        J.fix(dict(action="ignore", tracks=[home_track]))
+        assert [t["start"] for t in J.trip_list()] == ["2026-07-16"]
+        assert J.hidden()["tracks"][0]["id"] == home_track
+        J.fix(dict(action="unignore", tracks=[home_track]))
+        assert len(J.trip_list()) == 2
+        # split day 5 off again, then move it back
+        last = J.lib()["trips"][joined]["tracks"][-1]
+        alone = J.fix(dict(action="split", trip=joined, tracks=[last]))
+        assert alone != joined and J.lib()["trips"][alone]["tracks"] == [last]
+        back = J.fix(dict(action="move", trip=alone, tracks=[last], to=joined))
+        assert back == joined and len(J.lib()["trips"][joined]["tracks"]) == 3
+        # rename and change the kind; then undo everything
+        J.fix(dict(action="set", trip=joined, name="Pingree loop", type="day hike"))
+        assert J.lib()["trips"][joined]["name"] == "Pingree loop" and J.lib()["trips"][joined]["type"] == "day hike"
+        J.fix(dict(action="reset", trip=joined))
+        assert sorted(t["start"] for t in J.trip_list()) == ["2026-07-16", "2026-07-20", "2026-07-26"]
+        assert J.lib()["trips"][joined]["name"] != "Pingree loop"
+        # GPX files are only read
+        assert (src / "home.gpx").read_text(encoding="utf-8").startswith("<?xml")
 
 
 def test_app_server():

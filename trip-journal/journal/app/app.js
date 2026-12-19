@@ -88,6 +88,7 @@ function visibleTrips() {
 let thumbObs;
 function renderGrid() {
   const g = $("#grid"); g.textContent = "";
+  if (S.kind === "hidden") { renderHidden(g); return; }
   thumbObs && thumbObs.disconnect();
   thumbObs = new IntersectionObserver(ents => ents.forEach(en => { if (en.isIntersecting) { thumbObs.unobserve(en.target); drawThumb(en.target); } }), { rootMargin: "300px" });
   let year = null;
@@ -135,6 +136,13 @@ $$("#kinds .chip").forEach(b => b.addEventListener("click", () => {
 }));
 $("#compareBtn").addEventListener("click", () => { S.compare = new Set(); $("#compareBar").hidden = false; updateCompare(); renderGrid(); });
 $("#compareCancel").addEventListener("click", () => { S.compare = null; $("#compareBar").hidden = true; renderGrid(); });
+$("#joinGo").addEventListener("click", async () => {
+  const ids = [...S.compare];
+  const names = ids.map(i => (S.trips.find(t => t.id === i) || {}).name).join(", ");
+  if (!window.confirm(`Join these into one trip?\n\n${names}\n\nYou can undo this on the trip's page.`)) return;
+  S.compare = null; $("#compareBar").hidden = true;
+  await fix({ action: "join", trips: ids }, "Joined into one trip.");
+});
 $("#compareGo").addEventListener("click", () => { const ids = [...S.compare]; S.compare = null; $("#compareBar").hidden = true; renderGrid(); go("all"); showGroup(ids, "The trips you picked"); });
 function togglePick(id, card) {
   S.compare.has(id) ? S.compare.delete(id) : S.compare.add(id);
@@ -144,6 +152,7 @@ function updateCompare() {
   const n = S.compare.size;
   $("#compareCount").textContent = n ? `${n} trip${n > 1 ? "s" : ""} picked.` : "Tick the trips you want to compare.";
   $("#compareGo").disabled = n < 2;
+  $("#joinGo").disabled = n < 2;
 }
 
 /* ---------------- one trip: map ---------------- */
@@ -390,7 +399,7 @@ function renderTrip() {
   $("#story").value = j.story || "";
   $("#notes").value = j.notes || "";
   $("#private").checked = !!j.private;
-  renderFixes(); renderDayInfo(); renderRecordings(); renderMade();
+  renderFixes(); renderDayInfo(); renderRecordings(); renderMade(); renderFixCard();
 }
 function pickDay(n) {
   S.day = n; stopPlay();
@@ -455,11 +464,70 @@ $("#private").addEventListener("change", e => save({ private: e.target.checked }
 $("#tTitle").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
 $("#tTitle").addEventListener("blur", e => {
   const v = e.target.textContent.trim();
-  if (S.trip && v && v !== (S.trip.journal.title || S.trip.trip.name)) { save({ title: v }); const t = S.trips.find(x => x.id === S.trip.id); if (t) t.name = v; renderGrid(); }
+  if (S.trip && v && v !== (S.trip.journal.title || S.trip.trip.name)) {
+    // the name is shared with the route planner; an older journal-only title is cleared
+    api("/api/fix", { json: { action: "set", trip: S.trip.id, name: v } }).then(() => { if (S.trip.journal.title) save({ title: "" }); S.trip.trip.name = v; const t = S.trips.find(x => x.id === S.trip.id); if (t) t.name = v; renderGrid(); renderFixCard(); })
+      .catch(e => toast("Could not rename: " + e.message, 6000));
+  }
 });
 $("#d3Btn").addEventListener("click", () => set3D(!S.d3));
 $$("[data-color]").forEach(b => b.addEventListener("click", () => { S.color = b.dataset.color; $$("[data-color]").forEach(x => x.classList.toggle("on", x === b)); drawTrack(false); }));
 $$("[data-base]").forEach(b => b.addEventListener("click", () => setBase(b.dataset.base)));
+
+/* ---------------- fixing the automatic sorting ---------------- */
+async function fix(body, done) {
+  stopPlay();
+  let r;
+  try { r = await api("/api/fix", { json: body }); }
+  catch (e) { toast("Could not do that: " + e.message, 6000); return; }
+  toast(done);
+  await loadTrips();
+  if (r.trip) openTrip(r.trip); else go("trips");
+}
+function renderFixCard() {
+  const d = S.trip;
+  $("#fixSum").textContent = d.fixed ? "(fixed by you)" : "";
+  $("#resetBtn").hidden = !d.fixed;
+  $$("[data-type]").forEach(b => b.classList.toggle("on", b.dataset.type === d.trip.type));
+  const sel = $("#joinWith"); sel.textContent = "";
+  sel.append(el("option", { value: "", text: "Join with another trip…" }));
+  for (const o of d.others) sel.append(el("option", { value: o.id, text: `${o.name} (${niceDate(o.start)})` }));
+  $("#hideBtn").textContent = d.trip.hidden ? "Show this trip in the list again" : "Hide this trip";
+  const box = $("#trackList"); box.textContent = "";
+  for (const t of d.tracks) {
+    const move = el("select", { "aria-label": "Move to another trip" }, el("option", { value: "", text: "Move to another trip…" }),
+      d.others.map(o => el("option", { value: o.id, text: `${o.name} (${niceDate(o.start)})` })));
+    move.addEventListener("change", () => move.value && fix({ action: "move", trip: d.id, tracks: [t.id], to: move.value }, "Moved."));
+    box.append(el("div", { class: "trk" },
+      el("div", { class: "tt" }, el("b", { text: t.date ? niceDate(t.date) : "No date" }), ` · ${t.mi} mi · ${t.name || ""}`),
+      el("div", { class: "muted", text: t.file }),
+      el("div", { class: "row wrap" },
+        d.tracks.length > 1 ? el("button", { text: "Make it its own trip", onclick: () => fix({ action: "split", trip: d.id, tracks: [t.id] }, "Split off into its own trip.") }) : null,
+        move,
+        el("button", { class: "quiet", text: "Not a trip", title: "A GPS left on at home, a test, a mistake. It is left out of trips and totals.",
+          onclick: () => window.confirm("Leave this GPS track out of your trips? You can bring it back from Hidden.") && fix({ action: "ignore", tracks: [t.id] }, "Left out. Find it under Hidden to bring it back.") }))));
+  }
+}
+$$("[data-type]").forEach(b => b.addEventListener("click", () => fix({ action: "set", trip: S.trip.id, type: b.dataset.type }, "Changed.")));
+$("#joinBtn").addEventListener("click", () => { const v = $("#joinWith").value; if (v) fix({ action: "join", trips: [S.trip.id, v] }, "Joined into one trip."); else toast("Pick a trip in the list first."); });
+$("#hideBtn").addEventListener("click", () => fix({ action: "set", trip: S.trip.id, hidden: !S.trip.trip.hidden }, S.trip.trip.hidden ? "It is back in the list." : "Hidden. Find it under Hidden to bring it back."));
+$("#resetBtn").addEventListener("click", () => window.confirm("Undo every fix you made to this trip and go back to the automatic sorting?") && fix({ action: "reset", trip: S.trip.id }, "Back to the automatic sorting."));
+async function renderHidden(g) {
+  const h = await api("/api/hidden").catch(() => ({ trips: [], tracks: [] }));
+  if (S.kind !== "hidden") return;
+  const box = el("div", { style: "grid-column:1/-1;max-width:760px" });
+  box.append(el("h3", { text: "GPS tracks you said are not a trip" }));
+  if (!h.tracks.length) box.append(el("p", { class: "muted", text: "None." }));
+  for (const t of h.tracks) box.append(el("div", { class: "hiddenrow" },
+    el("div", {}, el("b", { text: t.date ? niceDate(t.date) : "No date" }), ` · ${t.mi} mi · ${t.name || ""}`, el("div", { class: "muted", text: t.file })),
+    el("button", { text: "It is a trip after all", onclick: () => fix({ action: "unignore", tracks: [t.id] }, "Brought back.") })));
+  box.append(el("h3", { text: "Hidden trips" }));
+  if (!h.trips.length) box.append(el("p", { class: "muted", text: "None." }));
+  for (const t of h.trips) box.append(el("div", { class: "hiddenrow" },
+    el("div", {}, el("b", { text: t.name }), el("div", { class: "muted", text: `${niceDate(t.start)} · ${t.mi} mi · ${t.why}` })),
+    el("button", { text: "Open", onclick: () => openTrip(t.id) })));
+  g.append(box);
+}
 
 /* ---------------- stories out loud ---------------- */
 let rec = null;

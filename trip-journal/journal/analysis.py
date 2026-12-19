@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 
 M_PER_MI = 1609.344
 FT_PER_M = 3.28084
-VERSION = 4          # bump when results change, so cached analyses are redone
+VERSION = 5          # bump when results change, so cached analyses are redone
 
 # Your usual walking speed (km/h) by slope (%), worked out from about 1,700 stretches of your
 # own tracks. Replaced by a curve from the whole library once it has been worked out.
@@ -162,12 +162,15 @@ def clean(pts, off=()):
     if len(keep) > 10:
         mid_lat = st.median(pts[i][1] for i in keep)
         mid_lon = st.median(pts[i][2] for i in keep)
+        # "far" grows with the trip, so the ends of a long through-hike are never cut off
+        spread = sorted(hav_m(pts[i][1], pts[i][2], mid_lat, mid_lon) for i in keep)
+        far_m = max(80000, 1.5 * spread[int(len(spread) * 0.9)])
         for k, i in enumerate(keep):
             prev_gap = pts[i][0] - pts[keep[k - 1]][0] if k else 0
             next_gap = pts[keep[k + 1]][0] - pts[i][0] if k + 1 < len(keep) else 0
             alone = (k == 0 and next_gap > 86400) or (k == len(keep) - 1 and prev_gap > 86400) \
                 or (prev_gap > 86400 and next_gap > 86400)
-            far = hav_m(pts[i][1], pts[i][2], mid_lat, mid_lon) > 80000
+            far = hav_m(pts[i][1], pts[i][2], mid_lat, mid_lon) > far_m
             if alone or far:
                 drop["strays"].add(i)
 

@@ -32,12 +32,14 @@
         <button class="chip on" data-kind="backpack">Backpacking</button>
         <button class="chip" data-kind="day hike">Day hikes</button>
         <button class="chip" data-kind="all">Everything</button>
+        <button class="chip" data-kind="hidden" title="Trips you hid, and GPS files you said are not a trip">Hidden</button>
       </div>
       <button id="compareBtn" class="quiet" title="Pick a few trips and see them side by side">Compare trips</button>
     </div>
     <div id="compareBar" class="comparebar" hidden>
       <span id="compareCount">Tick the trips you want to compare.</span>
       <button id="compareGo" class="primary" disabled>Compare</button>
+      <button id="joinGo" disabled title="Make the picked trips one trip, for example the pieces of one multi-night trip">Join into one trip</button>
       <button id="compareCancel" class="quiet">Cancel</button>
     </div>
     <div id="grid" class="grid"></div>
@@ -92,6 +94,19 @@
           <summary>Track cleanup <span id="cleanSum" class="muted"></span></summary>
           <p class="muted">Your GPS files are never changed. These fixes only decide which points this page uses. Untick one to undo it.</p>
           <div id="fixes"></div>
+        </details>
+        <details class="card" id="fixCard">
+          <summary>Fix this trip <span id="fixSum" class="muted"></span></summary>
+          <p class="muted">If the automatic sorting got this trip wrong, fix it here. Your GPS files are never changed, and every fix can be undone.</p>
+          <div class="row wrap"><span>This was a</span>
+            <span class="seg" role="group" aria-label="Kind of trip"><button data-type="backpack">Backpacking trip</button><button data-type="day hike">Day hike</button></span></div>
+          <div class="row wrap"><select id="joinWith" aria-label="Trip to join with"></select><button id="joinBtn">Join with this trip</button></div>
+          <h4 class="small">The GPS tracks in this trip</h4>
+          <div id="trackList"></div>
+          <div class="row wrap">
+            <button id="hideBtn" class="quiet"></button>
+            <button id="resetBtn" class="quiet" hidden>Undo my fixes to this trip</button>
+          </div>
         </details>
         <details class="card">
           <summary>Notes</summary>
