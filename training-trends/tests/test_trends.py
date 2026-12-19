@@ -190,9 +190,17 @@ class LooseColumns(unittest.TestCase):
             self.assertIn("since 2022", r["hill_rule"])
 
     def test_hill_without_start_places(self):
-        head = ["Activity id", "Start", "Category", "Duration (min)", "Distance (mi)", "Elevation gain (ft)", "Avg HR", "Loop"]
+        self.hill_routes(with_place=False)
+
+    def test_hill_same_door_different_route(self):
+        self.hill_routes(with_place=True)
+
+    def hill_routes(self, with_place):
+        head = ["Activity id", "Start", "Category", "Duration (min)", "Distance (mi)", "Elevation gain (ft)", "Avg HR", "Loop",
+                "Start lat", "Start lon"]
         rows = [[str(i), f"{2019 + i // 4}-05-{i + 1:02d} 07:00", "Training hikes", "40" if i < 8 else "28",
-                 "3.0" if i < 8 else "1.6", "700" if i < 8 else "1000", "115", "Home hill"] for i in range(16)]
+                 "3.0" if i < 8 else "1.6", "700" if i < 8 else "1000", "115", "Home hill",
+                 "37.12" if with_place else "", "-122.12" if with_place else ""] for i in range(16)]
         with tempfile.TemporaryDirectory() as d:
             lib = Path(d)
             (lib / "Workouts").mkdir()

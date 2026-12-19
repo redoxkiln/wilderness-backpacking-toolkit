@@ -428,9 +428,13 @@ def near_latest(ws: list[dict], km=1.5):
         return like_latest(ws)
     last = max(located, key=lambda w: w["t"])
     near = [w for w in located if km_apart(w, last) <= km]
-    if len(near) < 5 or len(near) == len(ws):
+    if len(near) < 5:
+        return like_latest(ws)
+    # same start, but maybe a different route (a longer loop from the same door): match distance and climb too
+    like, _ = like_latest(near)
+    if len(like) == len(ws):
         return ws, None
-    return near, min(w["day"].year for w in near)
+    return like, min(w["day"].year for w in like)
 
 
 def like_latest(ws: list[dict]):
@@ -527,7 +531,10 @@ def trip_effort(trip, workouts):
     hr = [(w["avg_hr"], w["moving"] or 0) for w in ws if w["avg_hr"] and w["moving"]]
     avg_hr = sum(a * b for a, b in hr) / sum(b for _, b in hr) if hr and sum(b for _, b in hr) else None
     effort = (mi + gain / 1000 * 1.5) / mov if mov > 1 and mi > 1 else None
-    return dict(activities=len(ws), mi=r1(mi), gain_ft=round(gain), moving_h=r1(mov), avg_hr=r1(avg_hr, 0),
+    if effort is not None and effort > 1.6 * (mi / mov) + 0.5:
+        # the climb is out of all proportion to the distance (a drifting barometer): leave it out
+        gain, effort = None, None
+    return dict(activities=len(ws), mi=r1(mi), gain_ft=round(gain) if gain is not None else None, moving_h=r1(mov), avg_hr=r1(avg_hr, 0),
                 effort_mph=r1(effort, 2), mph=r1(mi / mov, 2) if mov > 0.5 else None)
 
 
