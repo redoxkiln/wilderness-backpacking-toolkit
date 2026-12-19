@@ -27,7 +27,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LIB_DIR = ROOT / "library"
 # Folders inside a GPX folder that hold everyday workouts or health data, not trips.
-SKIP_FOLDERS = {"workouts", "health"}
+# _Originals holds backup copies made while sorting files, so it is never read either.
+SKIP_FOLDERS = {"workouts", "health", "_originals"}
 M_PER_MI = 1609.344
 FT_PER_M = 3.28084
 
@@ -431,6 +432,17 @@ def group_trips(lib, places=None):
                     and ((t2["start"], t2["end"]) != (t["start"], t["end"]) or k < k2):
                 inside.add(k)
                 break
+    # The same hike recorded twice (a watch and a GPS): mostly the same hours in the same place.
+    # Keep the fuller recording.
+    for i, (k, t) in enumerate(hikes):
+        for k2, t2 in hikes[i + 1:]:
+            if t2["start"] > t["end"]:
+                break
+            if k in inside or k2 in inside:
+                continue
+            both = (min(_t(t["end"]), _t(t2["end"])) - max(_t(t["start"]), _t(t2["start"]))).total_seconds() / 3600
+            if both >= 0.6 * min(_span_h(t), _span_h(t2)) > 0 and hav_m(t["lat"], t["lon"], t2["lat"], t2["lon"]) < 3000:
+                inside.add(k2 if (t["mi"], t["n"]) >= (t2["mi"], t2["n"]) else k)
     for k, t in lib["tracks"].items():
         t["dup"] = k in inside
     trips = []

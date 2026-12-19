@@ -128,6 +128,21 @@ def test_workouts_are_not_trips():
         assert not any(v["start"] == "2026-09-01" for v in lib["trips"].values())
 
 
+def test_watch_and_gps_copies_count_once():
+    with tempfile.TemporaryDirectory() as t:
+        tmp = Path(t)
+        src = make_library(tmp)
+        d1 = datetime(2026, 7, 16, 16, 0, tzinfo=timezone.utc)
+        watch = walk(38.1702, -119.7003, d1 - timedelta(minutes=7), minutes=190)   # started a bit earlier, a few meters off
+        (src / "watch.gpx").write_text(gpx([("Watch hike", watch)]), encoding="utf-8")
+        (src / "_Originals").mkdir()
+        (src / "_Originals" / "old.gpx").write_text(gpx([("Old copy", walk(38.3, -119.5, d1 + timedelta(days=2)))]), encoding="utf-8")
+        lib = library.import_folders([src], lib_dir=tmp / "lib", root=tmp, log=lambda *_: None)
+        bp = [v for v in lib["trips"].values() if v["type"] == "backpack"]
+        assert len(bp) == 1 and len(bp[0]["tracks"]) == 3, [(v["name"], len(v["tracks"])) for v in bp]
+        assert 15 < bp[0]["mi"] < 17.5, bp[0]["mi"]   # three days of 5.4 mi, the watch copy not added on top
+
+
 def test_simplify_keeps_shape():
     pts = [(38 + i * 1e-4, -119 + (i % 2) * 1e-6, 0, None) for i in range(500)]
     s = library.simplify(pts, 8)
