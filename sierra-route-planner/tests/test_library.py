@@ -146,6 +146,14 @@ def test_watch_and_gps_copies_count_once():
         bp = [v for v in lib["trips"].values() if v["type"] == "backpack"]
         assert len(bp) == 1 and len(bp[0]["tracks"]) == 3, [(v["name"], len(v["tracks"])) for v in bp]
         assert 15 < bp[0]["mi"] < 17.5, bp[0]["mi"]   # three days of 5.4 mi, the watch copy not added on top
+        # a GPS left recording for three days does not swallow a day's own track inside it
+        d9 = datetime(2026, 9, 1, 16, 0, tzinfo=timezone.utc)
+        long_rec = [(38.5 + i * 1e-4, -119.5, 2500, d9 + timedelta(minutes=10 * i)) for i in range(430)]
+        day = walk(38.51, -119.5, d9 + timedelta(days=1), minutes=120)
+        (src / "sep.gpx").write_text(gpx([("3 days", long_rec), ("Day 2", day)]), encoding="utf-8")
+        lib = library.import_folders([], lib_dir=tmp / "lib", root=tmp, log=lambda *_: None)
+        sep = [v for v in lib["trips"].values() if (v["start"] or "").startswith("2026-09")]
+        assert len(sep) == 1 and len(sep[0]["tracks"]) == 2, [(v["name"], v["tracks"]) for v in sep]
 
 
 def test_simplify_keeps_shape():

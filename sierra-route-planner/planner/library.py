@@ -449,8 +449,9 @@ def group_trips(lib, places=None):
                     and ((t2["start"], t2["end"]) != (t["start"], t["end"]) or k < k2):
                 inside.add(k)
                 break
-    # The same hike recorded twice (a watch and a GPS): mostly the same hours in the same place.
-    # Keep the fuller recording.
+    # The same hike recorded twice (a watch and a GPS): about the same hours in the same place.
+    # Keep the denser recording (more points an hour follows the trail more closely). A long
+    # recording never replaces a shorter one inside it, so no day of a trip is lost.
     for i, (k, t) in enumerate(hikes):
         for k2, t2 in hikes[i + 1:]:
             if t2["start"] > t["end"]:
@@ -458,8 +459,11 @@ def group_trips(lib, places=None):
             if k in inside or k2 in inside:
                 continue
             both = (min(_t(t["end"]), _t(t2["end"])) - max(_t(t["start"]), _t(t2["start"]))).total_seconds() / 3600
-            if both >= 0.6 * min(_span_h(t), _span_h(t2)) > 0 and hav_m(t["lat"], t["lon"], t2["lat"], t2["lon"]) < 3000:
-                inside.add(k2 if (t["mi"], t["n"]) >= (t2["mi"], t2["n"]) else k)
+            short, long_ = sorted((_span_h(t), _span_h(t2)))
+            if short > 0 and long_ <= 2 * short and both >= 0.6 * short \
+                    and hav_m(t["lat"], t["lon"], t2["lat"], t2["lon"]) < 3000:
+                dense = lambda x: (x["n"] / max(_span_h(x), 0.1), x["mi"])   # noqa: E731
+                inside.add(k2 if dense(t) >= dense(t2) else k)
     for k, t in lib["tracks"].items():
         t["dup"] = k in inside
     trips = []
@@ -470,8 +474,8 @@ def group_trips(lib, places=None):
         if cur and t["date"] and cur["end_date"]:
             gap = (datetime.fromisoformat(t["date"]) - datetime.fromisoformat(cur["end_date"])).days
             km = hav_m(t["lat"], t["lon"], cur["lat"], cur["lon"]) / 1000
-            # next day nearby, or a layover day with nothing recorded in the same place
-            if (0 <= gap <= 1 and km < 40) or (gap == 2 and km < 15):
+            # same or next day nearby (or inside a longer recording), or a layover day with nothing recorded
+            if (gap <= 1 and km < 40) or (gap == 2 and km < 15):
                 cur["tracks"].append(tid)
                 cur["end_date"] = max(cur["end_date"], t["end_date"] or t["date"])
                 continue
