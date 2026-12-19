@@ -117,6 +117,17 @@ def test_long_recording_does_not_hide_trips():
         assert len(bp) == 1 and bp[0]["days"] == 4, [(v["name"], v["days"]) for v in lib["trips"].values()]
 
 
+def test_workouts_are_not_trips():
+    with tempfile.TemporaryDirectory() as t:
+        tmp = Path(t)
+        src = make_library(tmp)
+        (src / "Workouts" / "Kayak polo").mkdir(parents=True)
+        d = datetime(2026, 9, 1, 16, 0, tzinfo=timezone.utc)
+        (src / "Workouts" / "Kayak polo" / "polo.gpx").write_text(gpx([("Polo", walk(37.0, -122.0, d))]), encoding="utf-8")
+        lib = library.import_folders([src], lib_dir=tmp / "lib", root=tmp, log=lambda *_: None)
+        assert not any(v["start"] == "2026-09-01" for v in lib["trips"].values())
+
+
 def test_simplify_keeps_shape():
     pts = [(38 + i * 1e-4, -119 + (i % 2) * 1e-6, 0, None) for i in range(500)]
     s = library.simplify(pts, 8)

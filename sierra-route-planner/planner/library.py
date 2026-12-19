@@ -26,6 +26,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LIB_DIR = ROOT / "library"
+# Folders inside a GPX folder that hold everyday workouts or health data, not trips.
+SKIP_FOLDERS = {"workouts", "health"}
 M_PER_MI = 1609.344
 FT_PER_M = 3.28084
 
@@ -329,7 +331,8 @@ def import_folders(folders, lib_dir=None, root=ROOT, log=print):
     n_files = n_new = n_seen = 0
     for src in lib["sources"]:
         base = Path(src)
-        files = [base] if base.is_file() else sorted(set(base.rglob("*.gpx")) | set(base.rglob("*.GPX")))
+        files = [base] if base.is_file() else sorted(f for f in set(base.rglob("*.gpx")) | set(base.rglob("*.GPX"))
+                                                     if not SKIP_FOLDERS & {p.lower() for p in f.relative_to(base).parts[:-1]})
         n_seen += len(files)
         for f in files:
             try:
