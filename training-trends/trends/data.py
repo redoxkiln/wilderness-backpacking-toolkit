@@ -93,6 +93,7 @@ WORKOUT_COLS = {
     "lat": ["startlat", "latitude", "lat"],
     "lon": ["startlon", "longitude", "lon", "startlng"],
     "fit": ["fitfile", "fitfilepath", "file"],
+    "same_time": ["sametimeasactivity", "duplicateof", "sametimeas"],
 }
 for _z in range(1, 6):
     WORKOUT_COLS[f"z{_z}"] = [f"hrzone{_z}min", f"zone{_z}min", f"hrtimeinzone{_z}", f"timeinzone{_z}min"]
@@ -233,9 +234,25 @@ def load_workouts(lib: Path) -> list[dict]:
                  loop=r.get("loop") or "", same_hill=yes(r.get("same_hill")))
         if w["avg_hr"] is not None and not 30 <= w["avg_hr"] <= 230:
             w["avg_hr"] = None
+        w["same_time"] = [x.strip() for x in re.split(r"[;,| ]+", r.get("same_time") or "") if x.strip()]
         out.append(w)
     out.sort(key=lambda w: w["t"])
-    return out
+    return drop_doubles(out)
+
+
+def drop_doubles(ws: list[dict]) -> list[dict]:
+    """An activity recorded on two watches at once is listed twice, linked by "Same time as activity".
+    Keep one of each pair: the one with heart rate, then the longer one."""
+    by_id = {w["id"]: w for w in ws if w["id"]}
+    drop = set()
+    for w in ws:
+        for other_id in w["same_time"]:
+            o = by_id.get(other_id)
+            if not o or id(o) in drop or id(w) in drop or o is w:
+                continue
+            score = lambda x: (x["avg_hr"] is not None, x["dur"] or 0, -int(x["id"]) if x["id"].isdigit() else 0)
+            drop.add(id(o) if score(w) >= score(o) else id(w))
+    return [w for w in ws if id(w) not in drop]
 
 
 def load_health(lib: Path) -> dict:
@@ -251,7 +268,8 @@ def load_health(lib: Path) -> dict:
             if not d:
                 continue
             rec = days.setdefault(d.date(), {})
-            kg = any("kg" in h.lower() for h in header if key(h).startswith("weight"))
+            wcol = pick(header, {"w": HEALTH_COLS["weight"]}).get("w")
+            kg = wcol is not None and "kg" in header[wcol].lower()
             for f in ("rhr", "hrv", "sleep_h", "sleep_score", "stress", "steps", "bb_high", "vo2", "weight"):
                 v = num(r.get(f))
                 if v is None:

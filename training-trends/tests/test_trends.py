@@ -120,6 +120,45 @@ class LooseColumns(unittest.TestCase):
             self.assertEqual(r["rowing"][0]["m"], 6000)
             self.assertIsNone(r["rowing"][0]["hr"])
 
+    def test_real_export_headers(self):
+        """The header lines the Garmin export sort actually wrote (2026-12-19)."""
+        head = ("Activity id,Start,Category,Trip,Name,Location,Type,Duration (min),Moving time (min),Distance (mi),"
+                "Elevation gain (ft),Avg HR,Max HR,Calories,Aerobic TE,Anaerobic TE,Training load,Avg speed (mph),"
+                "HR zone 1 (min),HR zone 2 (min),HR zone 3 (min),HR zone 4 (min),HR zone 5 (min),Start lat,Start lon,"
+                "Strokes,Avg stroke rate,Loop,Same hill (y/n),FIT file,End,Elevation loss (ft),Max speed (mph),Steps,"
+                "Device,Why this category,Same time as activity,Original FIT name").split(",")
+        with tempfile.TemporaryDirectory() as d:
+            lib = Path(d)
+            (lib / "Workouts").mkdir()
+            (lib / "Health").mkdir()
+            rows = []
+            for i in range(8):
+                r = dict.fromkeys(head, "")
+                r.update({"Activity id": str(100 + i), "Start": f"2025-0{i % 9 + 1}-05 07:00", "Category": "Training hikes",
+                          "Duration (min)": "50", "Moving time (min)": "48", "Distance (mi)": "2.5", "Elevation gain (ft)": "1000",
+                          "Avg HR": "125", "Loop": "Home hill"})
+                rows.append(r)
+            # the same polo game from two watches
+            rows.append(dict(dict.fromkeys(head, ""), **{"Activity id": "200", "Start": "2025-03-02 10:00", "Category": "Kayak polo",
+                             "Duration (min)": "90", "Avg HR": "140", "Same time as activity": "201"}))
+            rows.append(dict(dict.fromkeys(head, ""), **{"Activity id": "201", "Start": "2025-03-02 10:01", "Category": "Kayak polo",
+                             "Duration (min)": "88", "Same time as activity": "200"}))
+            with open(lib / "Workouts" / "All workouts.csv", "w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, head, quoting=csv.QUOTE_ALL)
+                w.writeheader()
+                w.writerows(rows)
+            with open(lib / "Health" / "Body measurements.csv", "w", newline="", encoding="utf-8") as f:
+                w = csv.writer(f)
+                w.writerow(["Date", "Time", "Weight (lb)", "Weight (kg)", "BMI", "Body fat (%)"])
+                for i in range(12):
+                    w.writerow([f"2025-{i + 1:02d}-01", "07:00", "180", "81.6", "24", "20"])
+            r = data.build(lib, TODAY)
+            self.assertEqual(len(r["polo"]), 1)
+            self.assertEqual(r["polo"][0]["hr"], 140)
+            self.assertTrue(all(h["same"] for h in r["hill"]))
+            self.assertIn("Home hill", r["hill_rule"])
+            self.assertEqual(r["health"]["weight"][-1][1], 180)
+
     def test_empty_library(self):
         with tempfile.TemporaryDirectory() as d:
             r = data.build(Path(d), TODAY)
