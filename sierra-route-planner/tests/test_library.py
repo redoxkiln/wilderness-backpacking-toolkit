@@ -104,6 +104,58 @@ def test_edits_survive_reimport():
         assert sum(1 for v in lib["trips"].values() if v["start"] == "2026-08-01") == 1
 
 
+def test_long_recording_does_not_hide_trips():
+    """A watch "current track" left on for months (few points) must not swallow the hikes inside it."""
+    with tempfile.TemporaryDirectory() as t:
+        tmp = Path(t)
+        src = make_library(tmp)
+        d0 = datetime(2026, 3, 1, 18, 0, tzinfo=timezone.utc)
+        long_rec = [(37.0 + i * 1e-4, -122.0, 100, d0 + timedelta(days=i * 20)) for i in range(10)]
+        (src / "old" / "long.gpx").write_text(gpx([("Current Activity", long_rec)]), encoding="utf-8")
+        lib = library.import_folders([src], lib_dir=tmp / "lib", root=tmp, log=lambda *_: None)
+        bp = [v for v in lib["trips"].values() if v["type"] == "backpack"]
+        assert len(bp) == 1 and bp[0]["days"] == 4, [(v["name"], v["days"]) for v in lib["trips"].values()]
+
+
+def test_workouts_are_not_trips():
+    with tempfile.TemporaryDirectory() as t:
+        tmp = Path(t)
+        src = make_library(tmp)
+        (src / "Workouts" / "Kayak polo").mkdir(parents=True)
+        d = datetime(2026, 9, 1, 16, 0, tzinfo=timezone.utc)
+        (src / "Workouts" / "Kayak polo" / "polo.gpx").write_text(gpx([("Polo", walk(37.0, -122.0, d))]), encoding="utf-8")
+        lib = library.import_folders([src], lib_dir=tmp / "lib", root=tmp, log=lambda *_: None)
+        assert not any(v["start"] == "2026-09-01" for v in lib["trips"].values())
+
+
+def test_watch_and_gps_copies_count_once():
+    with tempfile.TemporaryDirectory() as t:
+        tmp = Path(t)
+        src = make_library(tmp)
+        d1 = datetime(2026, 7, 16, 16, 0, tzinfo=timezone.utc)
+        watch = walk(38.1702, -119.7003, d1 - timedelta(minutes=7), minutes=190)   # started a bit earlier, a few meters off
+        (src / "watch.gpx").write_text(gpx([("Watch hike", watch)]), encoding="utf-8")
+        (src / "_Originals").mkdir()
+        (src / "_Originals" / "old.gpx").write_text(gpx([("Old copy", walk(38.3, -119.5, d1 + timedelta(days=2)))]), encoding="utf-8")
+        library.import_folders([src], lib_dir=tmp / "lib", root=tmp, log=lambda *_: None)
+        (src / "_Originals").rename(src / "Backup")          # read once as a normal folder...
+        library.import_folders([], lib_dir=tmp / "lib", root=tmp, log=lambda *_: None)
+        (src / "Backup").rename(src / "_Originals")          # ...then it becomes a backup folder again: forgotten
+        lib = library.import_folders([], lib_dir=tmp / "lib", root=tmp, log=lambda *_: None)
+        assert not any("Backup" in f or "_Originals" in f for t in lib["tracks"].values() for f in t["files"])
+        bp = [v for v in lib["trips"].values() if v["type"] == "backpack"]
+        assert len(bp) == 1 and len(bp[0]["tracks"]) == 3, [(v["name"], len(v["tracks"])) for v in bp]
+        assert 15 < bp[0]["mi"] < 17.5, bp[0]["mi"]   # three days of 5.4 mi, the watch copy not added on top
+        # a GPS left recording for three days does not swallow a day's own track inside it
+        d9 = datetime(2026, 9, 1, 16, 0, tzinfo=timezone.utc)
+        long_rec = [(38.5 + i * 1e-4, -119.5, 2500, d9 + timedelta(minutes=10 * i)) for i in range(430)]
+        day = walk(38.51, -119.5, d9 + timedelta(days=1), minutes=120)
+        (src / "sep.gpx").write_text(gpx([("3 days", long_rec), ("Day 2", day)]), encoding="utf-8")
+        lib = library.import_folders([], lib_dir=tmp / "lib", root=tmp, log=lambda *_: None)
+        sep = [v for v in lib["trips"].values() if (v["start"] or "").startswith("2026-09")]
+        assert len(sep) == 1 and len(sep[0]["tracks"]) == 2, [(v["name"], v["tracks"]) for v in sep]
+
+
 def test_simplify_keeps_shape():
     pts = [(38 + i * 1e-4, -119 + (i % 2) * 1e-6, 0, None) for i in range(500)]
     s = library.simplify(pts, 8)

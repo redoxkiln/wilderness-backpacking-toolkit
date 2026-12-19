@@ -17,6 +17,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
 import math
 import re
 import statistics
@@ -26,6 +27,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LIB_DIR = ROOT / "library"
+# Folders inside a GPX folder that hold everyday workouts or health data, not trips.
+# _Originals holds backup copies made while sorting files, so it is never read either.
+SKIP_FOLDERS = {"workouts", "health", "_originals"}
 M_PER_MI = 1609.344
 FT_PER_M = 3.28084
 
@@ -280,18 +284,36 @@ def lib_path(lib_dir=None):
     return Path(lib_dir or LIB_DIR) / "library.json"
 
 
+def fixes_path(lib_dir=None):
+    """Your own trip corrections, kept in a small file of their own next to library.json."""
+    return Path(lib_dir or LIB_DIR) / "trip_fixes.json"
+
+
 def load(lib_dir=None):
     p = lib_path(lib_dir)
     if p.exists():
-        return json.loads(p.read_text(encoding="utf-8"))
-    return dict(version=1, sources=[], tracks={}, trips={}, waypoints={}, files={})
+        lib = json.loads(p.read_text(encoding="utf-8"))
+    else:
+        lib = dict(version=1, sources=[], tracks={}, trips={}, waypoints={}, files={})
+    f = fixes_path(lib_dir)
+    try:
+        lib["trip_edits"] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"groups": [], "ignored": []}
+    except ValueError:
+        lib["trip_edits"] = {"groups": [], "ignored": []}
+    return lib
 
 
 def save(lib, lib_dir=None):
     p = lib_path(lib_dir)
     p.parent.mkdir(parents=True, exist_ok=True)
+    fixes = lib.get("trip_edits")
+    f = fixes_path(lib_dir)
+    if fixes is not None and (f.exists() or fixes.get("groups") or fixes.get("ignored")):
+        tmp = f.with_suffix(".tmp")
+        tmp.write_text(json.dumps(fixes, indent=1), encoding="utf-8")
+        tmp.replace(f)
     tmp = p.with_suffix(".tmp")
-    tmp.write_text(json.dumps(lib, indent=1), encoding="utf-8")
+    tmp.write_text(json.dumps({k: v for k, v in lib.items() if k != "trip_edits"}, indent=1), encoding="utf-8")
     tmp.replace(p)
 
 
@@ -309,9 +331,16 @@ def import_folders(folders, lib_dir=None, root=ROOT, log=print):
             lib["sources"].append(f)
     places = Places(root)
     n_files = n_new = n_seen = 0
+    present = set()          # files we can see now, in sources we can reach now
+    reached = []
     for src in lib["sources"]:
         base = Path(src)
-        files = [base] if base.is_file() else sorted(set(base.rglob("*.gpx")) | set(base.rglob("*.GPX")))
+        if not base.exists():
+            continue         # a drive or NAS that is not connected: keep what came from it
+        reached.append(str(base))
+        files = [base] if base.is_file() else sorted(f for f in set(base.rglob("*.gpx")) | set(base.rglob("*.GPX"))
+                                                     if not SKIP_FOLDERS & {p.lower() for p in f.relative_to(base).parts[:-1]})
+        present.update(str(f) for f in files)
         n_seen += len(files)
         for f in files:
             try:
@@ -364,6 +393,16 @@ def import_folders(folders, lib_dir=None, root=ROOT, log=print):
                                              date=_local_date(w["time"], w["lon"]), sym=w["sym"],
                                              kind=guess_kind(w["name"], w["sym"]), note=w["note"], file=str(f))
             lib["files"][str(f)] = sig
+    # Forget tracks whose files were deleted, moved away or are in a skipped folder (only for
+    # sources we could reach, so an unplugged drive never empties the library).
+    def gone(f):
+        return any(f == r or f.startswith(r.rstrip("\\/") + os.sep) for r in reached) and f not in present
+    for tid in list(lib["tracks"]):
+        t = lib["tracks"][tid]
+        t["files"] = [f for f in t.get("files", []) if not gone(f)]
+        if not t["files"]:
+            del lib["tracks"][tid]
+    lib["files"] = {f: v for f, v in lib["files"].items() if not gone(f)}
     group_trips(lib, places)
     lib["pace"] = pace_summary(lib)
     save(lib, lib_dir)
@@ -379,12 +418,23 @@ def import_folders(folders, lib_dir=None, root=ROOT, log=print):
     return lib
 
 
+def _span_h(t):
+    return (datetime.fromisoformat(t["end"]) - datetime.fromisoformat(t["start"])).total_seconds() / 3600
+
+
 def group_trips(lib, places=None):
     """Tracks on following days within ~40 km of each other make one trip. Keeps your edits by trip id."""
     places = places or Places()
     old = lib.get("trips", {})
-    edits = {k: {f: v[f] for f in ("name", "notes", "hidden", "status") if f in v and v.get("edited", {}).get(f)}
+    edits = {k: {f: v[f] for f in ("name", "notes", "hidden", "status", "type") if f in v and v.get("edited", {}).get(f)}
              for k, v in old.items()}
+    # Your own corrections (made in the Trip Journal): tracks you joined into one trip, and
+    # tracks you said are not a trip at all (a GPS left on at home, a test). They win over
+    # the automatic grouping and survive every re-import.
+    te = lib.setdefault("trip_edits", {"groups": [], "ignored": []})
+    ignored = set(te.get("ignored", []))
+    groups = [[k for k in g if k in lib["tracks"] and k not in ignored] for g in te.get("groups", [])]
+    grouped = {k for g in groups for k in g}
     tracks = sorted(((k, t) for k, t in lib["tracks"].items()), key=lambda kv: (kv[1]["date"] or "9999", kv[1]["start"] or ""))
     # A trip file can hold one day merged from two GPS tracks that are also imported on
     # their own. Count that time once: skip a hike that falls inside another hike's time span.
@@ -392,31 +442,58 @@ def group_trips(lib, places=None):
     inside = set()
     for k, t in hikes:
         for k2, t2 in hikes:
+            # A long "current track" recording can span months with only a few points; it
+            # holds no copy of this hike, so it only counts if it covers about as much ground.
             if k2 != k and k2 not in inside and t2["start"] <= t["start"] and t["end"] <= t2["end"] \
+                    and t2["mi"] >= 0.8 * t["mi"] and _span_h(t2) <= max(48, 3 * _span_h(t)) \
                     and ((t2["start"], t2["end"]) != (t["start"], t["end"]) or k < k2):
                 inside.add(k)
                 break
+    # The same hike recorded twice (a watch and a GPS): about the same hours in the same place.
+    # Keep the denser recording (more points an hour follows the trail more closely). A long
+    # recording never replaces a shorter one inside it, so no day of a trip is lost.
+    for i, (k, t) in enumerate(hikes):
+        for k2, t2 in hikes[i + 1:]:
+            if t2["start"] > t["end"]:
+                break
+            if k in inside or k2 in inside:
+                continue
+            both = (min(_t(t["end"]), _t(t2["end"])) - max(_t(t["start"]), _t(t2["start"]))).total_seconds() / 3600
+            short, long_ = sorted((_span_h(t), _span_h(t2)))
+            if short > 0 and long_ <= 2 * short and both >= 0.6 * short \
+                    and hav_m(t["lat"], t["lon"], t2["lat"], t2["lon"]) < 3000:
+                dense = lambda x: (x["n"] / max(_span_h(x), 0.1), x["mi"])   # noqa: E731
+                inside.add(k2 if dense(t) >= dense(t2) else k)
     for k, t in lib["tracks"].items():
         t["dup"] = k in inside
     trips = []
     for tid, t in tracks:
-        if t["kind"] != "hike" or tid in inside:
+        if t["kind"] != "hike" or tid in inside or tid in ignored or tid in grouped:
             continue
         cur = trips[-1] if trips else None
         if cur and t["date"] and cur["end_date"]:
             gap = (datetime.fromisoformat(t["date"]) - datetime.fromisoformat(cur["end_date"])).days
             km = hav_m(t["lat"], t["lon"], cur["lat"], cur["lon"]) / 1000
-            # next day nearby, or a layover day with nothing recorded in the same place
-            if (0 <= gap <= 1 and km < 40) or (gap == 2 and km < 15):
+            # same or next day nearby (or inside a longer recording), or a layover day with nothing recorded
+            if (gap <= 1 and km < 40) or (gap == 2 and km < 15):
                 cur["tracks"].append(tid)
                 cur["end_date"] = max(cur["end_date"], t["end_date"] or t["date"])
                 continue
         trips.append(dict(tracks=[tid], date=t["date"], end_date=t["end_date"] or t["date"], lat=t["lat"], lon=t["lon"]))
+    for g in groups:
+        if not g:
+            continue
+        g.sort(key=lambda k: (lib["tracks"][k]["date"] or "9999", lib["tracks"][k]["start"] or ""))
+        ts = [lib["tracks"][k] for k in g]
+        dated = [t for t in ts if t["date"]]
+        trips.append(dict(tracks=g, date=dated[0]["date"] if dated else None, custom=True,
+                          end_date=max((t["end_date"] or t["date"]) for t in dated) if dated else None,
+                          lat=ts[0]["lat"], lon=ts[0]["lon"], route=not dated))
     # saved routes (no times): one item per file, so a downloaded trail map or a file of
     # route options is one entry, not one per line
     by_file = {}
     for tid, t in tracks:
-        if t["kind"] == "route":
+        if t["kind"] == "route" and tid not in ignored and tid not in grouped:
             by_file.setdefault((t.get("files") or [""])[0], []).append(tid)
     for f, tids in by_file.items():
         ts = [lib["tracks"][k] for k in tids]
