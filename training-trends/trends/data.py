@@ -430,8 +430,13 @@ def near_latest(ws: list[dict], km=1.5):
     near = [w for w in located if km_apart(w, last) <= km]
     if len(near) < 5:
         return like_latest(ws)
-    # same start, but maybe a different route (a longer loop from the same door): match distance and climb too
-    like, _ = like_latest(near)
+    # same start, but maybe a different route (a longer loop from the same door): match distance and climb too,
+    # but only when the recent hikes really differ from the rest; otherwise trust the start place
+    recent = sorted(near, key=lambda w: w["t"])[-10:]
+    md_all, md_new = med([w["mi"] for w in near]), med([w["mi"] for w in recent])
+    mg_all, mg_new = med([w["gain"] for w in near]), med([w["gain"] for w in recent])
+    differs = (md_all and md_new and abs(md_new - md_all) > 0.25 * md_all) or (mg_all and mg_new and abs(mg_new - mg_all) > 0.3 * mg_all)
+    like = like_latest(near)[0] if differs else near
     if len(like) == len(ws):
         return ws, None
     return like, min(w["day"].year for w in like)
