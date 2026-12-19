@@ -425,12 +425,25 @@ def near_latest(ws: list[dict], km=1.5):
     is not compared with the hill near the new one."""
     located = [w for w in ws if w["lat"] is not None and w["lon"] is not None]
     if len(located) < 5:
-        return ws, None
+        return like_latest(ws)
     last = max(located, key=lambda w: w["t"])
     near = [w for w in located if km_apart(w, last) <= km]
     if len(near) < 5 or len(near) == len(ws):
         return ws, None
     return near, min(w["day"].year for w in near)
+
+
+def like_latest(ws: list[dict]):
+    """Without start places: only the hikes whose distance and climb match the last ten hikes."""
+    recent = sorted(ws, key=lambda w: w["t"])[-10:]
+    md = med([w["mi"] for w in recent])
+    mg = med([w["gain"] for w in recent])
+    if not md or not mg:
+        return ws, None
+    like = [w for w in ws if w["mi"] and w["gain"] and abs(w["mi"] - md) <= 0.2 * md and abs(w["gain"] - mg) <= 0.25 * mg]
+    if len(like) < 5 or len(like) == len(ws):
+        return ws, None
+    return like, min(w["day"].year for w in like)
 
 
 def typical_hill(hikes: list[dict]):
@@ -508,7 +521,8 @@ def trip_effort(trip, workouts):
     if not ws:
         return None
     mi = sum(w["mi"] or 0 for w in ws)
-    gain = sum(w["gain"] or 0 for w in ws)
+    # a barometer glitch can add thousands of feet: count at most 1,000 ft per mile and 7,000 ft a day
+    gain = sum(min(w["gain"] or 0, 1000 * (w["mi"] or 0), 7000) for w in ws)
     mov = sum(w["moving"] or 0 for w in ws) / 60
     hr = [(w["avg_hr"], w["moving"] or 0) for w in ws if w["avg_hr"] and w["moving"]]
     avg_hr = sum(a * b for a, b in hr) / sum(b for _, b in hr) if hr and sum(b for _, b in hr) else None
@@ -665,14 +679,19 @@ def findings(res, workouts, health, trips, hill_same, today) -> list[dict]:
     # readiness: last 8 weeks vs before past multi-day trips
     now = res.get("now")
     past = [t for t in res["trips"] if t["backpacking"] and t["before"]]
+    recent = [t for t in past if t["start"] >= iso(today - timedelta(days=5 * 365))]
+    if len(recent) >= 3:
+        past = recent
     if now and past:
         typical = med([t["before"]["hours"] for t in past])
         typ_hill = med([t["before"]["hill"] for t in past])
         if typical:
             ratio = now["hours"] / typical if typical else 0
             word = ("more than" if ratio > 1.15 else "less than" if ratio < 0.85 else "about the same as")
+            hikes = f" (and {plural(typ_hill, 'training hike')})" if typ_hill else ""
             add(f"In the last 8 weeks you trained {now['hours']:.0f} hours, including {plural(now['hill'], 'training hike')}. "
-                f"That is {word} the {typical:.0f} hours (and {typ_hill:.0f} training hikes) you usually did in the 8 weeks before a backpacking trip.",
+                f"That is {word} the {typical:.0f} hours{hikes} you usually did in the 8 weeks before a backpacking trip"
+                f"{' in the last five years' if past is recent else ''}.",
                 "trips", "good" if ratio >= 0.85 else "warn")
 
     # hill: time and heartbeats, first year vs latest year on the same loop

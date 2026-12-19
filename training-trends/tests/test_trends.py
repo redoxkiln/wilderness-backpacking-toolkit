@@ -189,6 +189,19 @@ class LooseColumns(unittest.TestCase):
             self.assertEqual(len(same), 6)
             self.assertIn("since 2022", r["hill_rule"])
 
+    def test_hill_without_start_places(self):
+        head = ["Activity id", "Start", "Category", "Duration (min)", "Distance (mi)", "Elevation gain (ft)", "Avg HR", "Loop"]
+        rows = [[str(i), f"{2019 + i // 4}-05-{i + 1:02d} 07:00", "Training hikes", "40" if i < 8 else "28",
+                 "3.0" if i < 8 else "1.6", "700" if i < 8 else "1000", "115", "Home hill"] for i in range(16)]
+        with tempfile.TemporaryDirectory() as d:
+            lib = Path(d)
+            (lib / "Workouts").mkdir()
+            with open(lib / "Workouts" / "All workouts.csv", "w", newline="", encoding="utf-8") as f:
+                csv.writer(f).writerows([head] + rows)
+            r = data.build(lib, TODAY)
+            self.assertEqual(sum(h["same"] for h in r["hill"]), 8)
+            self.assertIn("since 2021", r["hill_rule"])
+
     def test_empty_library(self):
         with tempfile.TemporaryDirectory() as d:
             r = data.build(Path(d), TODAY)
