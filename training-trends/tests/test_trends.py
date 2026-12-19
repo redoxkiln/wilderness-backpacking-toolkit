@@ -1,0 +1,130 @@
+"""Checks for Training Trends. No internet and no extra packages:
+
+    python tests/test_trends.py
+"""
+from __future__ import annotations
+
+import csv
+import json
+import sys
+import tempfile
+import threading
+import unittest
+import urllib.request
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests"))
+
+import make_sample  # noqa: E402
+import trends_app  # noqa: E402
+from trends import data  # noqa: E402
+
+TODAY = date(2026, 12, 19)
+
+
+class Sample(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.lib = make_sample.make(Path(cls.tmp.name) / "GPS Library")
+        cls.res = data.build(cls.lib, TODAY)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_counts(self):
+        r = self.res
+        self.assertGreater(r["have"]["workouts"], 1000)
+        self.assertEqual(r["have"]["trips"], len(make_sample.TRIPS))
+        groups = {g for w in r["calendar"] for g in w["groups"]}
+        self.assertTrue({"polo", "hill", "rowing", "trip"} <= groups)
+
+    def test_trip_dates_ignore_export_time(self):
+        t = next(t for t in self.res["trips"] if t["id"].startswith("2024-06-30"))
+        self.assertEqual((t["start"], t["end"], t["days"]), ("2024-06-30", "2024-07-04", 5))
+
+    def test_training_before_trip(self):
+        t = next(t for t in self.res["trips"] if t["id"].startswith("2025-07-22"))
+        b = t["before"]
+        self.assertGreater(b["hill"], 10)
+        self.assertGreater(b["hours"], 20)
+        self.assertTrue(t["line"].startswith("Trained "))
+        self.assertIn("8 weeks before", t["line"])
+        self.assertGreater(t["went"]["mi"], 40)
+
+    def test_trends_show_the_made_up_fitness_gain(self):
+        hill = [h for h in self.res["hill"] if h["same"]]
+        early = data.med([h["min"] for h in hill if h["d"] < "2017"])
+        late = data.med([h["min"] for h in hill if h["d"] >= "2025"])
+        self.assertLess(late, early)
+        texts = " ".join(f["text"] for f in self.res["findings"])
+        self.assertIn("usual hill hike", texts)
+        self.assertIn("resting heart rate", texts)
+        self.assertIn("rowing machine", texts)
+        self.assertIn("last 8 weeks", texts)
+
+    def test_rowing_pace_is_sensible(self):
+        paces = [r["pace"] for r in self.res["rowing"] if r["pace"]]
+        self.assertTrue(paces and all(90 < p < 160 for p in paces))
+
+    def test_health_series(self):
+        for k in ("rhr", "hrv", "vo2", "sleep_h"):
+            self.assertTrue(any(v is not None for _, v in self.res["health"][k]), k)
+
+    def test_no_bad_numbers(self):
+        s = json.dumps(self.res)
+        for bad in ("NaN", "Infinity"):
+            self.assertNotIn(bad, s)
+
+    def test_trip_lines_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = data.write_trip_lines(self.res, Path(d))
+            got = json.loads(p.read_text(encoding="utf-8"))
+            self.assertIn("2026-07-16_Emigrant Wilderness", got["by_trip"])
+
+    def test_server(self):
+        trends_app.T = trends_app.Trends(self.lib, Path(self.tmp.name) / "out")
+        srv = trends_app.Server(("127.0.0.1", 0), trends_app.Handler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{srv.server_address[1]}"
+        try:
+            for path in ("/", "/app/app.js", "/app/app.css", "/app/icon.png", "/api/ping"):
+                with urllib.request.urlopen(base + path) as r:
+                    self.assertEqual(r.status, 200, path)
+            with urllib.request.urlopen(base + "/api/trends") as r:
+                self.assertFalse(json.loads(r.read()).get("empty"))
+            with self.assertRaises(urllib.error.HTTPError):
+                urllib.request.urlopen(base + "/app/../trends_app.py")
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+
+class LooseColumns(unittest.TestCase):
+    def test_other_names_and_units(self):
+        with tempfile.TemporaryDirectory() as d:
+            lib = Path(d)
+            (lib / "Workouts").mkdir()
+            with open(lib / "Workouts" / "All workouts.csv", "w", newline="", encoding="utf-8") as f:
+                w = csv.writer(f)
+                w.writerow(["activityId", "Start time", "Category", "Duration", "Distance (km)", "Average heart rate"])
+                w.writerow([1, "2024-03-05T18:30:00", "Kayak polo", "1:30:00", "", "140"])
+                w.writerow([2, "03/07/2024 07:10 AM", "Indoor rowing", "30", "6", "nan"])
+            r = data.build(lib, TODAY)
+            self.assertEqual(r["polo"][0]["min"], 90)
+            self.assertEqual(r["polo"][0]["hr"], 140)
+            self.assertEqual(r["rowing"][0]["m"], 6000)
+            self.assertIsNone(r["rowing"][0]["hr"])
+
+    def test_empty_library(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = data.build(Path(d), TODAY)
+            self.assertTrue(r["empty"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

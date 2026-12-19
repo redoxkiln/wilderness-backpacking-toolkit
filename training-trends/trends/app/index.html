@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Training Trends</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/app/icon.png">
+<meta name="theme-color" content="#30638e">
+<link rel="stylesheet" href="/app/app.css">
+</head>
+<body>
+<header>
+  <h1>Training Trends</h1>
+  <nav id="tabs" aria-label="Pages">
+    <button class="tab on" data-tab="overview">Ten years</button>
+    <button class="tab" data-tab="polo">Kayak polo</button>
+    <button class="tab" data-tab="hill">Training hikes</button>
+    <button class="tab" data-tab="rowing">Rowing</button>
+    <button class="tab" data-tab="health">Health</button>
+    <button class="tab" data-tab="trips">Before each trip</button>
+  </nav>
+  <span class="spacer"></span>
+  <button id="quitBtn" class="quiet" title="Stop Training Trends. Click its icon to start it again.">Quit</button>
+</header>
+
+<main id="main">
+  <p id="loading" class="loading">Reading your workouts…</p>
+
+  <section id="empty" hidden class="card">
+    <h2>No workouts found yet</h2>
+    <p>Training Trends reads <b>All workouts.csv</b> and the <b>Health</b> tables in your GPS Library.
+       They were not found in:</p>
+    <p class="path" id="emptyPath"></p>
+    <p>Once your Garmin export has been sorted into the library, click the Training Trends icon again.</p>
+  </section>
+
+  <section id="findings" hidden>
+    <h2>What stands out</h2>
+    <ul id="findList" class="finds"></ul>
+  </section>
+
+  <section class="page" data-page="overview" hidden>
+    <div class="card">
+      <h2>Every week of the last ten years</h2>
+      <p class="muted">Each square is one week. Its color is what you did most that week; paler means less time.
+         Point at a square to see the week.</p>
+      <div id="legendCal" class="legend"></div>
+      <div id="cal" class="chart"></div>
+    </div>
+    <div class="card">
+      <h2>Hours of workouts each year</h2>
+      <div id="legendYears" class="legend"></div>
+      <div id="years" class="chart"></div>
+      <details><summary>See the numbers</summary><div id="yearsTable"></div></details>
+    </div>
+  </section>
+
+  <section class="page" data-page="polo" hidden>
+    <div class="card">
+      <h2>How hard you work in a polo game</h2>
+      <p class="muted">Average heart rate in each game. The line is your typical game each year. Lower at the
+         same game time usually means fitter.</p>
+      <div id="poloHr" class="chart"></div>
+    </div>
+    <div class="card">
+      <h2>Minutes at hard effort per game</h2>
+      <p class="muted">Time in heart rate zones 4 and 5 (sprinting and fighting for the ball).</p>
+      <div id="poloHard" class="chart"></div>
+    </div>
+    <div class="card">
+      <h2>Games each month</h2>
+      <div id="poloMonths" class="chart"></div>
+      <details><summary>See every game</summary><div id="poloTable"></div></details>
+    </div>
+  </section>
+
+  <section class="page" data-page="hill" hidden>
+    <div class="card">
+      <h2>Time up your usual hill</h2>
+      <p class="muted" id="hillRule"></p>
+      <div id="hillTime" class="chart"></div>
+    </div>
+    <div class="card">
+      <h2>Your heart rate on the hill</h2>
+      <p class="muted">Average heart rate for the whole hike. The line is your typical hike each year.</p>
+      <div id="hillHr" class="chart"></div>
+    </div>
+    <div class="card">
+      <h2>Heartbeats to do the hill</h2>
+      <p class="muted">Time × heart rate: how many heartbeats the loop costs you. Fewer is fitter, whether you
+         went faster or easier.</p>
+      <div id="hillBeats" class="chart"></div>
+      <details><summary>See every hike</summary><div id="hillTable"></div></details>
+    </div>
+  </section>
+
+  <section class="page" data-page="rowing" hidden>
+    <div class="card">
+      <h2>Pace per 500 m</h2>
+      <p class="muted">Minutes and seconds to row 500 metres. Lower is faster.</p>
+      <div id="rowPace" class="chart"></div>
+    </div>
+    <div class="card">
+      <h2>Your heart rate while rowing</h2>
+      <div id="rowHr" class="chart"></div>
+    </div>
+    <div class="card">
+      <h2>Metres per heartbeat</h2>
+      <p class="muted">How far each heartbeat takes you. Higher is fitter.</p>
+      <div id="rowBeat" class="chart"></div>
+      <details><summary>See every session</summary><div id="rowTable"></div></details>
+    </div>
+  </section>
+
+  <section class="page" data-page="health" hidden>
+    <p class="muted">Each line is a 30-day average (VO2 max: 90 days). Shaded strips are your backpacking trips.</p>
+    <div id="healthCharts"></div>
+  </section>
+
+  <section class="page" data-page="trips" hidden>
+    <div class="card" id="readyCard">
+      <h2>Ready for the next trip?</h2>
+      <p class="muted">Your last 8 weeks, next to the 8 weeks before each past backpacking trip.</p>
+      <div id="ready" class="chart"></div>
+    </div>
+    <div class="card">
+      <h2>Training before, and how the trip went</h2>
+      <p class="muted">Each dot is a trip. Across: hours of training in the 8 weeks before. Up: trip pace, counting
+         each 1,000 ft of climbing as 1.5 extra miles. Point at a dot to see the trip.</p>
+      <div id="tripScatter" class="chart"></div>
+    </div>
+    <div class="card">
+      <h2>Every trip</h2>
+      <div id="tripTable" class="tablewrap"></div>
+    </div>
+  </section>
+
+  <p id="foot" class="foot muted" hidden></p>
+</main>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<script src="/app/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Your own settings and the log stay on your computer
+settings.json
+training-trends.log
+__pycache__/
+.venv/
