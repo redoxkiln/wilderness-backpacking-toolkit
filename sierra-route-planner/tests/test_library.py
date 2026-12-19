@@ -137,7 +137,12 @@ def test_watch_and_gps_copies_count_once():
         (src / "watch.gpx").write_text(gpx([("Watch hike", watch)]), encoding="utf-8")
         (src / "_Originals").mkdir()
         (src / "_Originals" / "old.gpx").write_text(gpx([("Old copy", walk(38.3, -119.5, d1 + timedelta(days=2)))]), encoding="utf-8")
-        lib = library.import_folders([src], lib_dir=tmp / "lib", root=tmp, log=lambda *_: None)
+        library.import_folders([src], lib_dir=tmp / "lib", root=tmp, log=lambda *_: None)
+        (src / "_Originals").rename(src / "Backup")          # read once as a normal folder...
+        library.import_folders([], lib_dir=tmp / "lib", root=tmp, log=lambda *_: None)
+        (src / "Backup").rename(src / "_Originals")          # ...then it becomes a backup folder again: forgotten
+        lib = library.import_folders([], lib_dir=tmp / "lib", root=tmp, log=lambda *_: None)
+        assert not any("Backup" in f or "_Originals" in f for t in lib["tracks"].values() for f in t["files"])
         bp = [v for v in lib["trips"].values() if v["type"] == "backpack"]
         assert len(bp) == 1 and len(bp[0]["tracks"]) == 3, [(v["name"], len(v["tracks"])) for v in bp]
         assert 15 < bp[0]["mi"] < 17.5, bp[0]["mi"]   # three days of 5.4 mi, the watch copy not added on top

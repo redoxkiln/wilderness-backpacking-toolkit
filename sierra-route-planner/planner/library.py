@@ -17,6 +17,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
 import math
 import re
 import statistics
@@ -330,10 +331,16 @@ def import_folders(folders, lib_dir=None, root=ROOT, log=print):
             lib["sources"].append(f)
     places = Places(root)
     n_files = n_new = n_seen = 0
+    present = set()          # files we can see now, in sources we can reach now
+    reached = []
     for src in lib["sources"]:
         base = Path(src)
+        if not base.exists():
+            continue         # a drive or NAS that is not connected: keep what came from it
+        reached.append(str(base))
         files = [base] if base.is_file() else sorted(f for f in set(base.rglob("*.gpx")) | set(base.rglob("*.GPX"))
                                                      if not SKIP_FOLDERS & {p.lower() for p in f.relative_to(base).parts[:-1]})
+        present.update(str(f) for f in files)
         n_seen += len(files)
         for f in files:
             try:
@@ -386,6 +393,16 @@ def import_folders(folders, lib_dir=None, root=ROOT, log=print):
                                              date=_local_date(w["time"], w["lon"]), sym=w["sym"],
                                              kind=guess_kind(w["name"], w["sym"]), note=w["note"], file=str(f))
             lib["files"][str(f)] = sig
+    # Forget tracks whose files were deleted, moved away or are in a skipped folder (only for
+    # sources we could reach, so an unplugged drive never empties the library).
+    def gone(f):
+        return any(f == r or f.startswith(r.rstrip("\\/") + os.sep) for r in reached) and f not in present
+    for tid in list(lib["tracks"]):
+        t = lib["tracks"][tid]
+        t["files"] = [f for f in t.get("files", []) if not gone(f)]
+        if not t["files"]:
+            del lib["tracks"][tid]
+    lib["files"] = {f: v for f, v in lib["files"].items() if not gone(f)}
     group_trips(lib, places)
     lib["pace"] = pace_summary(lib)
     save(lib, lib_dir)
