@@ -159,6 +159,36 @@ class LooseColumns(unittest.TestCase):
             self.assertIn("Home hill", r["hill_rule"])
             self.assertEqual(r["health"]["weight"][-1][1], 180)
 
+    def test_bad_rows_from_the_real_export(self):
+        head = ["Activity id", "Start", "Category", "Trip", "Duration (min)", "Moving time (min)", "Distance (mi)",
+                "Avg HR", "Strokes", "Loop", "Start lat", "Start lon"]
+        rows = [["1", "2021-04-13 08:00", "Yoga & other", "", "136542", "", "", "", "", "", "", ""],   # watch left on for 95 days
+                ["2", "2021-04-20 08:00", "Yoga & other", "", "60", "", "", "", "", "", "", ""]]
+        for i in range(4):   # a real trip, plus a GPS glitch day
+            rows.append([str(10 + i), f"2026-07-{16 + i} 08:00", "Backpacking trip", "2026-07-16_Emigrant Wilderness", "480", "400",
+                         "212.1" if i == 2 else "9", "110", "", "", "", ""])
+        for i in range(12):   # rowing with strokes but no distance
+            rows.append([str(100 + i), f"2025-{i + 1:02d}-03 18:00", "Indoor rowing", "", "30", "", "", "150", "900", "", "", ""])
+        for i in range(12):   # hill hikes near the old home, then the new one
+            old = i < 6
+            rows.append([str(200 + i), f"{2019 + i // 2}-05-{i + 1:02d} 07:00", "Training hikes", "", "40" if old else "28", "", "2",
+                         "115" if old else "130", "", "Home hill", "37.30" if old else "37.12", "-121.90" if old else "-122.12"])
+        with tempfile.TemporaryDirectory() as d:
+            lib = Path(d)
+            (lib / "Workouts").mkdir()
+            with open(lib / "Workouts" / "All workouts.csv", "w", newline="", encoding="utf-8") as f:
+                csv.writer(f).writerows([head] + rows)
+            r = data.build(lib, TODAY)
+            y2021 = next(y for y in r["years"] if y["year"] == 2021)
+            self.assertLess(y2021["groups"]["other"][0], 2)
+            trip = r["trips"][0]
+            self.assertEqual(trip["went"]["mi"], 27)
+            self.assertTrue(trip["backpacking"])
+            self.assertTrue(all(x["pace"] is None and x["spm"] == 30 for x in r["rowing"]))
+            same = [h for h in r["hill"] if h["same"]]
+            self.assertEqual(len(same), 6)
+            self.assertIn("since 2022", r["hill_rule"])
+
     def test_empty_library(self):
         with tempfile.TemporaryDirectory() as d:
             r = data.build(Path(d), TODAY)

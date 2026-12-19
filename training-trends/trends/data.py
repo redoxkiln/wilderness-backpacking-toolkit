@@ -32,6 +32,7 @@ GROUP_NAMES = dict(polo="Kayak polo", hill="Training hikes", rowing="Rowing mach
                    paddling="Kayaking", trip="Backpacking trips", other="Everything else")
 
 WEEKS_BEFORE = 8          # training window before a trip
+MAX_WALK_MPH = 4.0        # faster than this on a backpacking trip is a GPS glitch or a drive
 FT_PER_MI = 5280.0
 M_PER_MI = 1609.344
 
@@ -234,6 +235,15 @@ def load_workouts(lib: Path) -> list[dict]:
                  loop=r.get("loop") or "", same_hill=yes(r.get("same_hill")))
         if w["avg_hr"] is not None and not 30 <= w["avg_hr"] <= 230:
             w["avg_hr"] = None
+        w["lat"], w["lon"] = num(r.get("lat")), num(r.get("lon"))
+        # A watch left recording for days (one "workout" of 95 days) would swamp the hours: a workout
+        # longer than 8 hours (36 on a trip, where one recording can span a night) keeps its row but no time.
+        limit = 36 * 60 if w["group"] == "trip" else 8 * 60
+        if (w["dur"] or 0) > limit or (w["dur"] is not None and w["dur"] <= 0):
+            w["dur"] = w["moving"] = None
+            w["bad_time"] = True
+        if w["moving"] is not None and w["dur"] is not None and w["moving"] > w["dur"] * 1.05:
+            w["moving"] = w["dur"]
         w["same_time"] = [x.strip() for x in re.split(r"[;,| ]+", r.get("same_time") or "") if x.strip()]
         out.append(w)
     out.sort(key=lambda w: w["t"])
@@ -404,9 +414,36 @@ def heartbeats(w):
 
 # --------------------------------------------------------------------------- the analysis
 
+def km_apart(a, b):
+    dy = (a["lat"] - b["lat"]) * 111.2
+    dx = (a["lon"] - b["lon"]) * 111.2 * math.cos(math.radians(a["lat"]))
+    return math.hypot(dx, dy)
+
+
+def near_latest(ws: list[dict], km=1.5):
+    """Only the hikes that start where the most recent one did, so a hill near an old home
+    is not compared with the hill near the new one."""
+    located = [w for w in ws if w["lat"] is not None and w["lon"] is not None]
+    if len(located) < 5:
+        return ws, None
+    last = max(located, key=lambda w: w["t"])
+    near = [w for w in located if km_apart(w, last) <= km]
+    if len(near) < 5 or len(near) == len(ws):
+        return ws, None
+    return near, min(w["day"].year for w in near)
+
+
 def typical_hill(hikes: list[dict]):
     """The usual training loop: the 'same hill' rows if the table marks them, else the hikes whose
-    distance and climb are close to the most common ones."""
+    distance and climb are close to the most common ones. Then only those starting near the latest one."""
+    same, how = typical_hill_any(hikes)
+    near, since = near_latest(same)
+    if since:
+        return near, f"{how}, starting near your current home (since {since})"
+    return same, how
+
+
+def typical_hill_any(hikes: list[dict]):
     marked = [w for w in hikes if w["same_hill"]]
     if len(marked) >= 5:
         return marked, "the hikes marked as your usual hill"
@@ -465,12 +502,17 @@ def trip_effort(trip, workouts):
           or (not w["trip"] and w["group"] == "trip" and trip["start"] <= w["day"] <= trip["end"])]
     if not ws:
         return None
+    # only walking, and only recordings with a believable speed (a GPS glitch once logged 212 miles in an afternoon)
+    ws = [w for w in ws if w["group"] in ("trip", "hikes", "hill") and w["moving"] and w["mi"] is not None
+          and w["mi"] / (w["moving"] / 60) <= MAX_WALK_MPH]
+    if not ws:
+        return None
     mi = sum(w["mi"] or 0 for w in ws)
     gain = sum(w["gain"] or 0 for w in ws)
     mov = sum(w["moving"] or 0 for w in ws) / 60
     hr = [(w["avg_hr"], w["moving"] or 0) for w in ws if w["avg_hr"] and w["moving"]]
     avg_hr = sum(a * b for a, b in hr) / sum(b for _, b in hr) if hr and sum(b for _, b in hr) else None
-    effort = (mi + gain / 1000 * 1.5) / mov if mov > 0.5 and mi > 0.5 else None
+    effort = (mi + gain / 1000 * 1.5) / mov if mov > 1 and mi > 1 else None
     return dict(activities=len(ws), mi=r1(mi), gain_ft=round(gain), moving_h=r1(mov), avg_hr=r1(avg_hr, 0),
                 effort_mph=r1(effort, 2), mph=r1(mi / mov, 2) if mov > 0.5 else None)
 
@@ -564,8 +606,12 @@ def build(lib: Path | None = None, today: date | None = None) -> dict:
         pace = mins * 60 / (m / 500) if m > 200 and mins else None
         if pace is not None and not 60 <= pace <= 400:
             pace = None
+        spm = w["stroke_rate"] or (w["strokes"] / mins if w["strokes"] and mins else None)
+        if spm is not None and not 8 <= spm <= 60:
+            spm = None
         rr.append(dict(d=iso(w["day"]), min=r1(mins, 0), m=round(m) if m else None, pace=r1(pace, 1), hr=r1(w["avg_hr"], 0),
-                       per_beat=r1(m / heartbeats(w), 2) if m and heartbeats(w) else None, spm=r1(w["stroke_rate"], 0)))
+                       per_beat=r1(m / heartbeats(w), 2) if m and heartbeats(w) else None, spm=r1(spm, 1),
+                       strokes=r1(w["strokes"], 0)))
     res["rowing"] = rr
 
     # --- health: 30-day averages, one series per measure
@@ -582,8 +628,10 @@ def build(lib: Path | None = None, today: date | None = None) -> dict:
     for t in trips:
         before = training_before(workouts, t["start"]) if first_w and t["start"] - timedelta(weeks=WEEKS_BEFORE) >= first_w else None
         eff = trip_effort(t, workouts)
+        # a backpacking trip: two or more nights out, walking at least 15 miles on the watch
+        bp = bool(eff and t["days"] >= 3 and (eff["mi"] or 0) >= 15)
         tlist.append(dict(id=t["id"], name=t["name"], start=iso(t["start"]), end=iso(t["end"]), days=t["days"],
-                          before=before, went=eff, line=journal_line(before)))
+                          before=before, went=eff, backpacking=bp, line=journal_line(before)))
     res["trips"] = tlist
     res["now"] = training_before(workouts, today + timedelta(days=1)) if workouts else None
     res["findings"] = findings(res, workouts, health, trips, same, today)
@@ -616,7 +664,7 @@ def findings(res, workouts, health, trips, hill_same, today) -> list[dict]:
 
     # readiness: last 8 weeks vs before past multi-day trips
     now = res.get("now")
-    past = [t for t in res["trips"] if t["before"] and t["days"] >= 2]
+    past = [t for t in res["trips"] if t["backpacking"] and t["before"]]
     if now and past:
         typical = med([t["before"]["hours"] for t in past])
         typ_hill = med([t["before"]["hill"] for t in past])
@@ -689,7 +737,7 @@ def findings(res, workouts, health, trips, hill_same, today) -> list[dict]:
             add(f"Your watch puts your VO2 max at {latest[1]:.0f} now; your highest was {peak[1]:.0f} in {peak[0].year}.", "health")
 
     # training before trips vs how they went
-    paired = [t for t in res["trips"] if t["before"] and t["went"] and t["went"]["effort_mph"] and t["days"] >= 2]
+    paired = [t for t in res["trips"] if t["backpacking"] and t["before"] and t["went"]["effort_mph"]]
     if len(paired) >= 5:
         r = pearson([t["before"]["hours"] for t in paired], [t["went"]["effort_mph"] for t in paired])
         if r is not None and r >= 0.4:

@@ -323,7 +323,7 @@ function table(node, head, rows, cls) {
 
 // ------------------------------------------------------------------ pages
 function tripBands() {
-  return (D.trips || []).filter((t) => t.days >= 2).map((t) => ({from: t.start, to: t.end}));
+  return (D.trips || []).filter((t) => t.backpacking).map((t) => ({from: t.start, to: t.end}));
 }
 
 const PAGES = {
@@ -337,8 +337,14 @@ const PAGES = {
       `${fmtMin(p[2].min)}` + (p[2].hard != null ? `, ${n0(p[2].hard)} min hard` : "")] : [`Typical game in ${p[2].year}`, `${n0(p[1])} (${p[2].n} games)`];
     timeChart($("poloHr"), {series: withColor(dotsAndYear(hr, "game"), c),
       yFmt: (v) => v + "", unit: "bpm", tip, legend: true, empty: "No kayak polo games with heart rate yet."});
-    const hard = P.map((p) => [p.d, p.hard, p]);
-    timeChart($("poloHard"), {series: withColor(dotsAndYear(hard, "game"), c),
+    let hard = P.map((p) => [p.d, p.hard, p]);
+    if (!hard.some((p) => p[1])) {   // the watch export has no zone minutes: show the top heart rate instead
+      $("poloHardTitle").textContent = "Top heart rate in each game";
+      $("poloHardSub").textContent = "Your highest heart rate in the game: how hard your hardest sprint was.";
+      hard = P.map((p) => [p.d, p.max, p]);
+      timeChart($("poloHard"), {series: withColor(dotsAndYear(hard, "game"), c), yFmt: (v) => v + "", unit: "bpm", tip, legend: true,
+        empty: "No heart rate on polo games yet."});
+    } else timeChart($("poloHard"), {series: withColor(dotsAndYear(hard, "game"), c),
       zero: true, yFmt: (v) => v + " min", tip, legend: true, empty: "The table has no heart rate zone minutes for polo games yet."});
     monthBars($("poloMonths"), P, c, "games");
     table($("poloTable"), ["Date", "Time", "Length", "Avg HR", "Top HR", "Hard min", "Load", "Where"],
@@ -368,19 +374,30 @@ const PAGES = {
   rowing() {
     const R = D.rowing || [];
     const c = GROUP_COLOR.rowing;
-    const tip = (p) => p[2] && p[2].d ? [fmtDate(p[2].d), `${fmtPace(p[2].pace)} per 500 m, ${n0(p[2].m)} m in ${fmtMin(p[2].min)}`,
+    const tip = (p) => p[2] && p[2].d ? [fmtDate(p[2].d), p[2].pace ? `${fmtPace(p[2].pace)} per 500 m, ${n0(p[2].m)} m in ${fmtMin(p[2].min)}` : `${fmtMin(p[2].min)}` + (p[2].strokes ? `, ${n0(p[2].strokes)} strokes` : ""),
       `Average ${n0(p[2].hr)} bpm` + (p[2].spm ? `, ${p[2].spm} strokes a minute` : "")] : [`Typical session in ${p[2].year}`, `${p[2].n} sessions`];
     const pace = R.map((p) => [p.d, p.pace, p]);
-    timeChart($("rowPace"), {series: withColor(dotsAndYear(pace, "session"), c),
+    const noDist = !pace.some((p) => p[1]);
+    if (noDist) {   // the rowing machine doesn't send distance to the watch: use strokes a minute and session length
+      $("rowPaceTitle").textContent = "Strokes a minute";
+      $("rowPaceSub").textContent = "Your rowing machine doesn't send distance to the watch, so pace per 500 m can't be worked out. Stroke rate and time are the next best thing.";
+      timeChart($("rowPace"), {series: withColor(dotsAndYear(R.map((p) => [p.d, p.spm, p]), "session"), c), yFmt: (v) => v + "", unit: "strokes/min",
+        tip, legend: true, empty: "No strokes recorded on rowing sessions yet."});
+      $("rowBeatTitle").textContent = "Minutes each session";
+      $("rowBeatSub").textContent = "How long you rowed. The line is your typical session each year.";
+      timeChart($("rowBeat"), {series: withColor(dotsAndYear(R.map((p) => [p.d, p.min, p]), "session"), c), zero: true, yFmt: (v) => v + " min",
+        tip, legend: true});
+    } else timeChart($("rowPace"), {series: withColor(dotsAndYear(pace, "session"), c),
       invert: true, yFmt: fmtPace, tip, legend: true, empty: "No rowing sessions with distance yet."});
     const hr = R.map((p) => [p.d, p.hr, p]);
     timeChart($("rowHr"), {series: withColor(dotsAndYear(hr, "session"), c),
       yFmt: (v) => v + "", unit: "bpm", tip, legend: true, empty: "No heart rate on rowing sessions yet."});
     const pb = R.map((p) => [p.d, p.per_beat, p]);
-    timeChart($("rowBeat"), {series: withColor(dotsAndYear(pb, "session"), c),
+    if (!noDist) timeChart($("rowBeat"), {series: withColor(dotsAndYear(pb, "session"), c),
       yFmt: (v) => v.toFixed(1) + " m", tip, legend: true, empty: "Needs distance and heart rate on rowing sessions."});
-    table($("rowTable"), ["Date", "Time", "Metres", "Pace /500 m", "Avg HR", "m per beat", "Strokes/min"],
-      R.slice().reverse().map((p) => [fmtDate(p.d), fmtMin(p.min), n0(p.m), fmtPace(p.pace), n0(p.hr), p.per_beat ?? "–", p.spm ?? "–"]));
+    table($("rowTable"), noDist ? ["Date", "Time", "Avg HR", "Strokes", "Strokes/min"] : ["Date", "Time", "Metres", "Pace /500 m", "Avg HR", "m per beat", "Strokes/min"],
+      R.slice().reverse().map((p) => noDist ? [fmtDate(p.d), fmtMin(p.min), n0(p.hr), n0(p.strokes), p.spm ?? "–"]
+        : [fmtDate(p.d), fmtMin(p.min), n0(p.m), fmtPace(p.pace), n0(p.hr), p.per_beat ?? "–", p.spm ?? "–"]));
   },
 
   health() {
@@ -414,7 +431,7 @@ const PAGES = {
   },
 
   trips() {
-    const T = (D.trips || []).filter((t) => t.before && t.days >= 2).slice().reverse();
+    const T = (D.trips || []).filter((t) => t.before && t.backpacking).slice().reverse();
     // ready: last 8 weeks vs before each trip
     const rd = $("ready");
     rd.replaceChildren();
